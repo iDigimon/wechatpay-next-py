@@ -56,7 +56,7 @@ class SubMerchantFundFlowBillParams(TypedDict):
         sub_mchid: 特约商户号，核对交易时应与下单时的子商户号一致。必填。
         bill_date: 账单日期，格式 YYYY-MM-DD。微信支付仅提供最近三个月的账单。必填，最多 10 个字符。
         account_type: 资金或结算账户类型。必填。
-        algorithm: 加密分片算法。SM4_GCM 需要当前 Node.js 的 OpenSSL 提供 SM4-GCM。必填。
+        algorithm: 账单分片加密算法。使用 SM4_GCM 解密时，cryptography 的后端需支持 SM4-GCM。必填。
         tar_type: 指定 GZIP 后，下载方法会在校验时自动解压。选填。
     """
 

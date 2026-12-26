@@ -1,5 +1,16 @@
 # wechatpay-next-py
 
+[![CI][ci-image]][ci-url]
+[![Codecov][cov-image]][cov-url]
+[![PyPI version](https://badge.fury.io/py/wechatpay-next-py.svg)](https://badge.fury.io/py/wechatpay-next-py)
+[![Download count](https://img.shields.io/pypi/dm/wechatpay-next-py)](https://img.shields.io/pypi/dm/wechatpay-next-py)
+[![Supported Python versions](https://img.shields.io/pypi/pyversions/wechatpay-next-py.svg)](https://pypi.org/project/wechatpay-next-py/)
+
+[ci-image]: https://github.com/iDigimon/wechatpay-next-py/actions/workflows/ci.yml/badge.svg
+[ci-url]: https://github.com/iDigimon/wechatpay-next-py/actions/workflows/ci.yml
+[cov-image]: https://codecov.io/gh/iDigimon/wechatpay-next-py/branch/main/graph/badge.svg
+[cov-url]: https://codecov.io/gh/iDigimon/wechatpay-next-py
+
 微信支付服务端 Python SDK。支持普通商户和合作伙伴，提供同步、原生异步客户端、类型提示、通知验签解密、前端调起参数和文件下载。当前为 **0.1.0 开发预览版**，已用合成数据进行离线验证，尚未进行真实商户联调。
 
 [接口索引](https://github.com/iDigimon/wechatpay-next-py/blob/main/API.md) · [Python 示例](https://github.com/iDigimon/wechatpay-next-py/blob/main/examples/payments.py) · [微信支付商户文档](https://pay.wechatpay.cn/doc/v3/merchant/4012791856)
@@ -21,25 +32,6 @@
 ```sh
 python -m pip install .
 ```
-
-## V3 调用路径迁移
-
-本版同步了 `wechatpay-next` 1.2.0（`aa3f8f48`）的 V3 分组。方法按请求路径组织，省略 `/v3/`，多词段使用 snake_case，订单号等动态值用关键字参数传入。升级时请同步调整调用代码、封装和测试替身。下表中 `client` 表示直连商户，`partner` 表示合作伙伴。
-
-| 操作 | 原 Python 入口 | 当前 Python 入口 |
-| --- | --- | --- |
-| 直连下单 | `client.transaction.jsapi` | `client.pay.transactions.jsapi` |
-| 直连查单 | `client.transactions.get_by_out_trade_no`、`client.transactions.get_by_transaction_id` | `client.pay.transactions` |
-| 直连关单 | `client.transactions.close` | `client.pay.transactions.close` |
-| 服务商查单 | `partner.transactions.get_by_out_trade_no`、`partner.transactions.get_by_transaction_id` | `partner.pay.partner.transactions` |
-| 平台收付通下单 | `partner.ecommerce.transaction.jsapi` | `partner.pay.partner.transactions.ecommerce.jsapi` |
-| 合单下单 | `client.combine_transaction.app` | `client.combine_transactions.app` |
-| 申请退款 | `client.refunds.create` | `client.refund.domestic.refunds.create` |
-| 支付分退款 | `client.pay_score.refunds.create` | `client.refund.domestic.refunds.pay_score.create` |
-| 申请交易账单 | `client.bills.trade` | `client.bill.trade_bill` |
-| 请求分账 | `client.profit_sharing.create` | `client.profit_sharing.orders.create` |
-
-同步与异步客户端共用这些路径。请按[完整迁移表](https://github.com/iDigimon/wechatpay-next-py/blob/main/docs/v3-migration.md)替换已变更的旧入口。请求参数、返回模型和操作 ID 保持不变。V2、x402、前端调起和通知解析沿用原入口。
 
 ## 直连商户查单
 
@@ -94,7 +86,7 @@ async def query(partner_config, sub_mchid, number):
 
 ### 按需加载和启动预热
 
-访问 `client.pay.transactions` 只绑定当前客户端的资源。读取具体注解、导入某个模型或解析应答时，才加载对应产品及共享模型。仍可从 `wechatpay_next_py.models.requests` 和 `wechatpay_next_py.models.responses` 导入类型。
+访问 `client.pay.transactions` 只绑定当前客户端的资源。读取具体注解、导入某个模型或解析应答时，才加载对应产品及共享模型。请求和响应类型可分别从 `wechatpay_next_py.models.requests` 和 `wechatpay_next_py.models.responses` 导入。
 
 要把首次模型构建放到服务启动阶段，可在创建客户端后调用 `client.preload("pay.transactions", "pay.transactions.jsapi")`。同步和异步客户端都直接调用，无需 `await`。预热不发请求，传入 [API 索引](https://github.com/iDigimon/wechatpay-next-py/blob/main/API.md) 中当前身份可用的完整操作路径，不能只传目录名。路径未知或身份不符会抛出 `ConfigurationError`。
 
@@ -170,7 +162,7 @@ def trade_bill(client, day):
     return client.bill.download(bill)
 ```
 
-使用签发链接的同一客户端及未修改的原始结果。支持交易及资金账单、平台账单、转账和批次电子回单、代金券明细、电子发票。大账单可用 `client.bill.download_to_file(bill, path)`，要求目标文件尚不存在，所在目录支持硬链接。原有 `client.download.bill(bill)` 和 `client.download.to_file(result, path)` 仍可使用。发票使用 `partner.new_tax_control_fapiao.fapiao_applications.fapiao_files.download` 或 `partner.download.invoice` 单独选择文件。普通上传传入 `filename` 与 `file` 字节，例如服务商的 `partner.merchant.media.upload(filename="proof.png", file=image_bytes)`。
+使用签发链接的同一客户端及未修改的原始结果。支持交易及资金账单、平台账单、转账和批次电子回单、代金券明细、电子发票。大账单可用 `client.bill.download_to_file(bill, path)`，要求目标文件尚不存在，所在目录支持硬链接。也可通过 `client.download.bill(bill)` 下载账单，或用 `client.download.to_file(result, path)` 保存文件。发票使用 `partner.new_tax_control_fapiao.fapiao_applications.fapiao_files.download` 或 `partner.download.invoice` 单独选择文件。普通上传传入 `filename` 与 `file` 字节，例如服务商的 `partner.merchant.media.upload(filename="proof.png", file=image_bytes)`。
 
 ## V2 与 x402
 

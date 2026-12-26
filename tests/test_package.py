@@ -18,6 +18,35 @@ def verifier(monkeypatch):
     return verify_package
 
 
+@pytest.mark.parametrize(
+    ("tag", "matches"),
+    [
+        ("1.2.0", True),
+        ("v1.2.0", True),
+        ("1.2", False),
+        ("v1.2.1", False),
+        ("vv1.2.0", False),
+        ("V1.2.0", False),
+        ("release/v1.2.0", False),
+        ("v1.2.0rc1", False),
+    ],
+)
+def test_tag_matches_target_commit(monkeypatch, tag, matches):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "tools"))
+    import check_tag
+
+    def read_project(command, *, cwd):
+        assert command[-1] == "target^{commit}:pyproject.toml"
+        return b'[project]\nversion = "1.2.0"\n'
+
+    monkeypatch.setattr(check_tag.subprocess, "check_output", read_project)
+    if matches:
+        check_tag.check_tag(tag, "target")
+    else:
+        with pytest.raises(SystemExit, match="does not match package version"):
+            check_tag.check_tag(tag, "target")
+
+
 def test_generated_sources_checked_before_packaging(tmp_path, verifier, monkeypatch):
     import generate
 

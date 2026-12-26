@@ -10,7 +10,7 @@ class PartnerMediaUploadParams(TypedDict):
 
     Attributes:
         filename: 含扩展名的文件名，不含路径。图片或视频最大 5 MiB，进件 PDF 最大 7.5 MiB。必填，最多 128 个字符。
-        file: 文件原始字节，可直接传 Buffer。SDK 计算 SHA-256，使用 meta 签名。必填。
+        file: 文件原始字节，类型为 bytes。SDK 计算 SHA-256，使用 meta 签名。必填。
     """
 
     filename: str

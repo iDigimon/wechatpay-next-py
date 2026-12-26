@@ -1,0 +1,36 @@
+name: Publish wechatpay-next-py to PyPI
+
+on:
+  release:
+    types: [published]
+
+concurrency:
+  group: pypi-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    uses: ./.github/workflows/ci.yml
+    # Allow the reusable workflow's Codecov job to declare OIDC. It skips releases.
+    permissions:
+      contents: read
+      id-token: write
+
+  publish:
+    needs: validate
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/project/wechatpay-next-py/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: distributions
+          path: dist/
+      - name: Publish verified distributions with PyPI Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@v1.14.3

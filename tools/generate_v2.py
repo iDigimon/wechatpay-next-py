@@ -25,7 +25,7 @@ def _doc(doc):
 
 
 def index_rows():
-    """列出正式和仿真入口，保留参考项目操作 ID."""
+    """按 V2 契约列出正式和仿真入口及其操作 ID."""
     spec = ROOT / "spec"
     rows = [json.loads(s) for s in (spec / "v2.jsonl").read_text("utf8").splitlines()]
     sandbox = json.loads((spec / "v2-sandbox.json").read_text("utf8"))
