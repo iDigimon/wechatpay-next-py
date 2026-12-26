@@ -1,0 +1,7 @@
+include .python-version uv.lock API.md
+recursive-include spec *.json *.jsonl
+recursive-include tools *.py
+recursive-include examples *.py
+recursive-include tests *.py *.json *.jsonl
+prune docs
+global-exclude AGENTS.md *.pem *.key *.p12 *.pfx *.crt *.cer .env *.py[cod]

@@ -1,0 +1,47 @@
+{
+  "timestamp": 1747900200,
+  "nonce": "49bcd6b0e4ce5701b98dbcdad2592e00",
+  "params": {
+    "payment_required": {
+      "skill_info": {
+        "skill_id": "demo-pay",
+        "skill_version": "1.0.0"
+      },
+      "pay_type": "GOODS_PAY",
+      "pay_mode": "AUTH_AND_PAY",
+      "expires_at": "1747901100",
+      "pay_items": [
+        {
+          "product_id": "product-one",
+          "pay_data": {
+            "type": "prepay_id",
+            "value": "wx20261226120532888888888"
+          }
+        },
+        {
+          "product_id": "product-two",
+          "pay_data": {
+            "type": "code_url",
+            "value": "weixin://wxpay/bizpayurl?pr=DEMO002"
+          }
+        },
+        {
+          "product_id": "product-three",
+          "pay_data": {
+            "type": "h5_url",
+            "value": "https://wx.tenpay.com/cgi-bin/mmpayweb-bin/checkmweb?prepay_id=x"
+          }
+        }
+      ]
+    }
+  },
+  "body": "{\"payment_required\":{\"skill_info\":{\"skill_id\":\"demo-pay\",\"skill_version\":\"1.0.0\"},\"pay_type\":\"GOODS_PAY\",\"pay_mode\":\"AUTH_AND_PAY\",\"expires_at\":\"1747901100\",\"pay_items\":[{\"product_id\":\"product-one\",\"pay_data\":{\"type\":\"prepay_id\",\"value\":\"wx20261226120532888888888\"}},{\"product_id\":\"product-two\",\"pay_data\":{\"type\":\"code_url\",\"value\":\"weixin://wxpay/bizpayurl?pr=DEMO002\"}},{\"product_id\":\"product-three\",\"pay_data\":{\"type\":\"h5_url\",\"value\":\"https://wx.tenpay.com/cgi-bin/mmpayweb-bin/checkmweb?prepay_id=x\"}}]}}",
+  "message": "POST\n/aipay/preorder\n1747900200\n49bcd6b0e4ce5701b98dbcdad2592e00\n{\"payment_required\":{\"skill_info\":{\"skill_id\":\"demo-pay\",\"skill_version\":\"1.0.0\"},\"pay_type\":\"GOODS_PAY\",\"pay_mode\":\"AUTH_AND_PAY\",\"expires_at\":\"1747901100\",\"pay_items\":[{\"product_id\":\"product-one\",\"pay_data\":{\"type\":\"prepay_id\",\"value\":\"wx20261226120532888888888\"}},{\"product_id\":\"product-two\",\"pay_data\":{\"type\":\"code_url\",\"value\":\"weixin://wxpay/bizpayurl?pr=DEMO002\"}},{\"product_id\":\"product-three\",\"pay_data\":{\"type\":\"h5_url\",\"value\":\"https://wx.tenpay.com/cgi-bin/mmpayweb-bin/checkmweb?prepay_id=x\"}}]}}\n",
+  "success": {
+    "payment_code": "testX402Code9876"
+  },
+  "error": {
+    "code": "SYSTEM_ERROR",
+    "message": "系统异常，请稍后重试"
+  }
+}

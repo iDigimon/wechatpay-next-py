@@ -1,0 +1,1 @@
+"""Generated WeChat Pay contracts."""

@@ -1,0 +1,77 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wechatpay-next-py"
+version = "0.1.0"
+description = "Typed synchronous and asynchronous clients for the WeChat Pay APIs"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "iDigimon"}]
+keywords = ["wechatpay", "wechat", "sdk", "api"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = [
+    "cryptography>=43.0.3,<44 ; python_full_version < '3.9.2'",
+    "cryptography>=46.0.5 ; python_full_version >= '3.9.2'",
+    "defusedxml>=0.7.1",
+    "httpx>=0.27,<1",
+    "pydantic>=2.11,<3",
+    "typing-extensions>=4.6",
+]
+
+[project.urls]
+Homepage = "https://github.com/iDigimon/wechatpay-next-py"
+Repository = "https://github.com/iDigimon/wechatpay-next-py"
+Issues = "https://github.com/iDigimon/wechatpay-next-py/issues"
+
+[dependency-groups]
+coverage = ["coverage>=7.18 ; python_version >= '3.11'"]
+dev = [
+    "packaging>=23",
+    "pytest>=8",
+    "ruff>=0.11,<1",
+    "tomli>=2 ; python_version < '3.11'",
+]
+typing = ["pyright==1.1.414"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["wechatpay_next_py", "wechatpay_next_py.*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+wechatpay_next_py = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py39"
+line-length = 88
+
+[tool.ruff.lint]
+select = ["A001", "A002", "E4", "E7", "E9", "F", "I", "D", "D415"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.isort]
+known-first-party = ["wechatpay_next_py"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]

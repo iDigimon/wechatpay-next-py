@@ -1,0 +1,82 @@
+{
+  "combine": {
+    "operations": [
+      "v3.partner.combineTransaction.app",
+      "v3.partner.combineTransaction.h5",
+      "v3.partner.combineTransaction.jsapi",
+      "v3.partner.combineTransaction.native",
+      "v3.partner.combineTransactions.close",
+      "v3.partner.ecommerce.combineTransaction.app",
+      "v3.partner.ecommerce.combineTransaction.h5",
+      "v3.partner.ecommerce.combineTransaction.jsapi",
+      "v3.partner.ecommerce.combineTransaction.native",
+      "v3.partner.ecommerce.combineTransactions.close"
+    ],
+    "conflicts": ["sub_orders[0].sub_mchid", "sub_orders[1].sub_mchid"],
+    "reason": "must identify a different merchant"
+  },
+  "transfer": {
+    "operations": [
+      "v3.transfers.create",
+      "v3.transfers.createWithAuthorization",
+      "v3.transfers.createAuthorized"
+    ],
+    "cases": [
+      {"transfer_amount": 29, "named": false},
+      {"transfer_amount": 29, "named": true, "reason": "user_name is not allowed below 30 fen"},
+      {"transfer_amount": 30, "named": false},
+      {"transfer_amount": 30, "named": true},
+      {"transfer_amount": 199999, "named": false},
+      {"transfer_amount": 199999, "named": true},
+      {"transfer_amount": 200000, "named": false, "reason": "missing transfer recipient name"},
+      {"transfer_amount": 200000, "named": true}
+    ]
+  },
+  "detail": {
+    "operations": [
+      "v3.transaction.app",
+      "v3.transaction.h5",
+      "v3.transaction.jsapi",
+      "v3.transaction.native",
+      "v3.partner.transaction.app",
+      "v3.partner.transaction.h5",
+      "v3.partner.transaction.jsapi",
+      "v3.partner.transaction.native",
+      "v3.partner.ecommerce.transaction.app",
+      "v3.partner.ecommerce.transaction.h5",
+      "v3.partner.ecommerce.transaction.jsapi",
+      "v3.partner.ecommerce.transaction.native"
+    ],
+    "max_bytes": 6144,
+    "reason": "OrderDetail exceeds 6144 UTF-8 bytes"
+  },
+  "redeem": {
+    "operation": "v3.partner.marketing.productCoupons.users.use",
+    "orders": [
+      {"field": "associated_order_info", "variant": "default", "number": "out_trade_no", "required": "transaction_id|out_trade_no"},
+      {"field": "associated_pay_score_order_info", "variant": "bundle", "number": "out_order_no", "required": "order_id|out_order_no"}
+    ]
+  },
+  "additional_encrypted_fields": {
+    "v3.security.echo": ["encrypted_echo_message"],
+    "v3.partner.security.echo": ["encrypted_echo_message"],
+    "v3.refunds.applyAbnormal": ["bank_account", "real_name"],
+    "v3.partner.refunds.applyAbnormal": ["bank_account", "real_name"],
+    "v3.profitSharing.create": ["receivers[].name"],
+    "v3.partner.profitSharing.create": ["receivers[].name"],
+    "v3.profitSharing.receivers.add": ["name"],
+    "v3.partner.profitSharing.receivers.add": ["name"],
+    "v3.transfers.create": ["user_name"],
+    "v3.transfers.createWithAuthorization": ["user_name"],
+    "v3.transfers.createAuthorized": ["user_name"],
+    "v3.partner.subMerchants.applications.create": [
+      "subject_info.identity_info.id_doc_info.id_doc_name",
+      "subject_info.identity_info.id_doc_info.id_doc_number",
+      "subject_info.identity_info.id_doc_info.id_doc_address"
+    ],
+    "v3.partner.ecommerce.applications.create": ["id_doc_info.id_doc_name", "id_doc_info.id_doc_number"],
+    "v3.partner.invoice.applications.issueRealEstateLeasing": ["buyer_information.email", "buyer_information.phone"],
+    "v3.partner.invoice.applications.issueRefinedOil": ["buyer_information.email", "buyer_information.phone"],
+    "v3.partner.invoice.applications.issuePassengerTransport": ["buyer_information.email", "buyer_information.phone"]
+  }
+}

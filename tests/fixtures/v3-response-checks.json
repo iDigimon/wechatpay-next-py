@@ -1,0 +1,31 @@
+{
+  "nested": {
+    "v3.transferBatches.getByBatchId": ["transfer_batch.mchid", "transfer_batch.appid", "transfer_batch.batch_id"],
+    "v3.transferBatches.getByOutBatchNo": ["transfer_batch.mchid", "transfer_batch.appid", "transfer_batch.out_batch_no"],
+    "v3.partner.subMerchants.limitations.get": ["mchid"],
+    "v3.partner.ecommerce.legacyCancellations.withdrawals.getByOutRequestNo": ["withdrawl_apply.out_request_no"],
+    "v3.partner.ecommerce.legacyCancellations.withdrawals.getByApplymentId": ["withdrawl_apply.applyment_id"],
+    "v3.partner.combineTransactions.get": ["sub_orders.1.mchid"]
+  },
+  "alternative": {
+    "v3.partner.brand.cards.cancel": [{"brand_id": "10009112", "business_code": "BS_20261226_01"}],
+    "v3.partner.brand.cards.preview": [{"brand_id": "10009112", "business_code": "BS_20261226_01"}],
+    "v3.partner.brand.cards.links.unbind": [
+      {"brand_id": "10009112", "payment_scene": "APP", "appid": "wx0012345678901234"},
+      {"brand_id": "10009112", "payment_scene": "PAYMENT_SCORE", "service_id": "00900090009000900090009000900090"}
+    ]
+  },
+  "refund_amount_errors": [
+    {"payer_refund": 201},
+    {"advance": 201},
+    {"discount_refund": 1},
+    {"from": [{"account": "AVAILABLE", "amount": 199}]},
+    {"from": [{"account": "AVAILABLE", "amount": 150}, {"account": "AVAILABLE", "amount": 50}]}
+  ],
+  "batch_errors": [
+    {"total_amount": 999},
+    {"total_num": 3},
+    {"success_num": 0, "fail_num": 2},
+    {"success_amount": 0, "fail_amount": 180}
+  ]
+}
