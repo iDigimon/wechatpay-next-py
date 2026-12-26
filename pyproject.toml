@@ -3,7 +3,7 @@ requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "wechatpay-next-py"
+name = "wechatpay-next"
 version = "0.1.0"
 description = "Typed synchronous and asynchronous clients for the WeChat Pay APIs"
 readme = "README.md"
@@ -51,11 +51,11 @@ typing = ["pyright==1.1.414"]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["wechatpay_next_py", "wechatpay_next_py.*"]
+include = ["wechatpay_next", "wechatpay_next.*"]
 namespaces = false
 
 [tool.setuptools.package-data]
-wechatpay_next_py = ["py.typed"]
+wechatpay_next = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -71,7 +71,7 @@ select = ["A001", "A002", "E4", "E7", "E9", "F", "I", "D", "D415"]
 convention = "google"
 
 [tool.ruff.lint.isort]
-known-first-party = ["wechatpay_next_py"]
+known-first-party = ["wechatpay_next"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["D"]

@@ -8,7 +8,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PKG = ROOT / "wechatpay_next_py" / "v2"
+PKG = ROOT / "wechatpay_next" / "v2"
 HEAD = '"""由 tools/generate_v2.py 生成，修改契约后重新生成."""\n'
 OPEN = "xdc.apiV2GetSignKey.sign.getSignKey"
 PREFIX = "xdc.apiV2Sandbox."

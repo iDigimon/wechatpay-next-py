@@ -53,7 +53,7 @@ jobs:
       - name: Check SDK and consumer types
         if: matrix.python == '3.11'
         run: |
-          uv run --locked --group typing pyright --pythonversion 3.9 wechatpay_next_py examples
+          uv run --locked --group typing pyright --pythonversion 3.9 wechatpay_next examples
           uv run --locked --group typing python tools/check_typing.py
       - name: Offline contract tests
         if: matrix.python != '3.11' || github.event_name == 'release'
@@ -61,7 +61,7 @@ jobs:
       - name: Offline contract tests with coverage
         if: matrix.python == '3.11' && github.event_name != 'release'
         run: |
-          uv run --locked --group coverage python -m coverage run --source=wechatpay_next_py -m pytest -W error -q
+          uv run --locked --group coverage python -m coverage run --source=wechatpay_next -m pytest -W error -q
           uv run --locked --group coverage python -m coverage xml
       - name: Build and verify wheel and sdist
         if: matrix.python == '3.9' || matrix.python == '3.11'

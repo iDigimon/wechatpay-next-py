@@ -9,7 +9,7 @@ from pathlib import Path
 import httpx
 import pytest
 
-from wechatpay_next_py import ConfigurationError, TransportError, v2
+from wechatpay_next import ConfigurationError, TransportError, v2
 
 OPEN = json.loads(
     (Path(__file__).parent / "fixtures" / "v2-sandbox.json").read_text(encoding="utf8")

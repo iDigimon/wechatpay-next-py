@@ -12,16 +12,16 @@ from collections import Counter
 from pathlib import Path
 from typing import get_args
 
-from wechatpay_next_py import frontend
-from wechatpay_next_py._generated.events import EVENTS
-from wechatpay_next_py._generated.operations import OPERATIONS
-from wechatpay_next_py._generated.x402 import ROUTE
-from wechatpay_next_py.callback import Notifications, ParkingFeeResponder
-from wechatpay_next_py.core.download import AsyncDownloadManager, DownloadManager
-from wechatpay_next_py.v2._routes import ROUTES
-from wechatpay_next_py.v2.frontend import Frontend as V2Frontend
-from wechatpay_next_py.v2.frontend import Papay
-from wechatpay_next_py.v2.notifications import Scenario
+from wechatpay_next import frontend
+from wechatpay_next._generated.events import EVENTS
+from wechatpay_next._generated.operations import OPERATIONS
+from wechatpay_next._generated.x402 import ROUTE
+from wechatpay_next.callback import Notifications, ParkingFeeResponder
+from wechatpay_next.core.download import AsyncDownloadManager, DownloadManager
+from wechatpay_next.v2._routes import ROUTES
+from wechatpay_next.v2.frontend import Frontend as V2Frontend
+from wechatpay_next.v2.frontend import Papay
+from wechatpay_next.v2.notifications import Scenario
 
 FIXTURES = Path(__file__).parent / "fixtures"
 SPEC = FIXTURES.parents[1] / "spec"

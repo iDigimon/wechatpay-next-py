@@ -11,13 +11,13 @@ import pytest
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
 
-from wechatpay_next_py.exceptions import (
+from wechatpay_next.exceptions import (
     ConfigurationError,
     RequestError,
     ResponseError,
     TransportError,
 )
-from wechatpay_next_py.x402 import AsyncClient, Client, X402APIError
+from wechatpay_next.x402 import AsyncClient, Client, X402APIError
 
 _FIXTURE = Path(__file__).parent / "fixtures" / "x402.json"
 
@@ -44,10 +44,10 @@ def config(private_key):
 def vector(monkeypatch):
     row = json.loads(_FIXTURE.read_text(encoding="utf8"))
     monkeypatch.setattr(
-        "wechatpay_next_py.x402.client.time.time", lambda: row["timestamp"]
+        "wechatpay_next.x402.client.time.time", lambda: row["timestamp"]
     )
     monkeypatch.setattr(
-        "wechatpay_next_py.x402.client.secrets.token_hex", lambda _: row["nonce"]
+        "wechatpay_next.x402.client.secrets.token_hex", lambda _: row["nonce"]
     )
     return row
 

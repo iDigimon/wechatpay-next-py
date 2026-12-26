@@ -15,16 +15,16 @@ from cryptography.hazmat.primitives.asymmetric import padding, rsa
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.x509.oid import NameOID
 
-from wechatpay_next_py import (
+from wechatpay_next import (
     AsyncPartnerClient,
     Client,
     ConfigurationError,
     ResponseError,
     SignatureError,
 )
-from wechatpay_next_py.callback import Notifications
-from wechatpay_next_py.models.responses import PlatformCertificates
-from wechatpay_next_py.security import (
+from wechatpay_next.callback import Notifications
+from wechatpay_next.models.responses import PlatformCertificates
+from wechatpay_next.security import (
     decrypt_platform_certificates,
     decrypt_security_echo,
 )

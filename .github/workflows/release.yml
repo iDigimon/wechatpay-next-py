@@ -1,4 +1,4 @@
-name: Publish wechatpay-next-py to PyPI
+name: Publish wechatpay-next to PyPI
 
 on:
   release:
@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-24.04
     environment:
       name: pypi
-      url: https://pypi.org/project/wechatpay-next-py/
+      url: https://pypi.org/project/wechatpay-next/
     permissions:
       id-token: write
     steps:

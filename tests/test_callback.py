@@ -14,9 +14,9 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-from wechatpay_next_py._generated.events import EVENTS
-from wechatpay_next_py.callback import Notifications, ParkingFeeResponder
-from wechatpay_next_py.exceptions import (
+from wechatpay_next._generated.events import EVENTS
+from wechatpay_next.callback import Notifications, ParkingFeeResponder
+from wechatpay_next.exceptions import (
     ConfigurationError,
     RequestError,
     ResponseError,

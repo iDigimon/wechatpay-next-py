@@ -18,15 +18,15 @@ import pytest
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
 
-from wechatpay_next_py import v2
-from wechatpay_next_py.exceptions import (
+from wechatpay_next import v2
+from wechatpay_next.exceptions import (
     ConfigurationError,
     RequestError,
     ResponseError,
     SignatureError,
     TransportError,
 )
-from wechatpay_next_py.v2._routes import ROUTES
+from wechatpay_next.v2._routes import ROUTES
 
 ROOT = Path(__file__).parent / "fixtures"
 SAMPLES = [json.loads(s) for s in (ROOT / "v2-cases.jsonl").read_text().splitlines()]
@@ -70,7 +70,7 @@ def private():
 
 
 def test_inventory():
-    from wechatpay_next_py.v2.models import OrderQueryRequest
+    from wechatpay_next.v2.models import OrderQueryRequest
 
     assert "sub_mch_id" in OrderQueryRequest.__optional_keys__
     assert len(SAMPLES) == 41
@@ -695,7 +695,7 @@ def test_goods_numeric_types(asynchronous, operation, as_json, monkeypatch):
         pytest.fail("Invalid goods passed validation")
 
     with monkeypatch.context() as m:
-        m.setattr("wechatpay_next_py.v2._request.sign", fail)
+        m.setattr("wechatpay_next.v2._request.sign", fail)
         for bad_name in (None, False, 1, "x" * 257):
             detail = {
                 "goods_detail": [
@@ -772,7 +772,7 @@ def test_closed_external_pool(asynchronous, pool, resource):
 def test_grants_cleanup_and_isolation():
     import gc
 
-    from wechatpay_next_py.v2._protocol import Grants
+    from wechatpay_next.v2._protocol import Grants
 
     grants = Grants()
     records = [v2.Result(package="test") for _ in range(500)]

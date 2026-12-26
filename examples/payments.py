@@ -2,9 +2,9 @@
 
 from typing import Mapping
 
-from wechatpay_next_py import AsyncPartnerClient, Client
-from wechatpay_next_py.callback import Notifications
-from wechatpay_next_py.models.responses import PaidTransaction, PartnerTransaction
+from wechatpay_next import AsyncPartnerClient, Client
+from wechatpay_next.callback import Notifications
+from wechatpay_next.models.responses import PaidTransaction, PartnerTransaction
 
 
 def jsapi_payment(

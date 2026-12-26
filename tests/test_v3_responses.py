@@ -9,7 +9,7 @@ from operator import attrgetter
 import pytest
 import test_v3 as wire
 
-from wechatpay_next_py import ResponseError
+from wechatpay_next import ResponseError
 
 credentials = wire.credentials
 v3_sessions = wire.sessions

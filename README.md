@@ -1,10 +1,10 @@
-# wechatpay-next-py
+# wechatpay-next
 
 [![CI][ci-image]][ci-url]
 [![Codecov][cov-image]][cov-url]
-[![PyPI version](https://badge.fury.io/py/wechatpay-next-py.svg)](https://badge.fury.io/py/wechatpay-next-py)
-[![Download count](https://img.shields.io/pypi/dm/wechatpay-next-py)](https://img.shields.io/pypi/dm/wechatpay-next-py)
-[![Supported Python versions](https://img.shields.io/pypi/pyversions/wechatpay-next-py.svg)](https://pypi.org/project/wechatpay-next-py/)
+[![PyPI version](https://badge.fury.io/py/wechatpay-next.svg)](https://badge.fury.io/py/wechatpay-next)
+[![Download count](https://img.shields.io/pypi/dm/wechatpay-next)](https://img.shields.io/pypi/dm/wechatpay-next)
+[![Supported Python versions](https://img.shields.io/pypi/pyversions/wechatpay-next.svg)](https://pypi.org/project/wechatpay-next/)
 
 [ci-image]: https://github.com/iDigimon/wechatpay-next-py/actions/workflows/ci.yml/badge.svg
 [ci-url]: https://github.com/iDigimon/wechatpay-next-py/actions/workflows/ci.yml
@@ -27,7 +27,7 @@
 
 ## 安装
 
-运行环境为 Python 3.9 及以上。建议部署到仍获安全更新的 Python 版本。当前可从仓库根目录安装本地源码。
+发行包名为 `wechatpay-next`，Python 导入名为 `wechatpay_next`。运行环境为 Python 3.9 及以上，建议部署到仍获安全更新的 Python 版本。当前可从仓库根目录安装本地源码。
 
 ```sh
 python -m pip install .
@@ -41,7 +41,7 @@ python -m pip install .
 import os
 from pathlib import Path
 
-from wechatpay_next_py import Client
+from wechatpay_next import Client
 
 platform_keys = {
     os.environ["WECHATPAY_PUBLIC_KEY_ID"]: Path(
@@ -63,14 +63,14 @@ with Client(**config) as client:
 
 已知微信支付订单号时用 `client.pay.transactions(transaction_id=...)`。商户订单号 `out_trade_no` 和微信支付订单号 `transaction_id` 必须且只能传一个，SDK 据此选择查询路径。身份字段由客户端按契约写入。响应为 Pydantic v2 模型，扩展字段会保留。需要字典时用 `order.model_dump(by_alias=True, exclude_unset=True)`。空响应返回 `None`，图片等文件返回 `bytes`。
 
-使用平台证书时，`platform_keys` 的键为平台证书序列号，值为证书 PEM 字节。轮换时可同时传入多个受信材料，并以 `active_platform_id` 选择本次出站使用的材料。只在已配置信任的证书模式下调用 `client.certificates.list()`，再将原始返回值和 32 字节 APIv3 密钥交给 `wechatpay_next_py.security.decrypt_platform_certificates`。解密结果需显式传给新客户端，SDK 不自动替换信任配置。
+使用平台证书时，`platform_keys` 的键为平台证书序列号，值为证书 PEM 字节。轮换时可同时传入多个受信材料，并以 `active_platform_id` 选择本次出站使用的材料。只在已配置信任的证书模式下调用 `client.certificates.list()`，再将原始返回值和 32 字节 APIv3 密钥交给 `wechatpay_next.security.decrypt_platform_certificates`。解密结果需显式传给新客户端，SDK 不自动替换信任配置。
 
 ## 异步和服务商
 
 同步客户端使用 `with` 或 `close()`，异步使用 `async with` 或 `await aclose()`。建议按身份复用客户端。传入 `http_client` 或 V2 的 `certificate_client` 时，调用方负责在所有使用它的 SDK 客户端结束后关闭连接池。选用的连接池已关闭时，V2 和 V3 会在发送前抛出 `ConfigurationError`。异步网络方法加 `await`，本地签名和验签可直接调用。
 
 ```python
-from wechatpay_next_py import AsyncPartnerClient
+from wechatpay_next import AsyncPartnerClient
 
 
 async def query(partner_config, sub_mchid, number):
@@ -86,7 +86,7 @@ async def query(partner_config, sub_mchid, number):
 
 ### 按需加载和启动预热
 
-访问 `client.pay.transactions` 只绑定当前客户端的资源。读取具体注解、导入某个模型或解析应答时，才加载对应产品及共享模型。请求和响应类型可分别从 `wechatpay_next_py.models.requests` 和 `wechatpay_next_py.models.responses` 导入。
+访问 `client.pay.transactions` 只绑定当前客户端的资源。读取具体注解、导入某个模型或解析应答时，才加载对应产品及共享模型。请求和响应类型可分别从 `wechatpay_next.models.requests` 和 `wechatpay_next.models.responses` 导入。
 
 要把首次模型构建放到服务启动阶段，可在创建客户端后调用 `client.preload("pay.transactions", "pay.transactions.jsapi")`。同步和异步客户端都直接调用，无需 `await`。预热不发请求，传入 [API 索引](https://github.com/iDigimon/wechatpay-next-py/blob/main/API.md) 中当前身份可用的完整操作路径，不能只传目录名。路径未知或身份不符会抛出 `ConfigurationError`。
 
@@ -129,8 +129,8 @@ JSAPI 和小程序共用下单方法，小程序调起使用 `channel="miniapp"`
 将请求头和未经 JSON 解析的原始字节交给验签器。通知接收端不需要商户私钥。使用可信的通知路由选择场景和密钥，参见[支付成功通知](https://pay.wechatpay.cn/doc/v3/merchant/4012791861)。
 
 ```python
-from wechatpay_next_py.callback import Notifications
-from wechatpay_next_py.models.responses import PaidTransaction
+from wechatpay_next.callback import Notifications
+from wechatpay_next.models.responses import PaidTransaction
 
 receiver = Notifications(
     mch_id=config["mch_id"],
@@ -167,7 +167,7 @@ def trade_bill(client, day):
 ## V2 与 x402
 
 ```python
-from wechatpay_next_py import v2
+from wechatpay_next import v2
 
 
 def query_v2(app_id, mch_id, api_v2_key, number):
@@ -184,7 +184,7 @@ V2 使用独立的 32 字节 APIv2 密钥。双向 TLS 接口需配置 `certific
 ```python
 import logging
 
-from wechatpay_next_py import v2
+from wechatpay_next import v2
 
 logging.getLogger("httpx").addFilter(v2.H5EntrustLogFilter())
 logging.getLogger("httpcore").setLevel(logging.WARNING)
@@ -192,7 +192,7 @@ logging.getLogger("httpcore").setLevel(logging.WARNING)
 
 ### x402 预下单
 
-x402 使用 `wechatpay_next_py.x402.Client` 或 `AsyncClient`，传入 `developer_id`、`pub_key_id` 和 `developer_private_key`。用 `preorder(payment_required=...)` 创建预下单，向同一客户端的 `payment_required(result)` 传入结果可生成一次性 HTTPX 402 响应。支付凭证不应写入日志，预下单不能证明付款成功。
+x402 使用 `wechatpay_next.x402.Client` 或 `AsyncClient`，传入 `developer_id`、`pub_key_id` 和 `developer_private_key`。用 `preorder(payment_required=...)` 创建预下单，向同一客户端的 `payment_required(result)` 传入结果可生成一次性 HTTPX 402 响应。支付凭证不应写入日志，预下单不能证明付款成功。
 
 [V3 H5 下单](https://pay.weixin.qq.com/doc/v3/merchant/4012791834.md)的 `h5_url` 最长 256 个字符，[x402 预下单](https://pay.weixin.qq.com/doc/v3/merchant/4035576740.md)的 `pay_items[i].pay_data.value` 最长 64 个字符。超过 64 个字符的 H5 链接无法直接用于该入口。SDK 会在发送前抛出 `RequestError`，指出商品下标、实际长度和上限，错误信息不含原链接。请保留完整链接，切勿拆分、截断或改写。
 

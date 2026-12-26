@@ -19,7 +19,7 @@ import pytest
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
 
-from wechatpay_next_py import (
+from wechatpay_next import (
     APIError,
     AsyncClient,
     AsyncPartnerClient,
@@ -30,9 +30,10 @@ from wechatpay_next_py import (
     ResponseError,
     SignatureError,
     TransportError,
+    __version__,
 )
-from wechatpay_next_py._generated.operations import OPERATIONS
-from wechatpay_next_py.core.resource import Resource
+from wechatpay_next._generated.operations import OPERATIONS
+from wechatpay_next.core.resource import Resource
 
 FIXTURES = Path(__file__).parent / "fixtures"
 ROUTES = [
@@ -203,6 +204,7 @@ def check_request(request, row, merchant, platform):
 
     assert request.url.host == "api.mch.weixin.qq.com" and request.url.scheme == "https"
     assert request.method == CONTRACTS[row["id"]]["method"]
+    assert request.headers["User-Agent"] == f"wechatpay-next/{__version__}"
     assert request.headers["Wechatpay-Serial"] == PLATFORM_ID
     assert request.headers.get("Idempotency-Key") == row.get("idempotencyKey")
     target = request.url.raw_path.decode()
@@ -533,9 +535,9 @@ def test_signature_policy_and_redirects(sessions):
 def test_model_types():
     from typing import get_type_hints
 
-    from wechatpay_next_py.callback import Notifications
-    from wechatpay_next_py.frontend import Frontend
-    from wechatpay_next_py.models.requests import (
+    from wechatpay_next.callback import Notifications
+    from wechatpay_next.frontend import Frontend
+    from wechatpay_next.models.requests import (
         NativePrepayParams,
         TransactionGetByOutTradeNoParams,
     )
@@ -652,6 +654,6 @@ def test_async_retry_and_cancellation(credentials, monkeypatch):
                 assert "sensitive" not in str(error.value)
             assert not pool.is_closed
 
-    monkeypatch.setattr("wechatpay_next_py.async_client.asyncio.sleep", backoff)
+    monkeypatch.setattr("wechatpay_next.async_client.asyncio.sleep", backoff)
     asyncio.run(run())
     assert delays == [0.1, 0.2] and len(requests) == 6

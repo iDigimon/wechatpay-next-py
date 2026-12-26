@@ -18,16 +18,16 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
-from wechatpay_next_py._generated.operations import OPERATIONS
-from wechatpay_next_py.core.crypto import Authentication, Signer, TrustStore
-from wechatpay_next_py.core.download import AsyncDownloadManager, DownloadManager
-from wechatpay_next_py.exceptions import (
+from wechatpay_next._generated.operations import OPERATIONS
+from wechatpay_next.core.crypto import Authentication, Signer, TrustStore
+from wechatpay_next.core.download import AsyncDownloadManager, DownloadManager
+from wechatpay_next.exceptions import (
     APIError,
     RequestError,
     ResponseError,
     SignatureError,
 )
-from wechatpay_next_py.models import parse_response
+from wechatpay_next.models import parse_response
 
 _ORIGIN = "https://api.mch.weixin.qq.com"
 _BILL = "/v3/billdownload/file?token=ab%2Fc%3D&x=1&x=2"
@@ -362,7 +362,7 @@ def test_bad_download(auth, tmp_path, case):
 @pytest.mark.parametrize("asynchronous", [False, True])
 def test_bill_end_to_end(asynchronous, tmp_path):
     """Follow a signed application result and its dynamic URL through public clients."""
-    from wechatpay_next_py import AsyncClient, Client, ConfigurationError
+    from wechatpay_next import AsyncClient, Client, ConfigurationError
 
     merchant = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     platform = rsa.generate_private_key(public_exponent=65537, key_size=2048)
@@ -438,7 +438,7 @@ def test_cancel_file_waits_for_worker_and_discards_partial_output(
 ):
     from threading import Event
 
-    from wechatpay_next_py.core.download import _Job
+    from wechatpay_next.core.download import _Job
 
     entered, release = Event(), Event()
     content = b"synthetic"

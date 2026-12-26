@@ -24,7 +24,7 @@ else:
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PKG = ROOT / "wechatpay_next_py"
+PKG = ROOT / "wechatpay_next"
 SPEC = ROOT / "spec"
 
 

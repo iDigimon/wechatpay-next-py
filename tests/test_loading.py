@@ -12,9 +12,9 @@ import httpx
 import pytest
 import test_v3 as wire
 
-from wechatpay_next_py import AsyncClient, Client, ConfigurationError, PartnerClient
-from wechatpay_next_py._generated.operations import OPERATIONS
-from wechatpay_next_py._generated.rules import RULES
+from wechatpay_next import AsyncClient, Client, ConfigurationError, PartnerClient
+from wechatpay_next._generated.operations import OPERATIONS
+from wechatpay_next._generated.rules import RULES
 
 credentials = wire.credentials
 
@@ -24,21 +24,21 @@ def test_cold_imports(api):
     probe = """
 import sys
 import typing
-import wechatpay_next_py as sdk
+import wechatpay_next as sdk
 assert "Client" in dir(sdk)
-assert "wechatpay_next_py.client" not in sys.modules
+assert "wechatpay_next.client" not in sys.modules
 assert sdk.Client is vars(sdk)["Client"]
-from wechatpay_next_py import {api} as resources
+from wechatpay_next import {api} as resources
 root = resources.MerchantResources()
 assert "pay" in dir(root)
-assert "wechatpay_next_py.{api}.merchant_pay" not in sys.modules
+assert "wechatpay_next.{api}.merchant_pay" not in sys.modules
 resource = root.pay.transactions
 assert root.pay.transactions is resource
-from wechatpay_next_py.models import requests, responses
+from wechatpay_next.models import requests, responses
 assert "JsapiPrepayParams" in dir(requests)
 assert "Transaction" in dir(responses)
 def models():
-    return set(k.split(".")[-1] for k in sys.modules if k.startswith("wechatpay_next_py.models._"))
+    return set(k.split(".")[-1] for k in sys.modules if k.startswith("wechatpay_next.models._"))
 assert not models(), models()
 assert not hasattr(requests,"__invalid") and not hasattr(responses,"Unknown")
 assert not models()
@@ -55,7 +55,7 @@ assert requests.JsapiPrepayParams is vars(requests)["JsapiPrepayParams"]
 
 
 def test_public_model_identity_and_signatures():
-    from wechatpay_next_py.models import requests, responses
+    from wechatpay_next.models import requests, responses
 
     for module in (requests, responses):
         for name in module.__all__:
@@ -77,7 +77,7 @@ def test_public_model_identity_and_signatures():
 
 
 def test_resource_preload(credentials):
-    from wechatpay_next_py.models.responses import Transaction
+    from wechatpay_next.models.responses import Transaction
 
     handler = Mock(side_effect=AssertionError("preload must never send"))
     options = dict(**credentials[0], transport=httpx.MockTransport(handler))
@@ -118,7 +118,7 @@ def test_resource_preload(credentials):
 
 
 def test_documentation_matches_wire_contracts():
-    from wechatpay_next_py.models import requests, responses
+    from wechatpay_next.models import requests, responses
 
     counts = [0, 0]
     for name, shape in RULES.items():

@@ -5,9 +5,9 @@ from typing import TYPE_CHECKING, Union
 from pydantic import BaseModel
 from typing_extensions import assert_type
 
-from wechatpay_next_py import AsyncClient, Client, v2
-from wechatpay_next_py.callback import Notification, Notifications
-from wechatpay_next_py.models import requests, responses
+from wechatpay_next import AsyncClient, Client, v2
+from wechatpay_next.callback import Notification, Notifications
+from wechatpay_next.models import requests, responses
 
 if TYPE_CHECKING:
 

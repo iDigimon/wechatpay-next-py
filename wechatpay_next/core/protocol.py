@@ -164,7 +164,7 @@ def prepare(client, op: dict, params: dict) -> httpx.Request:
         extra["Content-Type"] = "application/json"
     headers = {
         "Accept": "*/*" if op["verify"] == "imageStream" else "application/json",
-        "User-Agent": f"wechatpay-next-py/{__version__}",
+        "User-Agent": f"wechatpay-next/{__version__}",
         "Accept-Encoding": "identity",
         **extra,
         **client._auth.authorize(op["method"], target, signed),

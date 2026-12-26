@@ -21,8 +21,8 @@ else:
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
-NAME = "wechatpay-next-py"
-PACKAGE = "wechatpay_next_py"
+NAME = "wechatpay-next"
+PACKAGE = "wechatpay_next"
 
 SMOKE = """
 import asyncio
@@ -31,19 +31,19 @@ import inspect
 import sys
 from operator import attrgetter
 from pathlib import Path
-import wechatpay_next_py as sdk
+import wechatpay_next as sdk
 assert Path(sys.prefix) in Path(sdk.__file__).parents
-assert sdk.__version__ == importlib.metadata.version("wechatpay-next-py")
-assert "wechatpay_next_py.models.responses" not in sys.modules
-from wechatpay_next_py import Client, AsyncClient, PartnerClient, AsyncPartnerClient
-from wechatpay_next_py import api, aio_api
-from wechatpay_next_py._generated.operations import OPERATIONS
-from wechatpay_next_py._generated.events import EVENTS
-from wechatpay_next_py.models import requests, responses
-from wechatpay_next_py.callback import Notifications
-from wechatpay_next_py.v2 import Client as V2, AsyncSandboxClient, H5EntrustLogFilter
-from wechatpay_next_py.x402 import AsyncClient as Developer
-from wechatpay_next_py.security import decrypt_platform_certificates
+assert sdk.__version__ == importlib.metadata.version("wechatpay-next")
+assert "wechatpay_next.models.responses" not in sys.modules
+from wechatpay_next import Client, AsyncClient, PartnerClient, AsyncPartnerClient
+from wechatpay_next import api, aio_api
+from wechatpay_next._generated.operations import OPERATIONS
+from wechatpay_next._generated.events import EVENTS
+from wechatpay_next.models import requests, responses
+from wechatpay_next.callback import Notifications
+from wechatpay_next.v2 import Client as V2, AsyncSandboxClient, H5EntrustLogFilter
+from wechatpay_next.x402 import AsyncClient as Developer
+from wechatpay_next.security import decrypt_platform_certificates
 assert len(OPERATIONS) == 446 and len(EVENTS) == 89
 
 async def check_bindings():
@@ -165,7 +165,7 @@ def check_wheel(wheel, version, contents):
         check_paths(archive.namelist())
         files = set(archive.namelist())
         _check_modules(files, archive.read, contents)
-        info = f"{PACKAGE}-{version}.dist-info/"
+        info = f"{NAME.replace('-', '_')}-{version}.dist-info/"
         for name in files - contents.keys():
             if not name.startswith(info):
                 raise ValueError(f"Unexpected wheel file: {name}")

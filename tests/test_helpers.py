@@ -4,7 +4,7 @@ import hashlib
 
 import pytest
 
-from wechatpay_next_py import (
+from wechatpay_next import (
     RequestError,
     complaint_image_id,
     is_known_refund_status,
@@ -13,7 +13,7 @@ from wechatpay_next_py import (
     matches_refund_amount,
     medical_id_digest,
 )
-from wechatpay_next_py.models.responses import TransactionAmount
+from wechatpay_next.models.responses import TransactionAmount
 
 
 def test_medical_digest():

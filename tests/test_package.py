@@ -112,7 +112,7 @@ def _archive(tmp_path, verifier, kind, contents, mutate):
     config = (verifier.ROOT / "pyproject.toml").read_bytes()
     project = verifier.tomllib.loads(config.decode())["project"]
     version = Version(project["version"])
-    prefix = f"{verifier.PACKAGE}-{version}"
+    prefix = f"{project['name'].replace('-', '_')}-{version}"
     requirements = list(project["dependencies"])
     files = dict(contents)
     mutate(files, requirements)

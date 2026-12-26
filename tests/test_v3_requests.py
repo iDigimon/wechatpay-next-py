@@ -13,9 +13,9 @@ import pytest
 import test_v3 as wire
 
 from tools import protection
-from wechatpay_next_py import RequestError
-from wechatpay_next_py._generated.operations import OPERATIONS
-from wechatpay_next_py.core.fields import protect
+from wechatpay_next import RequestError
+from wechatpay_next._generated.operations import OPERATIONS
+from wechatpay_next.core.fields import protect
 
 credentials = wire.credentials
 v3_sessions = wire.sessions

@@ -9,9 +9,9 @@ import pytest
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
 
-from wechatpay_next_py import frontend
-from wechatpay_next_py.core.crypto import Signer
-from wechatpay_next_py.exceptions import ConfigurationError, RequestError
+from wechatpay_next import frontend
+from wechatpay_next.core.crypto import Signer
+from wechatpay_next.exceptions import ConfigurationError, RequestError
 
 CASES = [
     json.loads(x)
