@@ -24,7 +24,7 @@ if TYPE_CHECKING:
         medical_id_digest,
     )
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
 __all__ = [
     "V3Credentials",
     "Client",

@@ -11,7 +11,7 @@
 [cov-image]: https://codecov.io/gh/iDigimon/wechatpay-next-py/branch/main/graph/badge.svg
 [cov-url]: https://codecov.io/gh/iDigimon/wechatpay-next-py
 
-微信支付服务端 Python SDK。支持普通商户和合作伙伴，提供同步与原生异步 API、类型提示、通知验签解密、前端调起参数和文件下载。当前为 **0.1.0 开发预览版**，已用合成数据进行离线验证，尚未进行真实商户联调。
+微信支付服务端 Python SDK。支持普通商户和合作伙伴，提供同步与原生异步 API、类型提示、通知验签解密、前端调起参数和文件下载。当前为 **1.0.0 开发预览版**，已用合成数据进行离线验证，尚未进行真实商户联调。
 
 [接口索引](https://github.com/iDigimon/wechatpay-next-py/blob/main/API.md) · [Python 示例](https://github.com/iDigimon/wechatpay-next-py/blob/main/examples/payments.py) · [微信支付商户文档](https://pay.wechatpay.cn/doc/v3/merchant/4012791856)
 

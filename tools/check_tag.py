@@ -27,7 +27,7 @@ def check_tag(tag: str, revision: str) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("tag", help="Tag to check, such as v0.1.0 or 0.1.0")
+    parser.add_argument("tag", help="Tag to check, such as v1.0.0 or 1.0.0")
     parser.add_argument("revision", nargs="?", default="HEAD", help="Target commit")
     args = parser.parse_args()
     check_tag(args.tag, args.revision)

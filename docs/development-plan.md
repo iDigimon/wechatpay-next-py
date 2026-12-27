@@ -24,7 +24,7 @@
 3. 拒绝不支持的合作伙伴类型、错误身份、重复或残缺签名、未知序列号、时间超窗、未授权主机、重定向和错误密文。失败时检查没有泄漏凭据，没有重放写操作。
 4. 生成器检查包含意外新增和缺失文件。最低 Python 版本实测导入及请求，两端对照公开签名和等待后的结果。构建后在仓外安装，检查 `py.typed`、资源目录和类型声明。开发资料、测试密钥及跨仓路径不能进入 wheel。
 5. 逐产品复核[商户文档](https://pay.wechatpay.cn/doc/v3/merchant/4012791856)和[合作伙伴文档](https://pay.wechatpay.cn/doc/v3/partner/4012738519)，把独立核对与继承的来源日期分开记录。离线通过、线上授权、真实联调和发布状态分别披露。
-6. 创建或推送 Git 标签前，用 `uv run --locked python tools/check_tag.py v0.1.0 HEAD` 核对拟用标签和目标提交。去掉标签开头至多一个小写 `v` 后，剩余文本必须与目标提交中 `pyproject.toml` 的 `project.version` 完全一致。推送标签和发布 GitHub Release 时，[CI](../.github/workflows/ci.yml) 会再次校验，失败时停止测试、构建和发布。
+6. 创建或推送 Git 标签前，用 `uv run --locked python tools/check_tag.py v1.0.0 HEAD` 核对拟用标签和目标提交。去掉标签开头至多一个小写 `v` 后，剩余文本必须与目标提交中 `pyproject.toml` 的 `project.version` 完全一致。推送标签和发布 GitHub Release 时，[CI](../.github/workflows/ci.yml) 会再次校验，失败时停止测试、构建和发布。
 7. 新建、更新提交或重新打开 PR 时运行 CI，推送到 `main` 时再次运行。保留手动触发和复用入口。只有[发布工作流](../.github/workflows/release.yml)在 GitHub Release 发布并通过校验后才执行 PyPI 上传。
 
 ## 0.1.0 开发预览版验收记录
