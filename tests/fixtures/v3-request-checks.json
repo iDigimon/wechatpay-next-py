@@ -15,6 +15,41 @@
     "conflicts": ["sub_orders[0].sub_mchid", "sub_orders[1].sub_mchid"],
     "reason": "must identify a different merchant"
   },
+  "opening": {
+    "operation": "v3.partner.openingConfirmations.create",
+    "cases": [
+      {"variant": "default", "partner_type": "channel", "required": false, "materials": ["business_licence_info"]},
+      {"variant": "bank", "partner_type": "bank", "required": true, "materials": ["business_licence_info", "finance_institution_info"]},
+      {"variant": "micro", "partner_type": "payment_institution", "required": true, "materials": ["assist_prove_info"]},
+      {"variant": "individual", "partner_type": "channel", "required": false, "materials": ["business_licence_info"]},
+      {"variant": "government", "partner_type": "channel", "required": false, "materials": ["certificate_info", "company_prove_copy"]},
+      {"variant": "institution", "partner_type": "bank", "required": true, "materials": ["certificate_info", "company_prove_copy"]},
+      {"variant": "others", "partner_type": "payment_institution", "required": true, "materials": ["certificate_info"]}
+    ]
+  },
+  "platform_numbers": {
+    "transaction": {"allowed": ["X", "Ab_2-*"], "forbidden": ["Ord|001", "A@"]},
+    "combine_app": {"allowed": ["X", "Ab_2-*"], "forbidden": ["Ord|001", "A@"]},
+    "combine": {"allowed": ["X|", "Ab_2-*"], "forbidden": ["X", "A@"]},
+    "sub_order": {"allowed": ["X|", "Ab_2-*"], "forbidden": ["X", "A@"]}
+  },
+  "subsidy_create": "v3.partner.ecommerce.subsidies.create",
+  "subsidy_return": "v3.partner.ecommerce.subsidies.return",
+  "subsidy": {
+    "operations": [
+      "v3.partner.ecommerce.transaction.app",
+      "v3.partner.ecommerce.transaction.h5",
+      "v3.partner.ecommerce.transaction.jsapi",
+      "v3.partner.ecommerce.transaction.native",
+      "v3.partner.ecommerce.combineTransaction.app",
+      "v3.partner.ecommerce.combineTransaction.h5",
+      "v3.partner.ecommerce.combineTransaction.jsapi",
+      "v3.partner.ecommerce.combineTransaction.native"
+    ],
+    "order_total": 500001,
+    "valid": [1, 500000],
+    "invalid": [0, 500001, 1.0, true, null]
+  },
   "transfer": {
     "operations": [
       "v3.transfers.create",

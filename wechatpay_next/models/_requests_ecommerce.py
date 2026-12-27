@@ -608,7 +608,7 @@ class EcommerceSubsidyCreateParams(TypedDict):
         transaction_id: 微信支付生成的支付订单号，以字符串传递。必填，最多 64 个字符。
         description: 平台向二级商户补差的原因。必填，最多 80 个字符。
         amount: 单位分，与下单值一致。已发生退款时可减少，不得超过原值。必填。
-        out_subsidy_no: 商户系统唯一，重入时沿用原单号和原始参数。选填。
+        out_subsidy_no: 商户系统唯一，仅限英文字母、数字和 _-|*@。重入时沿用原单号和原始参数。选填。
     """
 
     sub_mchid: str
@@ -627,7 +627,7 @@ class EcommerceSubsidyReturnParams(TypedDict):
         description: 补差款退回的原因。必填，最多 80 个字符。
         out_order_no: 唯一的商户补差回退单号，同一退款单仅能回退一次。必填。
         refund_id: 微信退款单号，仅用户账户异常无法退款时可省略。选填，最多 64 个字符。
-        amount: 补差回退金额，单位为分。必填。
+        amount: 补差回退金额，单位为分。须核对累计回退金额不超过该单已补差金额。必填。
         subsidy_id: 微信支付生成的补差单号。选填，最多 64 个字符。
         from_: 指定出资时限一个账户，金额等于本次回退金额。选填。
     """

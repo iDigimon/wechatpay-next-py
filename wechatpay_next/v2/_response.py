@@ -8,9 +8,13 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 
 from ..exceptions import ResponseError
 from ._bills import download
-from ._details import amounts, customs, refunds, require, sharing
+from ._details import amounts, check_sub_openid, customs, refunds, require, sharing
 from ._protocol import APP, MCH, V2APIError, parse_xml, verify
 from ._request import datestr, json_data, native_url, serial
+from ._rules import CHANNEL
+
+_ORDER_QUERIES = ("pay.orderQuery", "papay.orderQuery")
+_REFUND_QUERIES = ("pay.refundQuery", "papay.refundQuery")
 
 
 def _public_key(pem):
@@ -55,7 +59,7 @@ def _contract(d):
         )
 
 
-def _specific(name, d, sent):
+def _specific(name, route, d, sent):
     short = r"weixin://wxpay/s/[A-Za-z0-9_~-]+"
     if name in ("pay.unifiedOrder", "pay.contractOrder"):
         require(re.fullmatch("[!-~]{1,64}", d["prepay_id"]))
@@ -78,11 +82,20 @@ def _specific(name, d, sent):
             )
     if name == "pay.microPay":
         require(d["trade_type"] == "MICROPAY")
-    if name == "pay.orderQuery" and (
+    if name in _ORDER_QUERIES and (
         "transaction_id" in sent or d["trade_state"] == "SUCCESS"
     ):
         require(d.get("transaction_id", "").strip())
-    if name == "pay.refundQuery":
+    if name == "papay.orderQuery" and d["trade_state"] == "SUCCESS":
+        require(
+            d.get("trade_type") in (*CHANNEL, "PAP")
+            and d.get("bank_type", "").strip()
+            and d.get("trade_state_desc", "").strip()
+            and datestr(d.get("time_end"))
+        )
+        if route["role"] == "partner":
+            require(d.get("openid", "").strip())
+    if name in _REFUND_QUERIES:
         rows = refunds(d)
         for k in ("refund_id", "out_refund_no"):
             if k in sent:
@@ -116,7 +129,7 @@ def _specific(name, d, sent):
         "secapi.pay.multiProfitSharing",
         "pay.profitSharingQuery",
     ):
-        rows = sharing(d)
+        rows = sharing(d, route["sharingFormat"])
         if "receivers" in sent:
             expected = {
                 (r["type"], r["account"]): (r["amount"], r["description"])
@@ -207,14 +220,16 @@ def decode(name, route, sent, key, algorithm, raw, digest, model, grants):
     if d.get("return_code") == "FAIL":
         raise V2APIError("return_code", d)
     require(d.get("return_code") == "SUCCESS")
-    for k in ("appid", "wxappid", "mch_id", "sub_mch_id"):
+    for k in ("appid", "wxappid", "mch_id", "sub_mch_id", "brand_mch_id", "msgappid"):
         require(k not in d or d[k] == sent.get(k))
     if "sub_appid" in d:
         require(d.get("sub_mch_id") and APP.fullmatch(d["sub_appid"]))
-        if "sub_appid" in sent or name not in ("pay.orderQuery", "pay.refundQuery"):
+        if "sub_appid" in sent or name not in (*_ORDER_QUERIES, *_REFUND_QUERIES):
             require(sent.get("sub_appid") == d["sub_appid"])
     if d.get("result_code") == "FAIL":
         raise V2APIError("result_code", d)
+    if name in ("pay.microPay", *_ORDER_QUERIES):
+        check_sub_openid(d)
     single = route.get("singleCode")
     require(policy != "bill" and not (single and d.get("error_code")))
     require(
@@ -237,6 +252,8 @@ def decode(name, route, sent, key, algorithm, raw, digest, model, grants):
             and ("mch_id" in d or profile == "face")
             and d.get("sub_mch_id") == sent.get("sub_mch_id")
         )
+        if "brand_mch_id" in sent and route.get("subMerchant") == "choice":
+            require(d.get("brand_mch_id") == sent["brand_mch_id"])
         require(
             profile in ("customs", "papayContract") or d.get("nonce_str", "").strip()
         )
@@ -254,10 +271,10 @@ def decode(name, route, sent, key, algorithm, raw, digest, model, grants):
     amounts(
         d,
         name == "pay.microPay"
-        or name == "pay.orderQuery"
+        or name in _ORDER_QUERIES
         and d["trade_state"] == "SUCCESS",
     )
-    _specific(name, d, sent)
+    _specific(name, route, d, sent)
     if packets is not None:
         for packet in packets:
             require(packet.get("openid") and packet.get("amount"))

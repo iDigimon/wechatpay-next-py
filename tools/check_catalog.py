@@ -1,6 +1,6 @@
-"""Compare three local llms.txt files with the pinned official catalog.
+"""Compare four local llms.txt files with the pinned official catalog.
 
-Run python tools/check_catalog.py v3-merchant.txt v3-partner.txt v2-merchant.txt.
+Run python tools/check_catalog.py v3-merchant.txt v3-partner.txt v2-merchant.txt v2-partner.txt.
 This script never downloads documents or rewrites the offline expectations.
 """
 
@@ -19,13 +19,18 @@ def main() -> int:
     parser.add_argument("v3_merchant", type=Path)
     parser.add_argument("v3_partner", type=Path)
     parser.add_argument("v2_merchant", type=Path)
+    parser.add_argument("v2_partner", type=Path)
     args = parser.parse_args()
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+    catalog["v2_partner"] = json.loads(
+        CATALOG.with_name("v2-partner-catalog.json").read_text(encoding="utf-8")
+    )
     failed = False
     for key, path in (
         ("merchant", args.v3_merchant),
         ("partner", args.v3_partner),
         ("v2", args.v2_merchant),
+        ("v2_partner", args.v2_partner),
     ):
         item = catalog[key]
         try:

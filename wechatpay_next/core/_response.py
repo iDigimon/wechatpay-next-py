@@ -36,8 +36,34 @@ def _values(data, path):
         yield from _values(data[name], tail)
 
 
+def _check_sharing_details(data, state):
+    """Check the signed order even when the request has no receiver list."""
+    ids = set()
+    for row in data["receivers"]:
+        if row["detail_id"] in ids:
+            raise ResponseError("duplicate sharing detail")
+        ids.add(row["detail_id"])
+        if state == "FINISHED" and row["result"] == "PENDING":
+            raise ResponseError("pending receiver in finished sharing order")
+
+
+def _check_sharing(rule, data, params):
+    """Match returned allocations to the request independent of response order."""
+    account = rule["account"]
+    state = data.get(rule["state"])
+    _check_sharing_details(data, state)
+    remaining = {
+        (row["type"], row[account]): row["amount"] for row in params["receivers"]
+    }
+    for row in data["receivers"]:
+        if remaining.pop((row["type"], row[account]), None) != row["amount"]:
+            raise ResponseError("unexpected sharing receiver or amount")
+    if state == "FINISHED" and remaining:
+        raise ResponseError("missing receiver in finished sharing order")
+
+
 def check_bindings(op, data, params, client):
-    """Check identifiers, including nested identities and documented aliases."""
+    """Check authenticated identity, order and money fields against the request."""
     result = op["result"]
     expected = {
         "mch_id": client.mch_id,
@@ -61,8 +87,10 @@ def check_bindings(op, data, params, client):
             expected[path] = client.mch_id
         elif source == "@app_id":
             expected[path] = client.app_id
-        elif source in params:
-            expected[path] = params[source]
+        else:
+            value = next(_values(params, source), None)
+            if value is not None:
+                expected[path] = value
 
     for path, value in expected.items():
         if value is None or (path not in data and "." not in path):
@@ -74,18 +102,46 @@ def check_bindings(op, data, params, client):
             if path in op.get("numericBindings", ()) and str(actual) == str(value):
                 continue
             raise ResponseError(f"unexpected {path} in {result}")
+    if "sharing" in op:
+        _check_sharing(op["sharing"], data, params)
+    elif result in {"ProfitSharingOrder", "PartnerProfitSharingOrder"}:
+        _check_sharing_details(data, data["state"])
+    elif result in {"EcommerceSharingOrder", "BrandSharingOrder"}:
+        _check_sharing_details(data, data["status"])
+
+
+def check_overseas(data):
+    """Bound actual proceeds without assuming who paid an unreported fee."""
+    if "departure_amount" not in data:
+        return
+    difference = data["amount"] - data["departure_amount"]
+    if not difference:
+        return
+    if (
+        difference < 0
+        or data.get("charge_mchid", data["sub_mchid"]) != data["sub_mchid"]
+        or data.get("charge_account_type") == "FEES"
+        or ("fee" in data and difference != data["fee"])
+    ):
+        raise ResponseError("inconsistent overseas departure amount")
 
 
 def check_finished_batch(batch):
-    """Reconcile final amounts and counts when both outcomes are available."""
-    if batch["batch_status"] != "FINISHED":
-        return
+    """Bound partial figures and reconcile complete totals on finished batches."""
     for field in ("amount", "num"):
         success = batch.get(f"success_{field}")
         failure = batch.get(f"fail_{field}")
-        if success is not None and failure is not None:
-            if success + failure != batch[f"total_{field}"]:
-                raise ResponseError(f"inconsistent batch total_{field}")
+        total = batch[f"total_{field}"]
+        reported = sum(x for x in (success, failure) if x is not None)
+        if reported > total or (
+            batch["batch_status"] == "FINISHED"
+            and success is not None
+            and failure is not None
+            and reported != total
+        ):
+            raise ResponseError(f"inconsistent batch total_{field}")
+    if batch["batch_status"] != "FINISHED":
+        return
     for outcome in ("success", "fail"):
         count = batch.get(f"{outcome}_num")
         amount = batch.get(f"{outcome}_amount")

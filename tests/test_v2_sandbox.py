@@ -10,6 +10,8 @@ import httpx
 import pytest
 
 from wechatpay_next import ConfigurationError, TransportError, v2
+from wechatpay_next.v2.aio_api.sandbox.sign_key import SignKeyAPI as AsyncSignKeyAPI
+from wechatpay_next.v2.api.sandbox.sign_key import SignKeyAPI
 
 OPEN = json.loads(
     (Path(__file__).parent / "fixtures" / "v2-sandbox.json").read_text(encoding="utf8")
@@ -38,25 +40,27 @@ def test_concurrent_key_request(fail_first):
 
     with (
         httpx.Client(transport=httpx.MockTransport(respond)) as http,
-        v2.SandboxClient(**CONFIG, http_client=http) as client,
+        v2.SandboxClient(
+            credentials=v2.Credentials(**CONFIG), http_client=http
+        ) as client,
         ThreadPoolExecutor(max_workers=1) as workers,
     ):
-        first = workers.submit(client.get_sign_key)
+        first = workers.submit(SignKeyAPI(client).initialize)
         try:
             assert entered.wait(timeout=5)
             with pytest.raises(ConfigurationError):
-                client.get_sign_key()
+                SignKeyAPI(client).initialize()
             assert attempts == [OPEN["target"]]
         finally:
             release.set()
         if fail_first:
             with pytest.raises(TransportError):
                 first.result(timeout=5)
-            client.get_sign_key()
+            SignKeyAPI(client).initialize()
         else:
             first.result(timeout=5)
         with pytest.raises(ConfigurationError):
-            client.get_sign_key()
+            SignKeyAPI(client).initialize()
         assert attempts == [OPEN["target"]] * (2 if fail_first else 1)
 
 
@@ -74,15 +78,28 @@ def test_async_concurrent_key_request(cancel_first):
                 await release.wait()
             return httpx.Response(200, content=OPEN["response"].encode())
 
+        def sync_respond(request):
+            attempts.append(request.url.path)
+            return httpx.Response(200, content=OPEN["response"].encode())
+
+        sync = httpx.Client(transport=httpx.MockTransport(sync_respond))
         async with (
             httpx.AsyncClient(transport=httpx.MockTransport(respond)) as http,
-            v2.AsyncSandboxClient(**CONFIG, http_client=http) as client,
+            v2.SandboxClient(
+                credentials=v2.Credentials(**CONFIG),
+                http_client=sync,
+                async_http_client=http,
+            ) as client,
         ):
-            first = asyncio.create_task(client.get_sign_key())
+            first = asyncio.create_task(AsyncSignKeyAPI(client).initialize())
             try:
                 await asyncio.wait_for(entered.wait(), timeout=5)
                 with pytest.raises(ConfigurationError):
-                    await asyncio.wait_for(client.get_sign_key(), timeout=5)
+                    await asyncio.wait_for(
+                        AsyncSignKeyAPI(client).initialize(), timeout=5
+                    )
+                with pytest.raises(ConfigurationError, match="in progress"):
+                    SignKeyAPI(client).initialize()
                 assert attempts == [OPEN["target"]]
             finally:
                 if cancel_first:
@@ -91,11 +108,15 @@ def test_async_concurrent_key_request(cancel_first):
             if cancel_first:
                 with pytest.raises(asyncio.CancelledError):
                     await first
-                await client.get_sign_key()
+                SignKeyAPI(client).initialize()
             else:
                 await first
             with pytest.raises(ConfigurationError):
-                await client.get_sign_key()
+                await AsyncSignKeyAPI(client).initialize()
+            with pytest.raises(ConfigurationError):
+                SignKeyAPI(client).initialize()
             assert attempts == [OPEN["target"]] * (2 if cancel_first else 1)
+        assert not sync.is_closed
+        sync.close()
 
     asyncio.run(run())

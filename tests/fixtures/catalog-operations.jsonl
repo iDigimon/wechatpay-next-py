@@ -445,10 +445,13 @@
 {"source":"merchant","target":"v3.transferBatches.receipts.applyDetail","docs":["4012458967"]}
 {"source":"merchant","target":"v3.transferBatches.receipts.getDetail","docs":["4012458972"]}
 {"source":"v2","target":"pay.microPay","docs":["4011937125"]}
-{"source":"v2","target":"pay.orderQuery","docs":["4011937320","4011935215","4011936582","4011937343","4011937309","4011941128","4011987538"]}
+{"source":"v2","target":"pay.orderQuery","docs":["4011937320","4011935215","4011936582","4011937343","4011937309","4011941128"]}
+{"source":"v2","target":"papay.orderQuery","docs":["4011987538"]}
 {"source":"v2","target":"secapi.pay.reverse","docs":["4011937361"]}
-{"source":"v2","target":"secapi.pay.refund","docs":["4011937624","4011935217","4011936911","4011939427","4011937424","4011941262","4011987741"]}
-{"source":"v2","target":"pay.refundQuery","docs":["4011939577","4011935218","4011936961","4011939583","4011937471","4011941316","4011987766"]}
+{"source":"v2","target":"secapi.pay.refund","docs":["4011937624","4011935217","4011936911","4011939427","4011937424","4011941262"]}
+{"source":"v2","target":"papay.refund","docs":["4011987741"]}
+{"source":"v2","target":"pay.refundQuery","docs":["4011939577","4011935218","4011936961","4011939583","4011937471","4011941316"]}
+{"source":"v2","target":"papay.refundQuery","docs":["4011987766"]}
 {"source":"v2","target":"pay.downloadBill","docs":["4011939627","4011935219","4011936993","4011939651","4011937545","4011941399","4011987833"]}
 {"source":"v2","target":"pay.downloadFundFlow","docs":["4011939779","4011935220","4011937075","4011939788","4011937603","4011941526"]}
 {"source":"v2","target":"payitil.report","docs":["4011939966","4011935222","4011937189","4011939933","4011939423","4011941654"]}

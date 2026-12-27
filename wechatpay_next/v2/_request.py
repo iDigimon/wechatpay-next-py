@@ -14,8 +14,9 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import padding
 
 from ..exceptions import ConfigurationError, RequestError
-from ._protocol import APP, MCH, Credentials, Fields, Grants, encode_xml, sign
-from ._rules import DETAIL, RULES
+from ._protocol import APP, MCH, Fields, Grants, encode_xml, sign
+from ._rules import DETAIL, RULES, request_fields
+from .credentials import Credentials
 
 _PATTERNS = {
     "merchant": MCH.pattern,
@@ -48,6 +49,14 @@ _MAX = 2**53 - 1
 _ACCOUNT = {"type": ("MERCHANT_ID", "PERSONAL_OPENID"), "account": 64}
 _ACCOUNT_RELATIONS = tuple(
     "SERVICE_PROVIDER STORE STAFF STORE_OWNER PARTNER HEADQUARTER BRAND DISTRIBUTOR USER SUPPLIER CUSTOM".split()
+)
+_BRAND_RELATIONS = (
+    "SUPPLIER",
+    "DISTRIBUTOR",
+    "SERVICE_PROVIDER",
+    "PLATFORM",
+    "STAFF",
+    "OTHERS",
 )
 
 
@@ -128,20 +137,22 @@ def _valid(rule, value):
     return re.fullmatch(_PATTERNS[rule], value)
 
 
-def _sharing(kind: str, data: Any) -> None:
+def _sharing(kind: str, data: Any, sub_app: bool, brand: bool) -> None:
     items = data if kind == "allocations" else [data]
     check(isinstance(items, list) and 1 <= len(items) <= 50)
     keys = set()
     total = 0
     for item in items:
         shape = dict(_ACCOUNT)
+        if sub_app:
+            shape["type"] = ("MERCHANT_ID", "PERSONAL_OPENID", "PERSONAL_SUB_OPENID")
         if kind == "allocations":
             shape.update({"amount": "amount", "description": 80, "name?": 64})
         if kind == "receiver":
             shape.update(
                 {
                     "name?": 1024,
-                    "relation_type": _ACCOUNT_RELATIONS,
+                    "relation_type": _BRAND_RELATIONS if brand else _ACCOUNT_RELATIONS,
                     "custom_relation?": 10,
                 }
             )
@@ -191,7 +202,7 @@ def _goods(data: dict, versioned: bool) -> None:
             )
 
 
-def _json(kind, value, *, versioned=False):
+def _json(kind, value, *, versioned=False, sub_app=False, brand=False):
     if kind in ("trades", "allocations", "account", "receiver"):
         check(not isinstance(value, str))
     raw = (
@@ -205,7 +216,7 @@ def _json(kind, value, *, versioned=False):
     check(len(raw.encode()) <= limit)
     data = json_data(raw)
     if kind in ("account", "receiver", "allocations"):
-        _sharing(kind, data)
+        _sharing(kind, data, sub_app, brand)
     elif kind == "trades":
         check(isinstance(data, list) and len(data))
         for row in data:
@@ -220,6 +231,11 @@ def _json(kind, value, *, versioned=False):
                 row,
             )
             check(trade["begin_time"] <= trade["end_time"])
+    elif kind in ("order_detail", "micro_detail") and isinstance(data, list):
+        check(not versioned and data and isinstance(value, (str, list)), "detail")
+        for group in data:
+            check(isinstance(group, dict) and group.get("goods_detail"), "detail")
+            _goods(group, versioned=False)
     else:
         check(isinstance(data, dict))
         if kind in ("order_detail", "micro_detail"):
@@ -244,7 +260,13 @@ def validate(shape: Mapping[str, Any], data: Mapping[str, Any]) -> Fields:
                 continue
             value = data[field]
             if rule in _JSON:
-                result[field] = _json(rule, value, versioned="version" in data)
+                result[field] = _json(
+                    rule,
+                    value,
+                    versioned="version" in data,
+                    sub_app="sub_appid" in data,
+                    brand="brand_mch_id" in data,
+                )
             else:
                 check(_valid(rule, value), field)
                 result[field] = str(value)
@@ -332,14 +354,15 @@ def _conditions(name: str, f: Fields, c: Credentials, route: dict):
         check(not any(re.search(r"[\U00010000-\U0010ffff]", v) for v in f.values()))
     if name == "pay.papPayApply":
         f["trade_type"] = "PAP"
-    if name == "secapi.pay.refund":
+    if name in ("secapi.pay.refund", "papay.refund"):
         check(int(f["refund_fee"]) <= int(f["total_fee"]), "refund_fee")
     if name == "secapi.pay.profitSharingReturn":
         check(f["return_account"] != c.mch_id)
     if name == "secapi.pay.profitSharing":
+        payer = f.get("sub_mch_id", c.mch_id)
         check(
             not any(
-                r["type"] == "MERCHANT_ID" and r["account"] == c.mch_id
+                r["type"] == "MERCHANT_ID" and r["account"] == payer
                 for r in json_data(f["receivers"])
             )
         )
@@ -349,7 +372,9 @@ def _conditions(name: str, f: Fields, c: Credentials, route: dict):
         if "trades" in f:
             check(not {k.rstrip("?") for k in DETAIL}.intersection(f))
         else:
-            check({"execute_time_", "return_code", "result_code"} <= f.keys())
+            check(
+                {"execute_time_", "return_code", "result_code", "user_ip"} <= f.keys()
+            )
             check("sub_mch_id" in f or "return_msg" in f)
         if "sub_mch_id" not in f:
             check(
@@ -438,12 +463,12 @@ def prepare(
     profile = route["profile"]
     if name == "getSignKey":
         f = {"mch_id": c.mch_id, "nonce_str": secrets.token_hex(16)}
-        f["sign"] = sign(f, c.key)
+        f["sign"] = sign(f, c.api_v2_key)
         return f, "MD5", "", encode_xml(f)
     if name == "mmpaysptrans.payBank":
         f = _bank(dict(fields), grants)
     else:
-        shape = RULES[name]
+        shape = request_fields(name, route)
         if name == "pay.unifiedOrder" and fields.get("trade_type") == "MWEB":
             shape = {**shape, "body": 128}
         f = validate(shape, fields)

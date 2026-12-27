@@ -19,6 +19,12 @@ def _text(value, limit):
     return isinstance(value, str) and value.strip() and len(value) <= limit
 
 
+def check_sub_openid(data: Fields) -> None:
+    """核对服务商支付结果中子应用和用户子标识的单向依赖."""
+    if "sub_openid" in data:
+        require("sub_appid" in data and _text(data["sub_openid"], 128))
+
+
 def _uint(n):
     return type(n) is int and 0 <= n < 2**31
 
@@ -110,18 +116,27 @@ def amounts(data: Fields, paid: bool = False) -> None:
     if "promotion_detail" in data:
         require(sum(row["amount"] for row in _promotions(data)) == delta)
     count = int(data.get("coupon_count", str(2**53)))
-    fees = []
+    fees = {}
     for key, val in data.items():
         m = re.fullmatch(r"coupon_(fee|id|type)_([0-9]+)", key)
         if m:
             _index(m[2], count)
             if m[1] == "fee":
-                fees.append(int(val))
+                fees[m[2]] = int(val)
             elif m[1] == "type":
                 require(val in ("CASH", "NO_CASH"))
             else:
                 require(_text(val, 20))
-    require(sum(fees) == delta if len(fees) == count else sum(fees) <= delta)
+    discount = sum(fees.values())
+    require(discount == delta if len(fees) == count else discount <= delta)
+    if "settlement_total_fee" in data and len(fees) == count:
+        if all(f"coupon_type_{i}" in data for i in fees):
+            non_cash = sum(
+                fee for i, fee in fees.items() if data[f"coupon_type_{i}"] == "NO_CASH"
+            )
+            require(
+                int(data["settlement_total_fee"]) == int(data["total_fee"]) - non_cash
+            )
 
 
 def _indexed(data, count, columns, nested=()):
@@ -214,6 +229,11 @@ def refunds(data: Fields):
             )
         )
         coupons = _refund_amount(row, data)
+        if "refund_success_time" in row:
+            require(
+                row["refund_status"] == "SUCCESS"
+                and datestr(row["refund_success_time"], "papay")
+            )
         if row["refund_status"] == "SUCCESS":
             totals["refund_fee"] += int(row["refund_fee"])
             totals["coupon_refund_fee"] += coupons
@@ -225,6 +245,13 @@ def refunds(data: Fields):
         totals["refund_fee"] <= int(data["total_fee"])
         and all(v <= int(data[k]) for k, v in totals.items() if k in data)
     )
+    if (
+        "refund_fee" in data
+        and "total_refund_count" in data
+        and len(rows) == int(data["total_refund_count"])
+        and all(row["refund_status"] == "SUCCESS" for row in rows.values())
+    ):
+        require(totals["refund_fee"] == int(data["refund_fee"]))
     return rows
 
 
@@ -245,10 +272,31 @@ def find_refund(
     return None
 
 
-def sharing(data):
+def _sharing_finish(value, direct):
+    require(_text(value, 64))
+    if not direct:
+        require(datestr(value))
+        return
+    require(
+        re.fullmatch(
+            r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}"
+            r"(?:\.[0-9]+)?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])",
+            value,
+        )
+    )
+    try:
+        # Validate the calendar independently of Python's fractional precision.
+        datetime.fromisoformat(value[:19])
+    except ValueError:
+        raise ResponseError("Invalid sharing timestamp") from None
+
+
+def sharing(data, layout):
     """解析分账创建及查询中的接收方，逐项核验金额、状态和时间."""
+    require(layout in ("merchant", "partner", "query"))
+    query = layout == "query"
+    direct = layout == "merchant"
     rows = _json(data["receivers"], 10240)
-    query = "appid" not in data
     require(
         isinstance(rows, list)
         and len(rows) <= 50
@@ -259,11 +307,14 @@ def sharing(data):
     detail_ids = set()
     for row in rows:
         require(isinstance(row, dict))
-        account = row.get("account" if query else "receiver_account")
+        account = row.get("receiver_account" if direct else "account")
         require(
             _text(account, 64)
             and _text(row.get("detail_id"), 64)
-            and row.get("type") in ("MERCHANT_ID", "PERSONAL_OPENID")
+            and (
+                row.get("type") in ("MERCHANT_ID", "PERSONAL_OPENID")
+                or (row.get("type") == "PERSONAL_SUB_OPENID" and data.get("sub_mch_id"))
+            )
         )
         require(
             row.get("account", account) == account
@@ -294,19 +345,20 @@ def sharing(data):
         if "fail_reason" in row:
             require(row["result"] == "CLOSED" and _text(row["fail_reason"], 32))
         if row["result"] != "PENDING" or "finish_time" in row:
-            finish = row.get("finish_time")
-            require(_text(finish, 64))
-            try:
-                require(
-                    datestr(finish)
-                    if query
-                    else datetime.fromisoformat(finish.replace("Z", "+00:00")).tzinfo
-                )
-            except ValueError:
-                raise ResponseError("Invalid sharing timestamp") from None
+            _sharing_finish(row.get("finish_time"), direct)
     return rows
 
 
 def parse_sharing_receivers(result: Result) -> list[dict[str, Any]]:
-    """将已验签的分账创建或查询明细统一为含 account 的列表."""
-    return sharing(result.model_dump())
+    """将已验签的分账创建或查询明细统一为含 account 的列表.
+
+    Args:
+        result: 普通商户或服务商单次分账、多次分账或查询分账的响应。
+
+    Returns:
+        接收方明细列表，保留原始完成时间和各角色的扩展字段。
+
+    Raises:
+        ResponseError: 响应类型不匹配，或明细与该操作的格式不符。
+    """
+    return sharing(result.model_dump(), getattr(type(result), "_sharing_format", None))

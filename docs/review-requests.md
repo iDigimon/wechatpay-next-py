@@ -1,6 +1,6 @@
 # V3 请求校验复核
 
-2026-12-27（北京时间）在线核对下列微信支付专页的身份、请求、应答及相关字段。保留原契约的 `checked` 日期和权限。本次仅调整发送前的处理，未用真实账户联调。以下业务请求均为 POST，按商户 API v3 签名并验证平台响应签名，写操作不自动重试。测试仅使用合成报文、临时密钥和 HTTPX MockTransport。
+2026-12-27（北京时间）在线核对下列微信支付专页的身份、请求、应答及相关字段。保留原契约的 `checked` 日期和权限。以下业务请求除查单使用 GET 外均为 POST，按商户 API v3 签名并验证平台响应签名，写操作不自动重试。测试仅使用合成报文、临时密钥和 HTTPX MockTransport，未用真实账户联调。
 
 ## 服务商及平台合单
 
@@ -53,6 +53,60 @@
 | `v3.partner.ecommerce.transaction.native` | 平台商户 | [Native](https://pay.weixin.qq.com/doc/v3/partner/4012714902.md) |
 
 直连使用 `/v3/pay/transactions/`，普通服务商和平台商户使用 `/v3/pay/partner/transactions/`。各渠道 HTTP 200 的预支付标识或链接与对应渠道的合单下单应答一致。
+
+## 开户意愿申请
+
+2026-12-27（北京时间）复核了[提交开户意愿申请单](https://pay.weixin.qq.com/doc/v3/partner/4012722388.md)和本文前两份下单清单中平台普通下单、合单下单的十个渠道专页。各页标注更新于 2026-12-25。身份、路径、签名和成功应答沿用现有契约。
+
+`v3.partner.openingConfirmations.create` 使用 `POST /v3/apply4subject/applyment/`，HTTP 200 返回 `applyment_id`。银行和支付机构必须传入所属渠道商户号 `channel_id`，渠道商可省略。业务申请编号 `business_code` 为 1 至 128 位英文字母、数字或下划线。这些限制只用于提交申请。SDK 无法核实机构与渠道商的实际隶属关系。
+
+| 主体 | 申请时必备材料 |
+| --- | --- |
+| 企业、个体工商户 | 营业执照。企业另填法人证件住址。个体工商户可用 15 位注册号 |
+| 政府机关、事业单位 | 登记证书及单位证明函。政府机关证书类型为 2389，事业单位为 2388 |
+| 社会组织 | 登记证书，按组织性质选择证书类型 |
+| 小微商户 | 辅助经营证明。联系人须为经营者 |
+
+- 声明金融机构时还需提供金融机构许可证，图片最多 5 张。特殊行业最多 5 个，每个行业最多 5 张资质照片。待确认商户号最多 20 个，补充文件最多 5 个。
+- 联系人为经办人时核对证件类别、照片和有效期字段。法定代表人身份证明默认按法人或经营者校验。政府机关和事业单位可改用经办人并附说明函。经办人和法人使用境外护照均可省略反面，港澳台通行证仍需反面。法人兼任联系人时，姓名及已填证件号应与身份证明一致。
+- 专页提示受益人字段即将下线，保留省略能力。仍提交时限 4 人，已声明法人为受益人时限另填 3 人。营业执照、证书及材料的真实性仍需由业务方核实。
+
+## 平台订单号及下单补差金额
+
+下表对应上文平台普通单和合单的渠道专页，小程序复用 JSAPI。字母均指英文字母。
+
+| 操作 ID | 订单号 | 长度 | 除字母、数字外允许的字符 |
+| --- | --- | --- | --- |
+| `v3.partner.ecommerce.transaction.{app,h5,jsapi,native}` | 普通单 | 1 至 32 | `_ - *` |
+| `v3.partner.ecommerce.combineTransaction.app` | APP 合单总号 | 1 至 32 | `_ - *` |
+| `v3.partner.ecommerce.combineTransaction.{h5,jsapi,native}` | 合单总号 | 2 至 32 | `_ - \| *` |
+| `v3.partner.ecommerce.combineTransaction.{app,h5,jsapi,native}` | 每笔商品单 | 2 至 32 | `_ - \| *` |
+
+普通单和 APP 合单总号未另设最短两位的要求，沿用非空限制。普通服务商的其他同路径下单产品保留 6 至 32 位、可含竖线的规则。查单、关单仍按各自的字段约束处理。
+
+复核普通服务商、平台商户的后续操作时，测试使用单字符单号及带竖线的合单号，核对实际发送和签名路径中的 `%7C`。查单返回 HTTP 200，关单成功返回 HTTP 204 空体。
+
+- 普通单使用 `v3.partner.ecommerce.transactions.getByOutTradeNo`（[查单](https://pay.weixin.qq.com/doc/v3/partner/4012760568.md)）和 `v3.partner.ecommerce.transactions.close`（[关单](https://pay.weixin.qq.com/doc/v3/partner/4012760574.md)）。
+- 合单使用 `v3.partner.ecommerce.combineTransactions.get`（[查单](https://pay.weixin.qq.com/doc/v3/partner/4012761049.md)）和 `v3.partner.ecommerce.combineTransactions.close`（[关单](https://pay.weixin.qq.com/doc/v3/partner/4012761093.md)）。
+
+上述平台下单操作共用 `EcommerceSettleInfo`。仅当 `profit_sharing` 为 `true` 时可指定 `subsidy_amount`，单位为分。沿用正整数要求，上限为 500000 分。合单逐笔校验商品单的补差金额，不对订单总金额或各商品单的补差合计套用此上限。
+
+[双端请求测试](../tests/test_v3_requests.py)按[独立样例](../tests/fixtures/v3-request-checks.json)校验身份、金额上下界及合单后续商品单。无效请求在加密、签名和传输前拒绝。
+
+## 申请补差及回退
+
+2026-12-27（北京时间）在线复核以下普通服务商接口。两者均返回 HTTP 200，须继续核对 `result`。
+
+| 操作 ID | 官方专页 | 路径 | 应答 |
+| --- | --- | --- | --- |
+| `v3.partner.ecommerce.subsidies.create` | [申请补差](https://pay.weixin.qq.com/doc/v3/partner/4012477631.md) | `/v3/ecommerce/subsidies/create` | `EcommerceSubsidy` |
+| `v3.partner.ecommerce.subsidies.return` | [退补差](https://pay.weixin.qq.com/doc/v3/partner/4012477636.md) | `/v3/ecommerce/subsidies/return` | `EcommerceSubsidyReturn` |
+
+- 商户补差单号 `out_subsidy_no` 可选，填写时限英文字母、数字和 `_-|*@`。专页未给该字段设定回退单号 `out_order_no` 的 64 位上限。
+- 回退出资明细 `from`（Python 参数 `from_`）可省略。显式指定时只允许一个账户，出资额必须等于本次回退金额。验签后若返回明细，同样核对笔数和金额。双方都提供明细时再核对账户类型。普通退款沿用原有规则。
+- 这两个专页按原订单约定和实际补差额限制金额，未单列 500000 分上限。SDK 无法从独立请求判断历史订单额度，保留正整数校验。业务方需核对原订单，发生退款时可按规则调低申请金额。累计回退不得超过已补差金额，还须核对出资余额及同一退款单是否已回退。
+
+[补差双端测试](../tests/test_v3_subsidy.py)覆盖可选字段、历史订单、金额及账户不符、重复出资账户和签名应答中的扩展字段。
 
 ## 商品券核销
 

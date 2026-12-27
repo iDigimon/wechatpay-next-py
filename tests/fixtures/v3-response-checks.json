@@ -15,6 +15,37 @@
       {"brand_id": "10009112", "payment_scene": "PAYMENT_SCORE", "service_id": "00900090009000900090009000900090"}
     ]
   },
+  "enums": {
+    "v3.partner.ecommerce.balances.subMerchants.get": ["deposit", "account_type", "BASIC"],
+    "v3.partner.ecommerce.balances.subMerchants.dayEnd": ["deposit", "account_type", "BASIC"],
+    "v3.payScore.orders.create": ["default", "risk_fund.name", "ADVANCE"],
+    "v3.partner.payScore.orders.create": ["default", "risk_fund.name", "ADVANCE"],
+    "v3.medical.orders.create": ["default", "mix_pay_type", "CASH_ONLY"],
+    "v3.partner.medical.orders.create": ["default", "mix_pay_type", "CASH_ONLY"]
+  },
+  "money": {
+    "v3.payScore.orders.create": ["risk_fund.amount"],
+    "v3.partner.payScore.orders.create": ["risk_fund.amount"],
+    "v3.profitSharing.returns.create": ["amount"],
+    "v3.partner.profitSharing.returns.create": ["amount"],
+    "v3.partner.brand.profitSharing.returns.create": ["amount"],
+    "v3.partner.ecommerce.profitSharing.returns.create": ["amount"],
+    "v3.partner.ecommerce.subsidies.create": ["amount"],
+    "v3.partner.ecommerce.subsidies.return": ["amount"],
+    "v3.partner.ecommerce.overseas.create": ["amount", "foreign_currency"],
+    "v3.payScore.orders.complete": ["total_amount"],
+    "v3.payScore.orders.modify": ["total_amount"],
+    "v3.parking.orders.create": ["amount.total"],
+    "v3.partner.parking.orders.create": ["amount.total"],
+    "v3.medical.orders.create": ["total_fee", "wechat_pay_cash_fee", "med_ins_gov_fee", "med_ins_self_fee", "med_ins_other_fee", "med_ins_cash_fee"],
+    "v3.partner.medical.orders.create": ["total_fee", "wechat_pay_cash_fee", "med_ins_gov_fee", "med_ins_self_fee", "med_ins_other_fee", "med_ins_cash_fee"]
+  },
+  "sharing": {
+    "v3.profitSharing.create": {"account": "account", "state": "state"},
+    "v3.partner.profitSharing.create": {"account": "account", "state": "state"},
+    "v3.partner.ecommerce.profitSharing.create": {"account": "receiver_account", "state": "status"},
+    "v3.partner.brand.profitSharing.create": {"account": "account", "state": "status"}
+  },
   "refund_amount_errors": [
     {"payer_refund": 201},
     {"advance": 201},

@@ -17,6 +17,10 @@ _TEXT_IDENTIFIERS = {
     "complaintId",
     "refundNo",
     "tradeNo",
+    "ecommerceTradeNo",
+    "combineTradeNo",
+    "subsidyNo",
+    "openingCode",
     "sharingNo",
     "transferBillNo",
     "prepayId",
@@ -41,17 +45,44 @@ def _field(model, name):
     return model.get(name + "?")
 
 
-def _target(models, result, path):
-    """Check nested objects and lists against the flattened response schemas."""
+def _target(models, result, path, *, side="response"):
+    """Resolve a wire path, requiring list markers exactly where declared."""
+    if not re.fullmatch(r"(?:[A-Za-z_]\w*(?:\[\])?\.)*[A-Za-z_]\w*", path):
+        raise ValueError(f"Invalid {side} binding path in {result}.{path}")
     parts = path.split(".")
     for part in parts[:-1]:
         rule = _field(models[result], part.removesuffix("[]"))
         if not isinstance(rule, str) or part.endswith("[]") != rule.endswith("[]"):
-            raise ValueError(f"Invalid response parent in {result}.{path}")
+            raise ValueError(f"Invalid {side} parent in {result}.{path}")
         result = rule.removesuffix("[]")
         if result not in models:
-            raise ValueError(f"Invalid response parent in {path}")
+            raise ValueError(f"Invalid {side} parent in {path}")
     return _field(models[result], parts[-1])
+
+
+def _bind_sharing(op, req, res, rule):
+    """Validate the receiver key and order state used for unordered allocations."""
+    if (
+        not isinstance(rule, dict)
+        or rule.keys() != {"account", "state"}
+        or rule["account"] not in ("account", "receiver_account")
+        or rule["state"] not in ("state", "status")
+        or not _field(res[op["result"]], rule["state"])
+    ):
+        raise ValueError(f"Invalid sharing declaration for {op['id']}")
+    for models, name in ((req, op["params"]), (res, op["result"])):
+        items = models[name].get("receivers")
+        if not isinstance(items, str) or not items.endswith("[]"):
+            raise ValueError(f"Missing sharing receivers in {name}")
+        item = models.get(items[:-2], {})
+        if (
+            not isinstance(item.get("type"), list)
+            or item.get(rule["account"]) != "text:64"
+            or item.get("amount") != "positive"
+            or (models is res and "result" not in item)
+        ):
+            raise ValueError(f"Invalid sharing receiver in {name}")
+    op["sharing"] = rule
 
 
 def bind_responses(ops, req, res):
@@ -69,7 +100,6 @@ def bind_responses(ops, req, res):
             or not op["url"].removesuffix(".md").endswith("/v3/" + entry["doc"])
         ):
             raise ValueError(f"Check response binding source for {op['id']}")
-        inputs = req[op["params"]]
         outputs = res.get(op["result"], {})
         if op["method"] == "GET":
             for name in re.findall(r"{(\w+)}", op["path"]):
@@ -78,12 +108,17 @@ def bind_responses(ops, req, res):
         numeric = []
         for path, source in fields.items():
             rule = _target(res, op["result"], path)
-            if not isinstance(rule, str) or rule in res or rule.endswith("[]"):
-                raise ValueError(f"Invalid response binding for {op['id']}.{path}")
             if source in ("@mch_id", "@app_id"):
                 original = "mchId" if source == "@mch_id" else "appId"
+            elif isinstance(source, str) and "[]" not in source:
+                original = _target(req, op["params"], source, side="request")
             else:
-                original = _field(inputs, source)
+                raise ValueError(f"Invalid request binding for {op['id']}.{source}")
+            if isinstance(rule, list) and rule and original == rule:
+                # The two sides have the same closed set of wire values.
+                continue
+            if not isinstance(rule, str) or rule in res or rule.endswith("[]"):
+                raise ValueError(f"Invalid response binding for {op['id']}.{path}")
             if (
                 not isinstance(original, str)
                 or original in req
@@ -92,6 +127,9 @@ def bind_responses(ops, req, res):
                 raise ValueError(f"Invalid request binding for {op['id']}.{source}")
             if rule in {"int64Id", "uint64"} and original == rule:
                 numeric.append(path)
+            elif rule in {"positive", "uint"} and original == rule:
+                # Money is compared as integers only, without ID normalization.
+                continue
             elif not all(
                 value.partition(":")[0] in _TEXT_IDENTIFIERS
                 for value in (original, rule)
@@ -99,6 +137,8 @@ def bind_responses(ops, req, res):
                 raise ValueError(f"Incompatible response binding for {op['id']}.{path}")
         if fields:
             op["responseBindings"] = fields
+            if "sharing" in entry:
+                _bind_sharing(op, req, res, entry["sharing"])
             if numeric:
                 op["numericBindings"] = numeric
             if overrides := entry.get("overriddenBy"):

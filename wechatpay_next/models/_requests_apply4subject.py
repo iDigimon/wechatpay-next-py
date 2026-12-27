@@ -269,8 +269,8 @@ class OpeningApplicationCreateParams(TypedDict):
     """OpeningApplicationCreateParams 请求字段.
 
     Attributes:
-        channel_id: 银行、支付机构必传其下属渠道商户号。渠道商使用自己的签名凭据并省略此项。选填。
-        business_code: 业务申请编号，限字母、数字、下划线。每个编号对应一个申请单，提交前须持久化。必填，最多 128 个字符。
+        channel_id: 银行、支付机构必填其下属渠道商户号。渠道商使用自己的签名凭据，可省略此项。
+        business_code: 业务申请编号，1 至 128 位，限英文字母、数字、下划线。每个编号对应一个申请单，提交前须持久化。必填。
         contact_info: 联系人信息。经办人须获商户授权。必填。
         subject_info: 商家实际主体与对应资质。必填。
         identification_info: 法定代表人或经营者身份信息。政府机关和事业单位可按条件提交经办人说明函。必填。

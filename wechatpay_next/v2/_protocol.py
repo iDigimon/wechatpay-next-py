@@ -1,4 +1,4 @@
-"""微信支付 APIv2 静态凭据、规范签名、XML 和结果类型."""
+"""微信支付 APIv2 规范签名、XML 和结果类型."""
 
 import hashlib
 import hmac
@@ -57,39 +57,6 @@ class V2APIError(WeChatPayError):
             else None
         )
         super().__init__(f"V2 {stage} failure")
-
-
-@dataclass(frozen=True, repr=False)
-class Credentials:
-    """商户独立的 V2 签名配置."""
-
-    app_id: str
-    mch_id: str
-    key: str
-    sign_type: Optional[str] = None
-    work_secret: Optional[str] = None
-
-    def __post_init__(self):
-        """配置必须先于网络连接完成校验."""
-        if (
-            not isinstance(self.app_id, str)
-            or not APP.fullmatch(self.app_id)
-            or not isinstance(self.mch_id, str)
-            or not MCH.fullmatch(self.mch_id)
-            or self.sign_type not in (None, "MD5", "HMAC-SHA256")
-            or not isinstance(self.key, str)
-            or not self.key.strip()
-            or len(self.key.encode("utf8", "replace")) != 32
-            or re.search("[\ud800-\udfff]", self.key)
-            or (
-                self.work_secret is not None
-                and (
-                    not isinstance(self.work_secret, str)
-                    or not self.work_secret.strip()
-                )
-            )
-        ):
-            raise ConfigurationError("Invalid V2 credentials")
 
 
 @dataclass(frozen=True, repr=False)

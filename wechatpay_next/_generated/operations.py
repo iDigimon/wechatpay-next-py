@@ -18,7 +18,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-25",
         "url": "https://pay.wechatpay.cn/doc/v3/merchant/4012791859",
-        "resource": "pay.transactions",
+        "resource": "pay.order.OrderAPI.query",
         "responseBindings": {"out_trade_no": "out_trade_no"},
         "requestType": "TransactionGetByOutTradeNoParams",
         "selector": "out_trade_no",
@@ -40,7 +40,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-25",
         "url": "https://pay.wechatpay.cn/doc/v3/merchant/4012791858",
-        "resource": "pay.transactions",
+        "resource": "pay.order.OrderAPI.query",
         "responseBindings": {"transaction_id": "transaction_id"},
         "requestType": "TransactionGetByTransactionIdParams",
         "selector": "transaction_id",
@@ -62,7 +62,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-25",
         "url": "https://pay.wechatpay.cn/doc/v3/merchant/4012791860",
-        "resource": "pay.transactions.close",
+        "resource": "pay.order.OrderAPI.close",
     },
     "v3.transaction.native": {
         "id": "v3.transaction.native",
@@ -81,7 +81,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-25",
         "url": "https://pay.wechatpay.cn/doc/v3/merchant/4012791877",
-        "resource": "pay.transactions.native",
+        "resource": "pay.order.OrderAPI.native",
     },
     "v3.transaction.jsapi": {
         "id": "v3.transaction.jsapi",
@@ -101,7 +101,7 @@ OPERATIONS = {
         "checked": "2026-12-25",
         "url": "https://pay.wechatpay.cn/doc/v3/merchant/4012791856",
         "miniapp": "https://pay.wechatpay.cn/doc/v3/merchant/4012791897",
-        "resource": "pay.transactions.jsapi",
+        "resource": "pay.order.OrderAPI.jsapi",
     },
     "v3.refunds.create": {
         "id": "v3.refunds.create",
@@ -120,7 +120,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-25",
         "url": "https://pay.wechatpay.cn/doc/v3/merchant/4012791862",
-        "resource": "refund.domestic.refunds.create",
+        "resource": "pay.refund.RefundAPI.create",
         "responseBindings": {
             "out_refund_no": "out_refund_no",
             "out_trade_no": "out_trade_no",
@@ -148,7 +148,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-25",
         "url": "https://pay.wechatpay.cn/doc/v3/merchant/4012791863",
-        "resource": "refund.domestic.refunds.get",
+        "resource": "pay.refund.RefundAPI.query",
         "responseBindings": {"out_refund_no": "out_refund_no"},
     },
     "v3.transaction.app": {
@@ -168,7 +168,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4013070347.md",
-        "resource": "pay.transactions.app",
+        "resource": "pay.order.OrderAPI.app",
     },
     "v3.transaction.h5": {
         "id": "v3.transaction.h5",
@@ -187,7 +187,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012791834.md",
-        "resource": "pay.transactions.h5",
+        "resource": "pay.order.OrderAPI.h5",
     },
     "v3.partner.transaction.app": {
         "id": "v3.partner.transaction.app",
@@ -207,7 +207,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4013080231.md",
-        "resource": "pay.partner.transactions.app",
+        "resource": "pay.order.PartnerOrderAPI.app",
     },
     "v3.partner.transaction.h5": {
         "id": "v3.partner.transaction.h5",
@@ -227,7 +227,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012738604.md",
-        "resource": "pay.partner.transactions.h5",
+        "resource": "pay.order.PartnerOrderAPI.h5",
     },
     "v3.partner.transactions.getByOutTradeNo": {
         "id": "v3.partner.transactions.getByOutTradeNo",
@@ -247,7 +247,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.wechatpay.cn/doc/v3/partner/4012739008",
-        "resource": "pay.partner.transactions",
+        "resource": "pay.order.PartnerOrderAPI.query",
         "responseBindings": {"out_trade_no": "out_trade_no", "sub_mchid": "sub_mchid"},
         "requestType": "PartnerTransactionGetByOutTradeNoParams",
         "selector": "out_trade_no",
@@ -270,7 +270,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.wechatpay.cn/doc/v3/partner/4012738964",
-        "resource": "pay.partner.transactions",
+        "resource": "pay.order.PartnerOrderAPI.query",
         "responseBindings": {
             "sub_mchid": "sub_mchid",
             "transaction_id": "transaction_id",
@@ -296,7 +296,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.wechatpay.cn/doc/v3/partner/4012739019",
-        "resource": "pay.partner.transactions.close",
+        "resource": "pay.order.PartnerOrderAPI.close",
     },
     "v3.partner.transaction.native": {
         "id": "v3.partner.transaction.native",
@@ -316,7 +316,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.wechatpay.cn/doc/v3/partner/4012738659",
-        "resource": "pay.partner.transactions.native",
+        "resource": "pay.order.PartnerOrderAPI.native",
     },
     "v3.partner.transaction.jsapi": {
         "id": "v3.partner.transaction.jsapi",
@@ -337,7 +337,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.wechatpay.cn/doc/v3/partner/4012738519",
         "miniapp": "https://pay.wechatpay.cn/doc/v3/partner/4012759974",
-        "resource": "pay.partner.transactions.jsapi",
+        "resource": "pay.order.PartnerOrderAPI.jsapi",
     },
     "v3.partner.refunds.create": {
         "id": "v3.partner.refunds.create",
@@ -357,7 +357,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.wechatpay.cn/doc/v3/partner/4012739034",
-        "resource": "refund.domestic.refunds.create",
+        "resource": "pay.refund.PartnerRefundAPI.create",
         "responseBindings": {
             "out_refund_no": "out_refund_no",
             "out_trade_no": "out_trade_no",
@@ -386,7 +386,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.wechatpay.cn/doc/v3/partner/4012739043",
-        "resource": "refund.domestic.refunds.get",
+        "resource": "pay.refund.PartnerRefundAPI.query",
         "responseBindings": {"out_refund_no": "out_refund_no"},
     },
     "v3.combineTransaction.jsapi": {
@@ -407,7 +407,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012556926.md",
         "miniapp": "https://pay.weixin.qq.com/doc/v3/merchant/4012556931.md",
-        "resource": "combine_transactions.jsapi",
+        "resource": "pay.combine_order.CombineOrderAPI.jsapi",
     },
     "v3.combineTransaction.app": {
         "id": "v3.combineTransaction.app",
@@ -426,7 +426,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012556944.md",
-        "resource": "combine_transactions.app",
+        "resource": "pay.combine_order.CombineOrderAPI.app",
     },
     "v3.combineTransaction.native": {
         "id": "v3.combineTransaction.native",
@@ -445,7 +445,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012556982.md",
-        "resource": "combine_transactions.native",
+        "resource": "pay.combine_order.CombineOrderAPI.native",
     },
     "v3.combineTransaction.h5": {
         "id": "v3.combineTransaction.h5",
@@ -464,7 +464,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012556961.md",
-        "resource": "combine_transactions.h5",
+        "resource": "pay.combine_order.CombineOrderAPI.h5",
     },
     "v3.combineTransactions.get": {
         "id": "v3.combineTransactions.get",
@@ -483,7 +483,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4013421222.md",
-        "resource": "combine_transactions",
+        "resource": "pay.combine_order.CombineOrderAPI.query",
         "responseBindings": {"combine_out_trade_no": "combine_out_trade_no"},
     },
     "v3.combineTransactions.close": {
@@ -503,7 +503,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4013421225.md",
-        "resource": "combine_transactions.close",
+        "resource": "pay.combine_order.CombineOrderAPI.close",
     },
     "v3.partner.combineTransaction.jsapi": {
         "id": "v3.partner.combineTransaction.jsapi",
@@ -524,7 +524,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012757938.md",
         "miniapp": "https://pay.weixin.qq.com/doc/v3/partner/4012758246.md",
-        "resource": "combine_transactions.jsapi",
+        "resource": "pay.combine_order.PartnerCombineOrderAPI.jsapi",
     },
     "v3.partner.combineTransaction.app": {
         "id": "v3.partner.combineTransaction.app",
@@ -544,7 +544,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012758021.md",
-        "resource": "combine_transactions.app",
+        "resource": "pay.combine_order.PartnerCombineOrderAPI.app",
     },
     "v3.partner.combineTransaction.native": {
         "id": "v3.partner.combineTransaction.native",
@@ -564,7 +564,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012758240.md",
-        "resource": "combine_transactions.native",
+        "resource": "pay.combine_order.PartnerCombineOrderAPI.native",
     },
     "v3.partner.combineTransaction.h5": {
         "id": "v3.partner.combineTransaction.h5",
@@ -584,7 +584,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012758208.md",
-        "resource": "combine_transactions.h5",
+        "resource": "pay.combine_order.PartnerCombineOrderAPI.h5",
     },
     "v3.partner.combineTransactions.get": {
         "id": "v3.partner.combineTransactions.get",
@@ -604,7 +604,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4013462164.md",
-        "resource": "combine_transactions",
+        "resource": "pay.combine_order.PartnerCombineOrderAPI.query",
         "responseBindings": {
             "combine_out_trade_no": "combine_out_trade_no",
             "sub_orders[].mchid": "@mch_id",
@@ -628,7 +628,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4013462171.md",
-        "resource": "combine_transactions.close",
+        "resource": "pay.combine_order.PartnerCombineOrderAPI.close",
     },
     "v3.bills.trade": {
         "id": "v3.bills.trade",
@@ -647,7 +647,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4013071227.md",
-        "resource": "bill.trade_bill",
+        "resource": "pay.bill.BillAPI.apply_trade",
     },
     "v3.bills.fundFlow": {
         "id": "v3.bills.fundFlow",
@@ -666,7 +666,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4013071235.md",
-        "resource": "bill.fund_flow_bill",
+        "resource": "pay.bill.BillAPI.apply_fund_flow",
     },
     "v3.partner.bills.trade": {
         "id": "v3.partner.bills.trade",
@@ -686,7 +686,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4013080595.md",
-        "resource": "bill.trade_bill",
+        "resource": "pay.bill.PartnerBillAPI.apply_trade",
     },
     "v3.partner.bills.fundFlow": {
         "id": "v3.partner.bills.fundFlow",
@@ -706,7 +706,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4013080596.md",
-        "resource": "bill.fund_flow_bill",
+        "resource": "pay.bill.PartnerBillAPI.apply_fund_flow",
     },
     "v3.partner.bills.subMerchantFundFlow": {
         "id": "v3.partner.bills.subMerchantFundFlow",
@@ -726,7 +726,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012760249.md",
-        "resource": "bill.sub_merchant_fund_flow_bill",
+        "resource": "pay.bill.PartnerBillAPI.apply_sub_merchant_fund_flow",
     },
     "v3.security.echo": {
         "id": "v3.security.echo",
@@ -745,7 +745,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4014551946.md",
-        "resource": "security.echo",
+        "resource": "security.platform.PlatformAPI.echo",
         "encrypt": ["encrypted_echo_message"],
     },
     "v3.certificates.list": {
@@ -765,7 +765,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012551764.md",
-        "resource": "certificates.list",
+        "resource": "security.platform.PlatformAPI.list_certificates",
     },
     "v3.refunds.applyAbnormal": {
         "id": "v3.refunds.applyAbnormal",
@@ -784,7 +784,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012791864.md",
-        "resource": "refund.domestic.refunds.apply_abnormal_refund",
+        "resource": "pay.refund.RefundAPI.apply_abnormal",
         "encrypt": ["bank_account", "real_name"],
         "responseBindings": {
             "out_refund_no": "out_refund_no",
@@ -816,7 +816,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015139289.md",
-        "resource": "security.echo",
+        "resource": "security.platform.PartnerPlatformAPI.echo",
         "encrypt": ["encrypted_echo_message"],
     },
     "v3.partner.certificates.list": {
@@ -837,7 +837,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012715700.md",
-        "resource": "certificates.list",
+        "resource": "security.platform.PartnerPlatformAPI.list_certificates",
     },
     "v3.partner.refunds.applyAbnormal": {
         "id": "v3.partner.refunds.applyAbnormal",
@@ -857,7 +857,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4013335389.md",
-        "resource": "refund.domestic.refunds.apply_abnormal_refund",
+        "resource": "pay.refund.PartnerRefundAPI.apply_abnormal",
         "encrypt": ["bank_account", "real_name"],
         "responseBindings": {
             "out_refund_no": "out_refund_no",
@@ -881,7 +881,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012457939.md",
-        "resource": "profit_sharing.transactions.amounts",
+        "resource": "profit_sharing.order.OrderAPI.query_remaining_amount",
         "responseBindings": {"transaction_id": "transaction_id"},
     },
     "v3.profitSharing.get": {
@@ -901,7 +901,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012525210.md",
-        "resource": "profit_sharing.orders.get",
+        "resource": "profit_sharing.order.OrderAPI.query",
         "responseBindings": {
             "out_order_no": "out_order_no",
             "transaction_id": "transaction_id",
@@ -924,12 +924,13 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012524936.md",
-        "resource": "profit_sharing.orders.create",
+        "resource": "profit_sharing.order.OrderAPI.create",
         "encrypt": ["receivers[].name"],
         "responseBindings": {
             "out_order_no": "out_order_no",
             "transaction_id": "transaction_id",
         },
+        "sharing": {"account": "account", "state": "state"},
     },
     "v3.profitSharing.unfreeze": {
         "id": "v3.profitSharing.unfreeze",
@@ -948,7 +949,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012526374.md",
-        "resource": "profit_sharing.orders.unfreeze",
+        "resource": "profit_sharing.order.OrderAPI.unfreeze",
         "responseBindings": {
             "out_order_no": "out_order_no",
             "transaction_id": "transaction_id",
@@ -972,7 +973,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012529628.md",
         "downloadTTL": 30,
-        "resource": "profit_sharing.bills",
+        "resource": "profit_sharing.bill.BillAPI.apply",
     },
     "v3.partner.profitSharing.remaining": {
         "id": "v3.partner.profitSharing.remaining",
@@ -992,7 +993,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012457927.md",
-        "resource": "profit_sharing.transactions.amounts",
+        "resource": "profit_sharing.order.PartnerOrderAPI.query_remaining_amount",
         "responseBindings": {"transaction_id": "transaction_id"},
     },
     "v3.partner.profitSharing.maxRatio": {
@@ -1013,7 +1014,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012466864.md",
-        "resource": "profit_sharing.merchant_configs",
+        "resource": "profit_sharing.order.PartnerOrderAPI.query_merchant_config",
         "responseBindings": {"sub_mchid": "sub_mchid"},
     },
     "v3.partner.profitSharing.get": {
@@ -1034,7 +1035,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012466850.md",
-        "resource": "profit_sharing.orders.get",
+        "resource": "profit_sharing.order.PartnerOrderAPI.query",
         "responseBindings": {
             "out_order_no": "out_order_no",
             "sub_mchid": "sub_mchid",
@@ -1059,13 +1060,14 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012690683.md",
-        "resource": "profit_sharing.orders.create",
+        "resource": "profit_sharing.order.PartnerOrderAPI.create",
         "encrypt": ["receivers[].name"],
         "responseBindings": {
             "out_order_no": "out_order_no",
             "sub_mchid": "sub_mchid",
             "transaction_id": "transaction_id",
         },
+        "sharing": {"account": "account", "state": "state"},
     },
     "v3.partner.profitSharing.unfreeze": {
         "id": "v3.partner.profitSharing.unfreeze",
@@ -1085,7 +1087,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012466860.md",
-        "resource": "profit_sharing.orders.unfreeze",
+        "resource": "profit_sharing.order.PartnerOrderAPI.unfreeze",
         "responseBindings": {
             "out_order_no": "out_order_no",
             "sub_mchid": "sub_mchid",
@@ -1111,7 +1113,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012761140.md",
         "downloadTTL": 30,
-        "resource": "profit_sharing.bills",
+        "resource": "profit_sharing.bill.PartnerBillAPI.apply",
     },
     "v3.profitSharing.receivers.add": {
         "id": "v3.profitSharing.receivers.add",
@@ -1130,7 +1132,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012528995.md",
-        "resource": "profit_sharing.receivers.add",
+        "resource": "profit_sharing.receiver.ReceiverAPI.add",
         "encrypt": ["name"],
         "responseBindings": {"account": "account"},
     },
@@ -1151,7 +1153,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012529590.md",
-        "resource": "profit_sharing.receivers.delete",
+        "resource": "profit_sharing.receiver.ReceiverAPI.delete",
         "responseBindings": {"account": "account"},
     },
     "v3.partner.profitSharing.receivers.add": {
@@ -1172,7 +1174,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012690944.md",
-        "resource": "profit_sharing.receivers.add",
+        "resource": "profit_sharing.receiver.PartnerReceiverAPI.add",
         "encrypt": ["name"],
         "responseBindings": {"account": "account", "sub_mchid": "sub_mchid"},
     },
@@ -1194,7 +1196,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012466868.md",
-        "resource": "profit_sharing.receivers.delete",
+        "resource": "profit_sharing.receiver.PartnerReceiverAPI.delete",
         "responseBindings": {"account": "account", "sub_mchid": "sub_mchid"},
     },
     "v3.profitSharing.returns.create": {
@@ -1214,8 +1216,9 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012525287.md",
-        "resource": "profit_sharing.return_orders.create",
+        "resource": "profit_sharing.return_order.ReturnOrderAPI.create",
         "responseBindings": {
+            "amount": "amount",
             "order_id": "order_id",
             "out_order_no": "out_order_no",
             "out_return_no": "out_return_no",
@@ -1243,7 +1246,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012526279.md",
-        "resource": "profit_sharing.return_orders.get",
+        "resource": "profit_sharing.return_order.ReturnOrderAPI.query",
         "responseBindings": {
             "out_order_no": "out_order_no",
             "out_return_no": "out_return_no",
@@ -1267,8 +1270,9 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012466854.md",
-        "resource": "profit_sharing.return_orders.create",
+        "resource": "profit_sharing.return_order.PartnerReturnOrderAPI.create",
         "responseBindings": {
+            "amount": "amount",
             "order_id": "order_id",
             "out_order_no": "out_order_no",
             "out_return_no": "out_return_no",
@@ -1298,7 +1302,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012466858.md",
-        "resource": "profit_sharing.return_orders.get",
+        "resource": "profit_sharing.return_order.PartnerReturnOrderAPI.query",
         "responseBindings": {
             "out_order_no": "out_order_no",
             "out_return_no": "out_return_no",
@@ -1323,7 +1327,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012716437.md",
         "authorized": "https://pay.weixin.qq.com/doc/v3/merchant/4024814206.md",
-        "resource": "fund_app.mch_transfer.transfer_bills.get",
+        "resource": "transfer.order.OrderAPI.query",
         "responseBindings": {"out_bill_no": "out_bill_no"},
         "requestType": "TransferGetByOutBillNoParams",
         "selector": "out_bill_no",
@@ -1346,7 +1350,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012716457.md",
         "authorized": "https://pay.weixin.qq.com/doc/v3/merchant/4024819515.md",
-        "resource": "fund_app.mch_transfer.transfer_bills.get",
+        "resource": "transfer.order.OrderAPI.query",
         "responseBindings": {"transfer_bill_no": "transfer_bill_no"},
         "requestType": "TransferGetByTransferBillNoParams",
         "selector": "transfer_bill_no",
@@ -1368,7 +1372,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012716434.md",
-        "resource": "fund_app.mch_transfer.transfer_bills.create",
+        "resource": "transfer.order.OrderAPI.create",
         "encrypt": ["user_name"],
         "responseBindings": {"out_bill_no": "out_bill_no"},
     },
@@ -1390,7 +1394,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012716458.md",
-        "resource": "fund_app.mch_transfer.transfer_bills.cancel",
+        "resource": "transfer.order.OrderAPI.cancel",
         "responseBindings": {"out_bill_no": "out_bill_no"},
     },
     "v3.transfers.createWithAuthorization": {
@@ -1410,7 +1414,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4014399293.md",
-        "resource": "fund_app.mch_transfer.transfer_bills.pre_transfer_with_authorization",
+        "resource": "transfer.order.OrderAPI.pre_transfer_with_authorization",
         "encrypt": ["user_name"],
         "responseBindings": {"out_bill_no": "out_bill_no"},
     },
@@ -1431,7 +1435,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4015901167.md",
-        "resource": "fund_app.mch_transfer.user_confirm_authorization.create",
+        "resource": "transfer.authorization.AuthorizationAPI.create",
         "responseBindings": {"out_authorization_no": "out_authorization_no"},
     },
     "v3.transfers.authorizations.get": {
@@ -1451,7 +1455,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4014399423.md",
-        "resource": "fund_app.mch_transfer.user_confirm_authorization.get",
+        "resource": "transfer.authorization.AuthorizationAPI.query",
         "responseBindings": {"out_authorization_no": "out_authorization_no"},
     },
     "v3.transfers.authorizations.close": {
@@ -1472,7 +1476,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4015653811.md",
         "emptyBody": True,
-        "resource": "fund_app.mch_transfer.user_confirm_authorization.close",
+        "resource": "transfer.authorization.AuthorizationAPI.close",
         "responseBindings": {"out_authorization_no": "out_authorization_no"},
     },
     "v3.transfers.createAuthorized": {
@@ -1492,7 +1496,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4014399371.md",
-        "resource": "fund_app.mch_transfer.transfer_bills.transfer",
+        "resource": "transfer.order.OrderAPI.transfer",
         "encrypt": ["user_name"],
         "responseBindings": {"out_bill_no": "out_bill_no"},
         "requestTypes": [
@@ -1518,7 +1522,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012716452.md",
         "selector": "out_bill_no",
-        "resource": "fund_app.mch_transfer.elec_sign.apply",
+        "resource": "transfer.receipt.ReceiptAPI.apply",
         "requestType": "TransferReceiptByOutBillNoParams",
     },
     "v3.transfers.receipts.getByOutBillNo": {
@@ -1539,7 +1543,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012716436.md",
         "downloadTTL": 600,
-        "resource": "fund_app.mch_transfer.elec_sign.get",
+        "resource": "transfer.receipt.ReceiptAPI.query",
         "requestType": "TransferReceiptByOutBillNoParams",
         "selector": "out_bill_no",
     },
@@ -1561,7 +1565,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012716456.md",
         "selector": "transfer_bill_no",
-        "resource": "fund_app.mch_transfer.elec_sign.apply",
+        "resource": "transfer.receipt.ReceiptAPI.apply",
         "requestType": "TransferReceiptByTransferBillNoParams",
     },
     "v3.transfers.receipts.getByTransferBillNo": {
@@ -1582,7 +1586,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012716455.md",
         "downloadTTL": 600,
-        "resource": "fund_app.mch_transfer.elec_sign.get",
+        "resource": "transfer.receipt.ReceiptAPI.query",
         "requestType": "TransferReceiptByTransferBillNoParams",
         "selector": "transfer_bill_no",
     },
@@ -1610,7 +1614,7 @@ OPERATIONS = {
             "https://pay.weixin.qq.com/doc/v3/partner/4012760509.md",
             "https://pay.weixin.qq.com/doc/v3/partner/4012760432.md",
         ],
-        "resource": "merchant.media.upload",
+        "resource": "merchant.media.PartnerMediaAPI.upload",
     },
     "v3.partner.media.uploadVideo": {
         "id": "v3.partner.media.uploadVideo",
@@ -1631,7 +1635,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012761084.md",
-        "resource": "merchant.media.video_upload",
+        "resource": "merchant.media.PartnerMediaAPI.upload_video",
     },
     "v3.partner.subMerchants.verifications.create": {
         "id": "v3.partner.subMerchants.verifications.create",
@@ -1651,7 +1655,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012471357.md",
-        "resource": "compliance.inactive_merchant_identity_verification.merchants.create",
+        "resource": "merchant.risk.PartnerRiskAPI.start_verification",
     },
     "v3.partner.subMerchants.verifications.get": {
         "id": "v3.partner.subMerchants.verifications.get",
@@ -1671,7 +1675,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012471359.md",
-        "resource": "compliance.inactive_merchant_identity_verification.merchants.verifications.get",
+        "resource": "merchant.risk.PartnerRiskAPI.query_verification",
         "responseBindings": {
             "sub_mchid": "sub_mchid",
             "verification_id": "verification_id",
@@ -1695,7 +1699,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012697583.md",
-        "resource": "capital.capital_lhh.banks.personal_banking",
+        "resource": "merchant.bank.PartnerBankAPI.list_personal",
     },
     "v3.partner.banks.corporate": {
         "id": "v3.partner.banks.corporate",
@@ -1715,7 +1719,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012697626.md",
-        "resource": "capital.capital_lhh.banks.corporate_banking",
+        "resource": "merchant.bank.PartnerBankAPI.list_corporate",
     },
     "v3.partner.banks.branches": {
         "id": "v3.partner.banks.branches",
@@ -1735,7 +1739,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012697673.md",
-        "resource": "capital.capital_lhh.banks.branches",
+        "resource": "merchant.bank.PartnerBankAPI.list_branches",
         "responseBindings": {"bank_alias_code": "bank_alias_code"},
     },
     "v3.partner.subMerchants.applications.create": {
@@ -1756,7 +1760,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012719997.md",
-        "resource": "applyment4sub.applyment.create",
+        "resource": "merchant.application.PartnerApplicationAPI.create",
         "encrypt": [
             "contact_info.contact_name",
             "contact_info.contact_id_number",
@@ -1793,7 +1797,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012697052.md",
-        "resource": "applyment4sub.applyment.get",
+        "resource": "merchant.application.PartnerApplicationAPI.query",
         "responseBindings": {"applyment_id": "applyment_id"},
         "numericBindings": ["applyment_id"],
         "requestType": "SubApplicationGetByApplymentIdParams",
@@ -1817,7 +1821,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012697168.md",
-        "resource": "applyment4sub.applyment.get",
+        "resource": "merchant.application.PartnerApplicationAPI.query",
         "responseBindings": {"business_code": "business_code"},
         "requestType": "SubApplicationGetByBusinessCodeParams",
         "selector": "business_code",
@@ -1841,7 +1845,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012761102.md",
         "relatedDocs": ["https://pay.weixin.qq.com/doc/v3/partner/4012761138.md"],
-        "resource": "apply4sub.sub_merchants.modify_settlement",
+        "resource": "merchant.settlement.PartnerSettlementAPI.update",
         "encrypt": ["account_number", "account_name"],
     },
     "v3.partner.subMerchants.settlement.get": {
@@ -1863,7 +1867,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012761113.md",
         "relatedDocs": ["https://pay.weixin.qq.com/doc/v3/partner/4012761142.md"],
-        "resource": "apply4sub.sub_merchants.settlement.get",
+        "resource": "merchant.settlement.PartnerSettlementAPI.query",
     },
     "v3.partner.subMerchants.settlement.getApplication": {
         "id": "v3.partner.subMerchants.settlement.getApplication",
@@ -1884,7 +1888,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012761120.md",
         "relatedDocs": ["https://pay.weixin.qq.com/doc/v3/partner/4012761169.md"],
-        "resource": "apply4sub.sub_merchants.application.get",
+        "resource": "merchant.settlement.PartnerSettlementAPI.query_application",
     },
     "v3.partner.subMerchants.limitations.get": {
         "id": "v3.partner.subMerchants.limitations.get",
@@ -1904,7 +1908,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012803072.md",
-        "resource": "mch_operation_manage.merchant_limitations.get",
+        "resource": "merchant.risk.PartnerRiskAPI.query_limitations",
         "responseBindings": {"mchid": "sub_mchid"},
     },
     "v3.complaints.list": {
@@ -1924,7 +1928,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012533431.md",
-        "resource": "merchant_service.complaints_v2.list",
+        "resource": "merchant.service.complaint.ComplaintAPI.list",
     },
     "v3.complaints.get": {
         "id": "v3.complaints.get",
@@ -1943,7 +1947,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012533436.md",
-        "resource": "merchant_service.complaints_v2.get",
+        "resource": "merchant.service.complaint.ComplaintAPI.query",
         "responseBindings": {"complaint_id": "complaint_id"},
     },
     "v3.complaints.history": {
@@ -1963,7 +1967,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012533439.md",
-        "resource": "merchant_service.complaints_v2.negotiation_historys",
+        "resource": "merchant.service.complaint.ComplaintAPI.list_history",
     },
     "v3.partner.complaints.list": {
         "id": "v3.partner.complaints.list",
@@ -1989,7 +1993,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012691285.md",
-        "resource": "merchant_service.complaints_v2.list",
+        "resource": "merchant.service.complaint.PartnerComplaintAPI.list",
     },
     "v3.partner.complaints.get": {
         "id": "v3.partner.complaints.get",
@@ -2015,7 +2019,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012691648.md",
-        "resource": "merchant_service.complaints_v2.get",
+        "resource": "merchant.service.complaint.PartnerComplaintAPI.query",
         "responseBindings": {"complaint_id": "complaint_id"},
     },
     "v3.partner.complaints.history": {
@@ -2042,7 +2046,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012691802.md",
-        "resource": "merchant_service.complaints_v2.negotiation_historys",
+        "resource": "merchant.service.complaint.PartnerComplaintAPI.list_history",
     },
     "v3.complaints.notifications.create": {
         "id": "v3.complaints.notifications.create",
@@ -2061,7 +2065,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012458679.md",
-        "resource": "merchant_service.complaint_notifications.create",
+        "resource": "merchant.service.notification.NotificationAPI.create",
     },
     "v3.complaints.notifications.get": {
         "id": "v3.complaints.notifications.get",
@@ -2080,7 +2084,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012459014.md",
-        "resource": "merchant_service.complaint_notifications.get",
+        "resource": "merchant.service.notification.NotificationAPI.query",
     },
     "v3.complaints.notifications.update": {
         "id": "v3.complaints.notifications.update",
@@ -2099,7 +2103,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012459282.md",
-        "resource": "merchant_service.complaint_notifications.update",
+        "resource": "merchant.service.notification.NotificationAPI.update",
     },
     "v3.complaints.notifications.delete": {
         "id": "v3.complaints.notifications.delete",
@@ -2119,7 +2123,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012460452.md",
         "emptyBody": True,
-        "resource": "merchant_service.complaint_notifications.delete",
+        "resource": "merchant.service.notification.NotificationAPI.delete",
     },
     "v3.partner.complaints.notifications.create": {
         "id": "v3.partner.complaints.notifications.create",
@@ -2145,7 +2149,7 @@ OPERATIONS = {
             "channel",
             "clearing",
         ],
-        "resource": "merchant_service.complaint_notifications.create",
+        "resource": "merchant.service.notification.PartnerNotificationAPI.create",
     },
     "v3.partner.complaints.notifications.get": {
         "id": "v3.partner.complaints.notifications.get",
@@ -2171,7 +2175,7 @@ OPERATIONS = {
             "channel",
             "clearing",
         ],
-        "resource": "merchant_service.complaint_notifications.get",
+        "resource": "merchant.service.notification.PartnerNotificationAPI.query",
     },
     "v3.partner.complaints.notifications.update": {
         "id": "v3.partner.complaints.notifications.update",
@@ -2197,7 +2201,7 @@ OPERATIONS = {
             "channel",
             "clearing",
         ],
-        "resource": "merchant_service.complaint_notifications.update",
+        "resource": "merchant.service.notification.PartnerNotificationAPI.update",
     },
     "v3.partner.complaints.notifications.delete": {
         "id": "v3.partner.complaints.notifications.delete",
@@ -2224,7 +2228,7 @@ OPERATIONS = {
             "clearing",
         ],
         "emptyBody": True,
-        "resource": "merchant_service.complaint_notifications.delete",
+        "resource": "merchant.service.notification.PartnerNotificationAPI.delete",
     },
     "v3.complaints.respond": {
         "id": "v3.complaints.respond",
@@ -2243,7 +2247,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012467254.md",
-        "resource": "merchant_service.complaints_v2.response",
+        "resource": "merchant.service.complaint.ComplaintAPI.reply",
     },
     "v3.complaints.complete": {
         "id": "v3.complaints.complete",
@@ -2262,7 +2266,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012467255.md",
-        "resource": "merchant_service.complaints_v2.complete",
+        "resource": "merchant.service.complaint.ComplaintAPI.complete",
     },
     "v3.complaints.updateRefundProgress": {
         "id": "v3.complaints.updateRefundProgress",
@@ -2281,7 +2285,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012467256.md",
-        "resource": "merchant_service.complaints_v2.update_refund_progress",
+        "resource": "merchant.service.complaint.ComplaintAPI.update_refund_progress",
         "requestTypes": [
             "ComplaintUpdateRefundProgressByLaunchRefundDayParams",
             "ComplaintUpdateRefundProgressByRejectReasonParams",
@@ -2304,7 +2308,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4017151596.md",
-        "resource": "merchant_service.complaints_v2.response_immediate_service",
+        "resource": "merchant.service.complaint.ComplaintAPI.reply_immediately",
     },
     "v3.partner.complaints.respond": {
         "id": "v3.partner.complaints.respond",
@@ -2330,7 +2334,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012467213.md",
-        "resource": "merchant_service.complaints_v2.response",
+        "resource": "merchant.service.complaint.PartnerComplaintAPI.reply",
     },
     "v3.partner.complaints.complete": {
         "id": "v3.partner.complaints.complete",
@@ -2356,7 +2360,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012467217.md",
-        "resource": "merchant_service.complaints_v2.complete",
+        "resource": "merchant.service.complaint.PartnerComplaintAPI.complete",
     },
     "v3.partner.complaints.updateRefundProgress": {
         "id": "v3.partner.complaints.updateRefundProgress",
@@ -2382,7 +2386,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012467218.md",
-        "resource": "merchant_service.complaints_v2.update_refund_progress",
+        "resource": "merchant.service.complaint.PartnerComplaintAPI.update_refund_progress",
         "requestTypes": [
             "ComplaintUpdateRefundProgressByLaunchRefundDayParams",
             "ComplaintUpdateRefundProgressByRejectReasonParams",
@@ -2412,7 +2416,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4017151726.md",
-        "resource": "merchant_service.complaints_v2.response_immediate_service",
+        "resource": "merchant.service.complaint.PartnerComplaintAPI.reply_immediately",
     },
     "v3.complaints.images.upload": {
         "id": "v3.complaints.images.upload",
@@ -2432,7 +2436,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012467250.md",
-        "resource": "merchant_service.images.upload",
+        "resource": "merchant.service.image.ImageAPI.upload",
     },
     "v3.complaints.images.download": {
         "id": "v3.complaints.images.download",
@@ -2451,7 +2455,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012467251.md",
-        "resource": "merchant_service.images.download",
+        "resource": "merchant.service.image.ImageAPI.download",
     },
     "v3.partner.complaints.images.upload": {
         "id": "v3.partner.complaints.images.upload",
@@ -2478,7 +2482,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012467222.md",
-        "resource": "merchant_service.images.upload",
+        "resource": "merchant.service.image.PartnerImageAPI.upload",
     },
     "v3.partner.complaints.images.download": {
         "id": "v3.partner.complaints.images.download",
@@ -2504,7 +2508,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012467223.md",
-        "resource": "merchant_service.images.download",
+        "resource": "merchant.service.image.PartnerImageAPI.download",
     },
     "v3.papay.notify": {
         "id": "v3.papay.notify",
@@ -2523,7 +2527,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v2/merchant/4011987402.md",
-        "resource": "papay.contracts.notify",
+        "resource": "pay.papay.contract.ContractAPI.notify",
     },
     "v3.partner.ecommerce.applications.create": {
         "id": "v3.partner.ecommerce.applications.create",
@@ -2543,7 +2547,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012713017.md",
-        "resource": "ecommerce.applyments.create",
+        "resource": "pay.ecommerce.merchant.PartnerMerchantAPI.apply",
         "encrypt": [
             "id_card_info.id_card_name",
             "id_card_info.id_card_number",
@@ -2578,7 +2582,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012691376.md",
-        "resource": "ecommerce.applyments.get",
+        "resource": "pay.ecommerce.merchant.PartnerMerchantAPI.query_application",
         "responseBindings": {"out_request_no": "out_request_no"},
         "requestType": "EcommerceApplicationGetByOutRequestNoParams",
         "selector": "out_request_no",
@@ -2601,7 +2605,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012691469.md",
-        "resource": "ecommerce.applyments.get",
+        "resource": "pay.ecommerce.merchant.PartnerMerchantAPI.query_application",
         "responseBindings": {"applyment_id": "applyment_id"},
         "numericBindings": ["applyment_id"],
         "requestType": "EcommerceApplicationGetByApplymentIdParams",
@@ -2626,7 +2630,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015616721.md",
         "emptyBody": True,
-        "resource": "ecommerce.applyments.revoke",
+        "resource": "pay.ecommerce.merchant.PartnerMerchantAPI.revoke_application",
         "responseBindings": {"out_request_no": "out_request_no"},
         "requestType": "EcommerceApplicationRevokeByOutRequestNoParams",
         "selector": "out_request_no",
@@ -2650,7 +2654,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015616720.md",
         "emptyBody": True,
-        "resource": "ecommerce.applyments.revoke",
+        "resource": "pay.ecommerce.merchant.PartnerMerchantAPI.revoke_application",
         "responseBindings": {"applyment_id": "applyment_id"},
         "numericBindings": ["applyment_id"],
         "requestType": "EcommerceApplicationRevokeByApplymentIdParams",
@@ -2674,7 +2678,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016420099.md",
-        "resource": "ecommerce.account.apply_cancel_withdraw.validate_cancel",
+        "resource": "pay.ecommerce.cancellation.PartnerCancellationAPI.validate",
         "responseBindings": {"sub_mchid": "sub_mchid"},
     },
     "v3.partner.ecommerce.cancellations.create": {
@@ -2695,7 +2699,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4013892756.md",
-        "resource": "ecommerce.account.apply_cancel_withdraw.create",
+        "resource": "pay.ecommerce.cancellation.PartnerCancellationAPI.create",
         "encrypt": [
             "payee_info.bank_account_info.account_name",
             "payee_info.bank_account_info.account_number",
@@ -2722,7 +2726,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4013892759.md",
-        "resource": "ecommerce.account.apply_cancel_withdraw.get",
+        "resource": "pay.ecommerce.cancellation.PartnerCancellationAPI.query",
         "responseBindings": {"out_request_no": "out_request_no"},
         "requestType": "EcommerceCancellationGetByOutRequestNoParams",
         "selector": "out_request_no",
@@ -2745,7 +2749,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4013892765.md",
-        "resource": "ecommerce.account.apply_cancel_withdraw.get",
+        "resource": "pay.ecommerce.cancellation.PartnerCancellationAPI.query",
         "responseBindings": {"applyment_id": "applyment_id"},
         "requestType": "EcommerceCancellationGetByApplymentIdParams",
         "selector": "applyment_id",
@@ -2768,7 +2772,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4033742105.md",
-        "resource": "ecommerce.subject_sub_merchants",
+        "resource": "pay.ecommerce.merchant.PartnerMerchantAPI.list_by_subject",
         "encrypt": ["cert_number"],
     },
     "v3.partner.ecommerce.subjectChanges.create": {
@@ -2789,7 +2793,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4014090649.md",
-        "resource": "mch_alter_apply.mch_subject_alter_applyment.create",
+        "resource": "merchant.subject_change.PartnerSubjectChangeAPI.create",
         "encrypt": [
             "legal_person_info.card_name",
             "legal_person_info.card_number",
@@ -2818,7 +2822,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4014090672.md",
-        "resource": "mch_alter_apply.mch_subject_alter_applyment.revoke",
+        "resource": "merchant.subject_change.PartnerSubjectChangeAPI.revoke",
     },
     "v3.partner.ecommerce.subjectChanges.getByOutRequestNo": {
         "id": "v3.partner.ecommerce.subjectChanges.getByOutRequestNo",
@@ -2838,7 +2842,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4014090667.md",
-        "resource": "mch_alter_apply.mch_subject_alter_applyment.get",
+        "resource": "merchant.subject_change.PartnerSubjectChangeAPI.query",
         "responseBindings": {
             "merchant_code": "merchant_code",
             "out_request_no": "out_request_no",
@@ -2864,7 +2868,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4014090655.md",
-        "resource": "mch_alter_apply.mch_subject_alter_applyment.get",
+        "resource": "merchant.subject_change.PartnerSubjectChangeAPI.query",
         "responseBindings": {"apply_id": "apply_id"},
         "requestType": "EcommerceSubjectChangeGetByApplyIdParams",
         "selector": "apply_id",
@@ -2887,13 +2891,14 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012691594.md",
-        "resource": "ecommerce.profit_sharing.orders.create",
+        "resource": "pay.ecommerce.profit_sharing.PartnerProfitSharingAPI.create",
         "encrypt": ["receivers[].receiver_name"],
         "responseBindings": {
             "out_order_no": "out_order_no",
             "sub_mchid": "sub_mchid",
             "transaction_id": "transaction_id",
         },
+        "sharing": {"account": "receiver_account", "state": "status"},
     },
     "v3.partner.ecommerce.profitSharing.get": {
         "id": "v3.partner.ecommerce.profitSharing.get",
@@ -2913,7 +2918,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012477734.md",
-        "resource": "ecommerce.profit_sharing.orders.get",
+        "resource": "pay.ecommerce.profit_sharing.PartnerProfitSharingAPI.query",
         "responseBindings": {
             "out_order_no": "out_order_no",
             "sub_mchid": "sub_mchid",
@@ -2938,8 +2943,9 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012477737.md",
-        "resource": "ecommerce.profit_sharing.return_orders.create",
+        "resource": "pay.ecommerce.profit_sharing.PartnerProfitSharingAPI.create_return",
         "responseBindings": {
+            "amount": "amount",
             "order_id": "order_id",
             "out_order_no": "out_order_no",
             "out_return_no": "out_return_no",
@@ -2970,7 +2976,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012477740.md",
-        "resource": "ecommerce.profit_sharing.return_orders.get",
+        "resource": "pay.ecommerce.profit_sharing.PartnerProfitSharingAPI.query_return",
         "responseBindings": {
             "order_id": "order_id",
             "out_order_no": "out_order_no",
@@ -3000,7 +3006,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012477745.md",
-        "resource": "ecommerce.profit_sharing.finish_order",
+        "resource": "pay.ecommerce.profit_sharing.PartnerProfitSharingAPI.unfreeze",
         "responseBindings": {
             "out_order_no": "out_order_no",
             "sub_mchid": "sub_mchid",
@@ -3025,7 +3031,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012477751.md",
-        "resource": "ecommerce.profit_sharing.orders.amounts",
+        "resource": "pay.ecommerce.profit_sharing.PartnerProfitSharingAPI.query_remaining_amount",
         "responseBindings": {"transaction_id": "transaction_id"},
     },
     "v3.partner.ecommerce.profitSharing.receivers.add": {
@@ -3046,7 +3052,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012477758.md",
-        "resource": "ecommerce.profit_sharing.receivers.add",
+        "resource": "pay.ecommerce.profit_sharing.PartnerProfitSharingAPI.add_receiver",
         "encrypt": ["name"],
         "responseBindings": {"account": "account"},
     },
@@ -3068,7 +3074,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012477759.md",
-        "resource": "ecommerce.profit_sharing.receivers.delete",
+        "resource": "pay.ecommerce.profit_sharing.PartnerProfitSharingAPI.delete_receiver",
         "responseBindings": {"account": "account"},
     },
     "v3.partner.ecommerce.subsidies.create": {
@@ -3089,8 +3095,9 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012477631.md",
-        "resource": "ecommerce.subsidies.create",
+        "resource": "pay.ecommerce.subsidy.PartnerSubsidyAPI.create",
         "responseBindings": {
+            "amount": "amount",
             "out_subsidy_no": "out_subsidy_no",
             "sub_mchid": "sub_mchid",
             "transaction_id": "transaction_id",
@@ -3114,8 +3121,9 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012477636.md",
-        "resource": "ecommerce.subsidies.return_",
+        "resource": "pay.ecommerce.subsidy.PartnerSubsidyAPI.return_",
         "responseBindings": {
+            "amount": "amount",
             "out_order_no": "out_order_no",
             "refund_id": "refund_id",
             "sub_mchid": "sub_mchid",
@@ -3141,7 +3149,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012477639.md",
-        "resource": "ecommerce.subsidies.cancel",
+        "resource": "pay.ecommerce.subsidy.PartnerSubsidyAPI.cancel",
         "responseBindings": {
             "sub_mchid": "sub_mchid",
             "transaction_id": "transaction_id",
@@ -3165,7 +3173,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012476892.md",
-        "resource": "ecommerce.refunds.apply",
+        "resource": "pay.ecommerce.refund.PartnerRefundAPI.create",
         "responseBindings": {"out_refund_no": "out_refund_no"},
         "requestTypes": [
             "EcommerceRefundCreateByOutTradeNoParams",
@@ -3190,7 +3198,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012476908.md",
-        "resource": "ecommerce.refunds.get",
+        "resource": "pay.ecommerce.refund.PartnerRefundAPI.query",
         "responseBindings": {"refund_id": "refund_id"},
         "requestType": "EcommerceRefundGetByRefundIdParams",
         "selector": "refund_id",
@@ -3213,7 +3221,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012476911.md",
-        "resource": "ecommerce.refunds.get",
+        "resource": "pay.ecommerce.refund.PartnerRefundAPI.query",
         "responseBindings": {"out_refund_no": "out_refund_no"},
         "requestType": "EcommerceRefundGetByOutRefundNoParams",
         "selector": "out_refund_no",
@@ -3236,7 +3244,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012476916.md",
-        "resource": "ecommerce.refunds.return_advance.get",
+        "resource": "pay.ecommerce.refund.PartnerRefundAPI.query_return_advance",
         "responseBindings": {"refund_id": "refund_id"},
     },
     "v3.partner.ecommerce.refunds.returnAdvance": {
@@ -3257,7 +3265,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012476927.md",
-        "resource": "ecommerce.refunds.return_advance.create",
+        "resource": "pay.ecommerce.refund.PartnerRefundAPI.return_advance",
         "responseBindings": {"refund_id": "refund_id"},
     },
     "v3.partner.ecommerce.refunds.applyAbnormal": {
@@ -3278,7 +3286,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015181616.md",
-        "resource": "ecommerce.refunds.apply_abnormal_refund",
+        "resource": "pay.ecommerce.refund.PartnerRefundAPI.apply_abnormal",
         "encrypt": ["bank_account", "real_name"],
         "responseBindings": {
             "refund_id": "refund_id",
@@ -3303,7 +3311,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012476700.md",
-        "resource": "merchant.fund.balance.get",
+        "resource": "pay.ecommerce.fund.PartnerFundAPI.query_platform_balance",
     },
     "v3.partner.ecommerce.balances.dayEnd": {
         "id": "v3.partner.ecommerce.balances.dayEnd",
@@ -3323,7 +3331,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012476702.md",
-        "resource": "merchant.fund.day_end_balance",
+        "resource": "pay.ecommerce.fund.PartnerFundAPI.query_platform_day_end_balance",
     },
     "v3.partner.ecommerce.balances.subMerchants.get": {
         "id": "v3.partner.ecommerce.balances.subMerchants.get",
@@ -3343,8 +3351,8 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012476690.md",
-        "resource": "ecommerce.fund.balance.get",
-        "responseBindings": {"sub_mchid": "sub_mchid"},
+        "resource": "pay.ecommerce.fund.PartnerFundAPI.query_sub_merchant_balance",
+        "responseBindings": {"account_type": "account_type", "sub_mchid": "sub_mchid"},
     },
     "v3.partner.ecommerce.balances.subMerchants.dayEnd": {
         "id": "v3.partner.ecommerce.balances.subMerchants.dayEnd",
@@ -3364,8 +3372,8 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012476693.md",
-        "resource": "ecommerce.fund.end_day_balance",
-        "responseBindings": {"sub_mchid": "sub_mchid"},
+        "resource": "pay.ecommerce.fund.PartnerFundAPI.query_sub_merchant_day_end_balance",
+        "responseBindings": {"account_type": "account_type", "sub_mchid": "sub_mchid"},
     },
     "v3.partner.ecommerce.withdrawals.subMerchants.create": {
         "id": "v3.partner.ecommerce.withdrawals.subMerchants.create",
@@ -3385,7 +3393,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012476652.md",
-        "resource": "ecommerce.fund.withdraw.create",
+        "resource": "pay.ecommerce.withdrawal.PartnerWithdrawalAPI.create_sub_merchant",
         "responseBindings": {
             "out_request_no": "out_request_no",
             "sub_mchid": "sub_mchid",
@@ -3409,7 +3417,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012476656.md",
-        "resource": "ecommerce.fund.withdraw.get",
+        "resource": "pay.ecommerce.withdrawal.PartnerWithdrawalAPI.query_sub_merchant",
         "responseBindings": {
             "out_request_no": "out_request_no",
             "sub_mchid": "sub_mchid",
@@ -3435,7 +3443,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012476665.md",
-        "resource": "ecommerce.fund.withdraw.get",
+        "resource": "pay.ecommerce.withdrawal.PartnerWithdrawalAPI.query_sub_merchant",
         "responseBindings": {"sub_mchid": "sub_mchid", "withdraw_id": "withdraw_id"},
         "requestType": "EcommerceWithdrawalSubMerchantGetByWithdrawIdParams",
         "selector": "withdraw_id",
@@ -3458,7 +3466,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012476670.md",
-        "resource": "merchant.fund.withdraw.create",
+        "resource": "pay.ecommerce.withdrawal.PartnerWithdrawalAPI.create_platform",
         "responseBindings": {"out_request_no": "out_request_no"},
     },
     "v3.partner.ecommerce.withdrawals.getByOutRequestNo": {
@@ -3479,7 +3487,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012476672.md",
-        "resource": "merchant.fund.withdraw.get",
+        "resource": "pay.ecommerce.withdrawal.PartnerWithdrawalAPI.query_platform",
         "responseBindings": {"out_request_no": "out_request_no"},
         "requestType": "EcommerceWithdrawalGetByOutRequestNoParams",
         "selector": "out_request_no",
@@ -3502,7 +3510,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012476674.md",
-        "resource": "merchant.fund.withdraw.get",
+        "resource": "pay.ecommerce.withdrawal.PartnerWithdrawalAPI.query_platform",
         "responseBindings": {"withdraw_id": "withdraw_id"},
         "requestType": "EcommerceWithdrawalGetByWithdrawIdParams",
         "selector": "withdraw_id",
@@ -3525,7 +3533,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4013328143.md",
-        "resource": "plat_solution.ecommerce.withdraw.day_end_balance_withdraw.create",
+        "resource": "pay.ecommerce.withdrawal.PartnerWithdrawalAPI.create_day_end",
         "responseBindings": {
             "out_request_no": "out_request_no",
             "sub_mchid": "sub_mchid",
@@ -3549,7 +3557,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4013328163.md",
-        "resource": "plat_solution.ecommerce.withdraw.day_end_balance_withdraw.get",
+        "resource": "pay.ecommerce.withdrawal.PartnerWithdrawalAPI.query_day_end",
         "responseBindings": {
             "out_request_no": "out_request_no",
             "sub_mchid": "sub_mchid",
@@ -3574,7 +3582,7 @@ OPERATIONS = {
         "title": "申请平台与二级商户提现异常文件",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012476678.md",
         "checked": "2026-12-26",
-        "resource": "merchant.fund.withdraw.bill_type",
+        "resource": "pay.ecommerce.withdrawal.PartnerWithdrawalAPI.apply_exception_file",
     },
     "v3.partner.ecommerce.bills.subMerchantFundFlow": {
         "id": "v3.partner.ecommerce.bills.subMerchantFundFlow",
@@ -3595,7 +3603,7 @@ OPERATIONS = {
         "title": "申请全部二级商户加密资金账单",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012760697.md",
         "checked": "2026-12-26",
-        "resource": "ecommerce.bill.fund_flow_bill",
+        "resource": "pay.ecommerce.bill.PartnerBillAPI.apply_sub_merchant_fund_flow",
     },
     "v3.partner.ecommerce.bills.overseas": {
         "id": "v3.partner.ecommerce.bills.overseas",
@@ -3616,7 +3624,7 @@ OPERATIONS = {
         "title": "申请资金出境购付汇账单",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012476132.md",
         "checked": "2026-12-26",
-        "resource": "funds_to_oversea.bill_download_url",
+        "resource": "cross_border.fund.PartnerFundAPI.apply_bill",
     },
     "v3.partner.ecommerce.overseas.remaining": {
         "id": "v3.partner.ecommerce.overseas.remaining",
@@ -3636,7 +3644,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012476109.md",
-        "resource": "funds_to_oversea.transactions.available_abroad_amounts",
+        "resource": "cross_border.fund.PartnerFundAPI.query_available_amount",
         "responseBindings": {"transaction_id": "transaction_id"},
     },
     "v3.partner.ecommerce.overseas.create": {
@@ -3657,8 +3665,13 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012476113.md",
-        "resource": "funds_to_oversea.orders.create",
-        "responseBindings": {"out_order_id": "out_order_id", "sub_mchid": "sub_mchid"},
+        "resource": "cross_border.fund.PartnerFundAPI.create",
+        "responseBindings": {
+            "amount": "amount",
+            "foreign_currency": "foreign_currency",
+            "out_order_id": "out_order_id",
+            "sub_mchid": "sub_mchid",
+        },
     },
     "v3.partner.ecommerce.overseas.get": {
         "id": "v3.partner.ecommerce.overseas.get",
@@ -3678,7 +3691,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012476127.md",
-        "resource": "funds_to_oversea.orders.get",
+        "resource": "cross_border.fund.PartnerFundAPI.query",
         "responseBindings": {"out_order_id": "out_order_id", "sub_mchid": "sub_mchid"},
     },
     "v3.marketing.favor.stocks.create": {
@@ -3698,7 +3711,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012534633.md",
-        "resource": "marketing.favor.coupon_stocks",
+        "resource": "marketing.favor.stock.StockAPI.create",
     },
     "v3.marketing.favor.stocks.start": {
         "id": "v3.marketing.favor.stocks.start",
@@ -3717,7 +3730,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012460137.md",
-        "resource": "marketing.favor.stocks.start",
+        "resource": "marketing.favor.stock.StockAPI.start",
         "responseBindings": {"stock_id": "stock_id"},
     },
     "v3.marketing.favor.stocks.pause": {
@@ -3737,7 +3750,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012460305.md",
-        "resource": "marketing.favor.stocks.pause",
+        "resource": "marketing.favor.stock.StockAPI.pause",
         "responseBindings": {"stock_id": "stock_id"},
     },
     "v3.marketing.favor.stocks.restart": {
@@ -3757,7 +3770,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012460411.md",
-        "resource": "marketing.favor.stocks.restart",
+        "resource": "marketing.favor.stock.StockAPI.restart",
         "responseBindings": {"stock_id": "stock_id"},
     },
     "v3.marketing.favor.stocks.list": {
@@ -3777,7 +3790,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012460489.md",
-        "resource": "marketing.favor.stocks.list",
+        "resource": "marketing.favor.stock.StockAPI.list",
     },
     "v3.marketing.favor.stocks.get": {
         "id": "v3.marketing.favor.stocks.get",
@@ -3796,7 +3809,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012460564.md",
-        "resource": "marketing.favor.stocks.get",
+        "resource": "marketing.favor.stock.StockAPI.query",
         "responseBindings": {
             "stock_creator_mchid": "stock_creator_mchid",
             "stock_id": "stock_id",
@@ -3819,7 +3832,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012463358.md",
-        "resource": "marketing.favor.stocks.merchants",
+        "resource": "marketing.favor.stock.StockAPI.list_merchants",
         "responseBindings": {"stock_id": "stock_id"},
     },
     "v3.marketing.favor.stocks.items": {
@@ -3839,7 +3852,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012463442.md",
-        "resource": "marketing.favor.stocks.items",
+        "resource": "marketing.favor.stock.StockAPI.list_items",
         "responseBindings": {"stock_id": "stock_id"},
     },
     "v3.marketing.favor.coupons.list": {
@@ -3859,7 +3872,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012534690.md",
-        "resource": "marketing.favor.users.coupons.list",
+        "resource": "marketing.favor.coupon.CouponAPI.list",
         "requestTypes": [
             "FavorCouponListByAvailableMchidParams",
             "FavorCouponListByCreatorMchidParams",
@@ -3882,7 +3895,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012463767.md",
-        "resource": "marketing.favor.users.coupons.send",
+        "resource": "marketing.favor.coupon.CouponAPI.send",
     },
     "v3.marketing.favor.coupons.get": {
         "id": "v3.marketing.favor.coupons.get",
@@ -3901,7 +3914,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012486942.md",
-        "resource": "marketing.favor.users.coupons.get",
+        "resource": "marketing.favor.coupon.CouponAPI.query",
         "responseBindings": {"coupon_id": "coupon_id"},
     },
     "v3.marketing.favor.callbacks.get": {
@@ -3921,7 +3934,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012464070.md",
-        "resource": "marketing.favor.callbacks.get",
+        "resource": "marketing.favor.notification.NotificationAPI.query",
     },
     "v3.marketing.favor.callbacks.set": {
         "id": "v3.marketing.favor.callbacks.set",
@@ -3940,7 +3953,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012464198.md",
-        "resource": "marketing.favor.callbacks.set",
+        "resource": "marketing.favor.notification.NotificationAPI.set",
         "responseBindings": {"appid": "appid"},
     },
     "v3.partner.marketing.favor.stocks.create": {
@@ -3967,7 +3980,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012534537.md",
-        "resource": "marketing.favor.coupon_stocks",
+        "resource": "marketing.favor.stock.PartnerStockAPI.create",
     },
     "v3.partner.marketing.favor.stocks.start": {
         "id": "v3.partner.marketing.favor.stocks.start",
@@ -3993,7 +4006,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012460237.md",
-        "resource": "marketing.favor.stocks.start",
+        "resource": "marketing.favor.stock.PartnerStockAPI.start",
         "responseBindings": {"stock_id": "stock_id"},
     },
     "v3.partner.marketing.favor.stocks.pause": {
@@ -4020,7 +4033,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012460340.md",
-        "resource": "marketing.favor.stocks.pause",
+        "resource": "marketing.favor.stock.PartnerStockAPI.pause",
         "responseBindings": {"stock_id": "stock_id"},
     },
     "v3.partner.marketing.favor.stocks.restart": {
@@ -4047,7 +4060,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012460448.md",
-        "resource": "marketing.favor.stocks.restart",
+        "resource": "marketing.favor.stock.PartnerStockAPI.restart",
         "responseBindings": {"stock_id": "stock_id"},
     },
     "v3.partner.marketing.favor.stocks.list": {
@@ -4074,7 +4087,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012460518.md",
-        "resource": "marketing.favor.stocks.list",
+        "resource": "marketing.favor.stock.PartnerStockAPI.list",
     },
     "v3.partner.marketing.favor.stocks.get": {
         "id": "v3.partner.marketing.favor.stocks.get",
@@ -4100,7 +4113,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012460606.md",
-        "resource": "marketing.favor.stocks.get",
+        "resource": "marketing.favor.stock.PartnerStockAPI.query",
         "responseBindings": {
             "stock_creator_mchid": "stock_creator_mchid",
             "stock_id": "stock_id",
@@ -4130,7 +4143,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012463409.md",
-        "resource": "marketing.favor.stocks.merchants",
+        "resource": "marketing.favor.stock.PartnerStockAPI.list_merchants",
         "responseBindings": {"stock_id": "stock_id"},
     },
     "v3.partner.marketing.favor.stocks.items": {
@@ -4157,7 +4170,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012463475.md",
-        "resource": "marketing.favor.stocks.items",
+        "resource": "marketing.favor.stock.PartnerStockAPI.list_items",
         "responseBindings": {"stock_id": "stock_id"},
     },
     "v3.partner.marketing.favor.coupons.list": {
@@ -4184,7 +4197,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012494237.md",
-        "resource": "marketing.favor.users.coupons.list",
+        "resource": "marketing.favor.coupon.PartnerCouponAPI.list",
         "requestTypes": [
             "FavorCouponListByAvailableMchidParams",
             "FavorCouponListByCreatorMchidParams",
@@ -4214,7 +4227,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012463807.md",
-        "resource": "marketing.favor.users.coupons.send",
+        "resource": "marketing.favor.coupon.PartnerCouponAPI.send",
     },
     "v3.partner.marketing.favor.coupons.get": {
         "id": "v3.partner.marketing.favor.coupons.get",
@@ -4240,7 +4253,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012492796.md",
-        "resource": "marketing.favor.users.coupons.get",
+        "resource": "marketing.favor.coupon.PartnerCouponAPI.query",
         "responseBindings": {"coupon_id": "coupon_id"},
     },
     "v3.partner.marketing.favor.callbacks.get": {
@@ -4267,7 +4280,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012464155.md",
-        "resource": "marketing.favor.callbacks.get",
+        "resource": "marketing.favor.notification.PartnerNotificationAPI.query",
     },
     "v3.partner.marketing.favor.callbacks.set": {
         "id": "v3.partner.marketing.favor.callbacks.set",
@@ -4293,7 +4306,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012464176.md",
-        "resource": "marketing.favor.callbacks.set",
+        "resource": "marketing.favor.notification.PartnerNotificationAPI.set",
         "responseBindings": {"appid": "appid"},
     },
     "v3.businessCircle.notifyPoints": {
@@ -4313,7 +4326,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012534698.md",
-        "resource": "business_circle.points.notify",
+        "resource": "marketing.business_circle.BusinessCircleAPI.notify_points",
     },
     "v3.businessCircle.getAuthorization": {
         "id": "v3.businessCircle.getAuthorization",
@@ -4332,7 +4345,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012534848.md",
-        "resource": "business_circle.user_authorizations",
+        "resource": "marketing.business_circle.BusinessCircleAPI.query_authorization",
         "responseBindings": {"openid": "openid"},
     },
     "v3.businessCircle.getPointsStatus": {
@@ -4352,7 +4365,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012534994.md",
-        "resource": "business_circle.users.points.commit_status",
+        "resource": "marketing.business_circle.BusinessCircleAPI.query_points_status",
     },
     "v3.businessCircle.syncParking": {
         "id": "v3.businessCircle.syncParking",
@@ -4371,7 +4384,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012535502.md",
-        "resource": "business_circle.parkings",
+        "resource": "marketing.business_circle.BusinessCircleAPI.sync_parking",
     },
     "v3.smartGuide.guides.list": {
         "id": "v3.smartGuide.guides.list",
@@ -4390,7 +4403,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012535123.md",
-        "resource": "smart_guide.guides.list",
+        "resource": "marketing.guide.GuideAPI.list",
         "encrypt": ["mobile"],
     },
     "v3.smartGuide.guides.create": {
@@ -4410,7 +4423,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012535138.md",
-        "resource": "smart_guide.guides.create",
+        "resource": "marketing.guide.GuideAPI.create",
         "encrypt": ["name", "mobile"],
     },
     "v3.smartGuide.guides.update": {
@@ -4430,7 +4443,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012535160.md",
-        "resource": "smart_guide.guides.update",
+        "resource": "marketing.guide.GuideAPI.update",
         "encrypt": ["name", "mobile"],
     },
     "v3.smartGuide.guides.assign": {
@@ -4450,7 +4463,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012535161.md",
-        "resource": "smart_guide.guides.assign",
+        "resource": "marketing.guide.GuideAPI.assign",
     },
     "v3.partner.businessCircle.notifyPoints": {
         "id": "v3.partner.businessCircle.notifyPoints",
@@ -4470,7 +4483,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012474133.md",
-        "resource": "business_circle.points.notify",
+        "resource": "marketing.business_circle.PartnerBusinessCircleAPI.notify_points",
     },
     "v3.partner.businessCircle.getAuthorization": {
         "id": "v3.partner.businessCircle.getAuthorization",
@@ -4490,7 +4503,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012474135.md",
-        "resource": "business_circle.user_authorizations",
+        "resource": "marketing.business_circle.PartnerBusinessCircleAPI.query_authorization",
         "responseBindings": {"openid": "openid"},
     },
     "v3.partner.businessCircle.getPointsStatus": {
@@ -4511,7 +4524,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012474129.md",
-        "resource": "business_circle.users.points.commit_status",
+        "resource": "marketing.business_circle.PartnerBusinessCircleAPI.query_points_status",
     },
     "v3.partner.businessCircle.syncParking": {
         "id": "v3.partner.businessCircle.syncParking",
@@ -4531,7 +4544,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012474127.md",
-        "resource": "business_circle.parkings",
+        "resource": "marketing.business_circle.PartnerBusinessCircleAPI.sync_parking",
     },
     "v3.partner.smartGuide.guides.list": {
         "id": "v3.partner.smartGuide.guides.list",
@@ -4551,7 +4564,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012688558.md",
-        "resource": "smart_guide.guides.list",
+        "resource": "marketing.guide.PartnerGuideAPI.list",
         "encrypt": ["mobile"],
     },
     "v3.partner.smartGuide.guides.create": {
@@ -4572,7 +4585,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012688564.md",
-        "resource": "smart_guide.guides.create",
+        "resource": "marketing.guide.PartnerGuideAPI.create",
         "encrypt": ["name", "mobile"],
     },
     "v3.partner.smartGuide.guides.update": {
@@ -4593,7 +4606,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012688570.md",
-        "resource": "smart_guide.guides.update",
+        "resource": "marketing.guide.PartnerGuideAPI.update",
         "encrypt": ["name", "mobile"],
     },
     "v3.partner.smartGuide.guides.assign": {
@@ -4614,7 +4627,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012474145.md",
-        "resource": "smart_guide.guides.assign",
+        "resource": "marketing.guide.PartnerGuideAPI.assign",
     },
     "v3.marketing.media.upload": {
         "id": "v3.marketing.media.upload",
@@ -4635,7 +4648,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "evidence": "official",
         "relatedDocs": ["https://pay.weixin.qq.com/doc/v3/merchant/4012557248.md"],
-        "resource": "marketing.favor.media.image_upload",
+        "resource": "marketing.favor.media.MediaAPI.upload_image",
     },
     "v3.partner.marketing.media.upload": {
         "id": "v3.partner.marketing.media.upload",
@@ -4660,7 +4673,7 @@ OPERATIONS = {
             "https://pay.weixin.qq.com/doc/v3/partner/4012760270.md",
             "https://pay.weixin.qq.com/doc/v3/partner/4015900513.md",
         ],
-        "resource": "marketing.favor.media.image_upload",
+        "resource": "marketing.favor.media.PartnerMediaAPI.upload_image",
     },
     "v3.marketing.favor.flows.use": {
         "id": "v3.marketing.favor.flows.use",
@@ -4680,7 +4693,7 @@ OPERATIONS = {
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012463585.md",
         "checked": "2026-12-26",
         "evidence": "official",
-        "resource": "marketing.favor.stocks.use_flow",
+        "resource": "marketing.favor.stock.StockAPI.apply_use_flow",
     },
     "v3.partner.marketing.favor.flows.use": {
         "id": "v3.partner.marketing.favor.flows.use",
@@ -4707,7 +4720,7 @@ OPERATIONS = {
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012463698.md",
         "checked": "2026-12-26",
         "evidence": "official",
-        "resource": "marketing.favor.stocks.use_flow",
+        "resource": "marketing.favor.stock.PartnerStockAPI.apply_use_flow",
     },
     "v3.marketing.favor.flows.refund": {
         "id": "v3.marketing.favor.flows.refund",
@@ -4727,7 +4740,7 @@ OPERATIONS = {
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012463523.md",
         "checked": "2026-12-26",
         "evidence": "official",
-        "resource": "marketing.favor.stocks.refund_flow",
+        "resource": "marketing.favor.stock.StockAPI.apply_refund_flow",
     },
     "v3.partner.marketing.favor.flows.refund": {
         "id": "v3.partner.marketing.favor.flows.refund",
@@ -4754,7 +4767,7 @@ OPERATIONS = {
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012463548.md",
         "checked": "2026-12-26",
         "evidence": "official",
-        "resource": "marketing.favor.stocks.refund_flow",
+        "resource": "marketing.favor.stock.PartnerStockAPI.apply_refund_flow",
     },
     "v3.marketing.partnerships.build": {
         "id": "v3.marketing.partnerships.build",
@@ -4774,7 +4787,7 @@ OPERATIONS = {
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012380498.md",
         "checked": "2026-12-26",
         "evidence": "official",
-        "resource": "marketing.partnerships.build",
+        "resource": "marketing.partnership.PartnershipAPI.create",
     },
     "v3.partner.marketing.partnerships.build": {
         "id": "v3.partner.marketing.partnerships.build",
@@ -4795,7 +4808,7 @@ OPERATIONS = {
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012381469.md",
         "checked": "2026-12-26",
         "evidence": "official",
-        "resource": "marketing.partnerships.build",
+        "resource": "marketing.partnership.PartnerPartnershipAPI.create",
     },
     "v3.marketing.partnerships.list": {
         "id": "v3.marketing.partnerships.list",
@@ -4814,7 +4827,7 @@ OPERATIONS = {
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012380536.md",
         "checked": "2026-12-26",
         "evidence": "official",
-        "resource": "marketing.partnerships.list",
+        "resource": "marketing.partnership.PartnershipAPI.list",
     },
     "v3.partner.marketing.partnerships.list": {
         "id": "v3.partner.marketing.partnerships.list",
@@ -4834,7 +4847,7 @@ OPERATIONS = {
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012381479.md",
         "checked": "2026-12-26",
         "evidence": "official",
-        "resource": "marketing.partnerships.list",
+        "resource": "marketing.partnership.PartnerPartnershipAPI.list",
     },
     "v3.marketing.busiFavor.stocks.create": {
         "id": "v3.marketing.busiFavor.stocks.create",
@@ -4853,7 +4866,7 @@ OPERATIONS = {
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012534855.md",
         "checked": "2026-12-26",
         "evidence": "official",
-        "resource": "marketing.busi_favor.stocks.create",
+        "resource": "marketing.busi_favor.stock.StockAPI.create",
     },
     "v3.partner.marketing.busiFavor.stocks.create": {
         "id": "v3.partner.marketing.busiFavor.stocks.create",
@@ -4873,7 +4886,7 @@ OPERATIONS = {
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012692931.md",
         "checked": "2026-12-26",
         "evidence": "official",
-        "resource": "marketing.busi_favor.stocks.create",
+        "resource": "marketing.busi_favor.stock.PartnerStockAPI.create",
     },
     "v3.marketing.busiFavor.coupons.list": {
         "id": "v3.marketing.busiFavor.coupons.list",
@@ -4892,7 +4905,7 @@ OPERATIONS = {
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012534963.md",
         "checked": "2026-12-26",
         "evidence": "official",
-        "resource": "marketing.busi_favor.users.coupons.list",
+        "resource": "marketing.busi_favor.coupon.CouponAPI.list",
     },
     "v3.partner.marketing.busiFavor.coupons.list": {
         "id": "v3.partner.marketing.busiFavor.coupons.list",
@@ -4912,7 +4925,7 @@ OPERATIONS = {
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012693087.md",
         "checked": "2026-12-26",
         "evidence": "official",
-        "resource": "marketing.busi_favor.users.coupons.list",
+        "resource": "marketing.busi_favor.coupon.PartnerCouponAPI.list",
     },
     "v3.marketing.busiFavor.coupons.get": {
         "id": "v3.marketing.busiFavor.coupons.get",
@@ -4931,7 +4944,7 @@ OPERATIONS = {
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012535011.md",
         "checked": "2026-12-26",
         "evidence": "official",
-        "resource": "marketing.busi_favor.users.coupons.appids.get",
+        "resource": "marketing.busi_favor.coupon.CouponAPI.query",
         "responseBindings": {"coupon_code": "coupon_code"},
     },
     "v3.partner.marketing.busiFavor.coupons.get": {
@@ -4952,7 +4965,7 @@ OPERATIONS = {
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012693103.md",
         "checked": "2026-12-26",
         "evidence": "official",
-        "resource": "marketing.busi_favor.users.coupons.appids.get",
+        "resource": "marketing.busi_favor.coupon.PartnerCouponAPI.query",
         "responseBindings": {"coupon_code": "coupon_code"},
     },
     "v3.partner.brand.applications.create": {
@@ -4973,7 +4986,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016249989.md",
-        "resource": "brand.applyments.create",
+        "resource": "brand.application.PartnerApplicationAPI.create",
         "encrypt": ["admin_info.admin_name", "admin_info.id_card_number"],
         "responseBindings": {"business_code": "business_code"},
     },
@@ -4995,7 +5008,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016257694.md",
-        "resource": "brand.applyments.get",
+        "resource": "brand.application.PartnerApplicationAPI.query",
         "responseBindings": {"business_code": "business_code"},
         "requestType": "BrandApplicationGetByBusinessCodeParams",
         "selector": "business_code",
@@ -5018,7 +5031,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016257685.md",
-        "resource": "brand.applyments.get",
+        "resource": "brand.application.PartnerApplicationAPI.query",
         "responseBindings": {"applyment_id": "applyment_id"},
         "requestType": "BrandApplicationGetByApplymentIdParams",
         "selector": "applyment_id",
@@ -5041,7 +5054,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016257700.md",
-        "resource": "brand.applyments.cancel_applyment",
+        "resource": "brand.application.PartnerApplicationAPI.cancel",
         "responseBindings": {
             "applyment_id": "applyment_id",
             "business_code": "business_code",
@@ -5069,7 +5082,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016468440.md",
-        "resource": "brand.card.card_configs.create",
+        "resource": "brand.card.PartnerCardAPI.create",
         "responseBindings": {"brand_id": "brand_id", "business_code": "business_code"},
     },
     "v3.partner.brand.cards.publish": {
@@ -5090,7 +5103,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016475176.md",
-        "resource": "brand.card.card_configs.publish",
+        "resource": "brand.card.PartnerCardAPI.publish",
         "responseBindings": {
             "applyment_id": "applyment_id",
             "brand_id": "brand_id",
@@ -5119,7 +5132,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016475172.md",
-        "resource": "brand.card.card_configs.cancel_applyment",
+        "resource": "brand.card.PartnerCardAPI.cancel",
         "responseBindings": {
             "applyment_id": "applyment_id",
             "brand_id": "brand_id",
@@ -5148,7 +5161,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016475174.md",
-        "resource": "brand.card.card_configs.get",
+        "resource": "brand.card.PartnerCardAPI.query",
         "responseBindings": {
             "applyment_id": "applyment_id",
             "brand_id": "brand_id",
@@ -5177,7 +5190,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016641998.md",
-        "resource": "brand.card.card_configs.preview_url",
+        "resource": "brand.card.PartnerCardAPI.preview_url",
         "responseBindings": {
             "applyment_id": "applyment_id",
             "brand_id": "brand_id",
@@ -5206,7 +5219,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016333302.md",
-        "resource": "brand.card.card_links.create",
+        "resource": "brand.card.PartnerCardAPI.create_link",
         "responseBindings": {
             "appid": "appid",
             "brand_id": "brand_id",
@@ -5233,7 +5246,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016366804.md",
-        "resource": "brand.card.card_links.unbind_card_link",
+        "resource": "brand.card.PartnerCardAPI.unbind_link",
         "responseBindings": {
             "appid": "appid",
             "brand_id": "brand_id",
@@ -5259,7 +5272,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016366797.md",
-        "resource": "brand.card.card_links.cancel_applyment",
+        "resource": "brand.card.PartnerCardAPI.cancel_link",
         "responseBindings": {"brand_id": "brand_id", "business_code": "business_code"},
     },
     "v3.partner.brand.cards.links.list": {
@@ -5280,7 +5293,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016366785.md",
-        "resource": "brand.card.card_links.list",
+        "resource": "brand.card.PartnerCardAPI.list_links",
         "responseBindings": {"brand_id": "brand_id"},
     },
     "v3.partner.brand.cards.links.get": {
@@ -5301,7 +5314,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016366816.md",
-        "resource": "brand.card.card_links.get",
+        "resource": "brand.card.PartnerCardAPI.query_link",
         "responseBindings": {"brand_id": "brand_id", "business_code": "business_code"},
     },
     "v3.partner.brand.stores.create": {
@@ -5322,7 +5335,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015783183.md",
-        "resource": "brand.partner.store.brand_stores.create",
+        "resource": "brand.store.PartnerStoreAPI.create",
         "responseBindings": {"brand_id": "brand_id"},
     },
     "v3.partner.brand.stores.get": {
@@ -5343,7 +5356,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015783153.md",
-        "resource": "brand.partner.store.brand_stores.get",
+        "resource": "brand.store.PartnerStoreAPI.query",
         "responseBindings": {"brand_id": "brand_id", "store_id": "store_id"},
     },
     "v3.partner.brand.stores.list": {
@@ -5364,7 +5377,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016756674.md",
-        "resource": "brand.partner.store.brand_stores.list",
+        "resource": "brand.store.PartnerStoreAPI.list",
         "responseBindings": {"brand_id": "brand_id"},
     },
     "v3.partner.brand.stores.update": {
@@ -5385,7 +5398,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015783158.md",
-        "resource": "brand.partner.store.brand_stores.update",
+        "resource": "brand.store.PartnerStoreAPI.update",
         "responseBindings": {"brand_id": "brand_id", "store_id": "store_id"},
     },
     "v3.partner.brand.stores.delete": {
@@ -5406,7 +5419,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015783113.md",
-        "resource": "brand.partner.store.brand_stores.delete",
+        "resource": "brand.store.PartnerStoreAPI.delete",
     },
     "v3.partner.brand.stores.close": {
         "id": "v3.partner.brand.stores.close",
@@ -5426,7 +5439,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016756671.md",
-        "resource": "brand.partner.store.brand_stores.close",
+        "resource": "brand.store.PartnerStoreAPI.close",
         "responseBindings": {"brand_id": "brand_id", "store_id": "store_id"},
     },
     "v3.partner.brand.stores.resume": {
@@ -5447,7 +5460,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016756672.md",
-        "resource": "brand.partner.store.brand_stores.resume",
+        "resource": "brand.store.PartnerStoreAPI.resume",
         "responseBindings": {"brand_id": "brand_id", "store_id": "store_id"},
     },
     "v3.partner.brand.authorities.get": {
@@ -5468,7 +5481,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4017410365.md",
-        "resource": "brand_basic.partner.brands.product_authorities.get",
+        "resource": "brand.application.PartnerApplicationAPI.query_authorities",
         "responseBindings": {"brand_id": "brand_id"},
     },
     "v3.partner.brand.profitSharing.create": {
@@ -5489,7 +5502,7 @@ OPERATIONS = {
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012692975.md",
         "checked": "2026-12-26",
         "evidence": "official",
-        "resource": "brand.profit_sharing.orders.create",
+        "resource": "brand.profit_sharing.PartnerProfitSharingAPI.create",
         "encrypt": ["receivers[].name"],
         "responseBindings": {
             "brand_mchid": "brand_mchid",
@@ -5497,6 +5510,7 @@ OPERATIONS = {
             "sub_mchid": "sub_mchid",
             "transaction_id": "transaction_id",
         },
+        "sharing": {"account": "account", "state": "status"},
     },
     "v3.partner.brand.profitSharing.get": {
         "id": "v3.partner.brand.profitSharing.get",
@@ -5516,7 +5530,7 @@ OPERATIONS = {
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012467002.md",
         "checked": "2026-12-26",
         "evidence": "official",
-        "resource": "brand.profit_sharing.orders.get",
+        "resource": "brand.profit_sharing.PartnerProfitSharingAPI.query",
         "responseBindings": {
             "out_order_no": "out_order_no",
             "sub_mchid": "sub_mchid",
@@ -5541,8 +5555,9 @@ OPERATIONS = {
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012467097.md",
         "checked": "2026-12-26",
         "evidence": "official",
-        "resource": "brand.profit_sharing.return_orders.create",
+        "resource": "brand.profit_sharing.PartnerProfitSharingAPI.create_return",
         "responseBindings": {
+            "amount": "amount",
             "order_id": "order_id",
             "out_order_no": "out_order_no",
             "out_return_no": "out_return_no",
@@ -5572,7 +5587,7 @@ OPERATIONS = {
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012467011.md",
         "checked": "2026-12-26",
         "evidence": "official",
-        "resource": "brand.profit_sharing.return_orders.get",
+        "resource": "brand.profit_sharing.PartnerProfitSharingAPI.query_return",
         "responseBindings": {
             "order_id": "order_id",
             "out_order_no": "out_order_no",
@@ -5602,7 +5617,7 @@ OPERATIONS = {
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012467016.md",
         "checked": "2026-12-26",
         "evidence": "official",
-        "resource": "brand.profit_sharing.finish_order",
+        "resource": "brand.profit_sharing.PartnerProfitSharingAPI.unfreeze",
         "responseBindings": {
             "out_order_no": "out_order_no",
             "sub_mchid": "sub_mchid",
@@ -5627,7 +5642,7 @@ OPERATIONS = {
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012467021.md",
         "checked": "2026-12-26",
         "evidence": "official",
-        "resource": "brand.profit_sharing.orders.amounts",
+        "resource": "brand.profit_sharing.PartnerProfitSharingAPI.query_remaining_amount",
         "responseBindings": {"transaction_id": "transaction_id"},
     },
     "v3.partner.brand.profitSharing.maxRatio": {
@@ -5648,7 +5663,7 @@ OPERATIONS = {
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012467022.md",
         "checked": "2026-12-26",
         "evidence": "official",
-        "resource": "brand.profit_sharing.brand_configs",
+        "resource": "brand.profit_sharing.PartnerProfitSharingAPI.query_config",
         "responseBindings": {"brand_mchid": "brand_mchid"},
     },
     "v3.partner.brand.profitSharing.receivers.add": {
@@ -5669,7 +5684,7 @@ OPERATIONS = {
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012467100.md",
         "checked": "2026-12-26",
         "evidence": "official",
-        "resource": "brand.profit_sharing.receivers.add",
+        "resource": "brand.profit_sharing.PartnerProfitSharingAPI.add_receiver",
         "encrypt": ["name"],
         "responseBindings": {"account": "account", "brand_mchid": "brand_mchid"},
     },
@@ -5691,7 +5706,7 @@ OPERATIONS = {
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012467103.md",
         "checked": "2026-12-26",
         "evidence": "official",
-        "resource": "brand.profit_sharing.receivers.delete",
+        "resource": "brand.profit_sharing.PartnerProfitSharingAPI.delete_receiver",
         "responseBindings": {"account": "account", "brand_mchid": "brand_mchid"},
     },
     "v3.partner.brand.members.cards.create": {
@@ -5712,7 +5727,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015336970.md",
-        "resource": "brand.partner.card_member.cards.create",
+        "resource": "brand.membership.PartnerMembershipAPI.create_card",
         "responseBindings": {
             "appid": "appid",
             "brand_id": "brand_id",
@@ -5737,7 +5752,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015336976.md",
-        "resource": "brand.partner.card_member.cards.list",
+        "resource": "brand.membership.PartnerMembershipAPI.list_cards",
     },
     "v3.partner.brand.members.cards.get": {
         "id": "v3.partner.brand.members.cards.get",
@@ -5757,7 +5772,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015336974.md",
-        "resource": "brand.partner.card_member.cards.get",
+        "resource": "brand.membership.PartnerMembershipAPI.query_card",
         "responseBindings": {"brand_id": "brand_id", "card_id": "card_id"},
     },
     "v3.partner.brand.members.cards.update": {
@@ -5778,7 +5793,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015336977.md",
-        "resource": "brand.partner.card_member.cards.update",
+        "resource": "brand.membership.PartnerMembershipAPI.update_card",
         "responseBindings": {"brand_id": "brand_id", "card_id": "card_id"},
     },
     "v3.partner.brand.members.cards.invalidate": {
@@ -5799,7 +5814,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015336972.md",
-        "resource": "brand.partner.card_member.cards.invalidate",
+        "resource": "brand.membership.PartnerMembershipAPI.invalidate_card",
         "responseBindings": {"brand_id": "brand_id", "card_id": "card_id"},
     },
     "v3.partner.brand.members.userCards.get": {
@@ -5820,7 +5835,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015336980.md",
-        "resource": "brand.partner.card_member.user_cards.get",
+        "resource": "brand.membership.PartnerMembershipAPI.query_user_card",
         "responseBindings": {
             "brand_id": "brand_id",
             "card_id": "card_id",
@@ -5846,7 +5861,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015336984.md",
-        "resource": "brand.partner.card_member.user_cards.list",
+        "resource": "brand.membership.PartnerMembershipAPI.list_user_cards",
     },
     "v3.partner.brand.members.userCards.update": {
         "id": "v3.partner.brand.members.userCards.update",
@@ -5866,7 +5881,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015336985.md",
-        "resource": "brand.partner.card_member.user_cards.update",
+        "resource": "brand.membership.PartnerMembershipAPI.update_user_card",
         "encrypt": [
             "phone_number",
             "user_information.common_field_list[].value",
@@ -5897,7 +5912,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015336983.md",
-        "resource": "brand.partner.card_member.user_cards.invalidate",
+        "resource": "brand.membership.PartnerMembershipAPI.invalidate_user_card",
         "responseBindings": {
             "brand_id": "brand_id",
             "card_id": "card_id",
@@ -5923,7 +5938,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015336986.md",
-        "resource": "brand.partner.card_member.pre_auth_tokens.create",
+        "resource": "brand.membership.PartnerMembershipAPI.create_pre_auth_token",
     },
     "v3.partner.brand.members.userCards.importByOpenid": {
         "id": "v3.partner.brand.members.userCards.importByOpenid",
@@ -5943,7 +5958,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015336981.md",
-        "resource": "brand.partner.card_member.user_cards.import_by_openid",
+        "resource": "brand.membership.PartnerMembershipAPI.import_by_openid",
         "encrypt": [
             "phone_number",
             "user_information.common_field_list[].value",
@@ -5974,7 +5989,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015336979.md",
-        "resource": "brand.partner.card_member.user_cards.confirm",
+        "resource": "brand.membership.PartnerMembershipAPI.confirm",
         "encrypt": [
             "phone_number",
             "user_information.common_field_list[].value",
@@ -6005,7 +6020,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015336987.md",
-        "resource": "brand.partner.card_member.user_feeds.create",
+        "resource": "brand.membership.PartnerMembershipAPI.sync_activity",
         "responseBindings": {
             "brand_id": "brand_id",
             "card_id": "card_id",
@@ -6031,7 +6046,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4046372594.md",
-        "resource": "brand.partner.card_member.member_discount_activities.create",
+        "resource": "brand.membership.PartnerMembershipAPI.create_discount",
         "responseBindings": {
             "brand_id": "brand_id",
             "card_id": "card_id",
@@ -6056,7 +6071,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015897268.md",
-        "resource": "brand.partner.card_member.user_points.exchange_coupon.confirm",
+        "resource": "brand.membership.PartnerMembershipAPI.confirm_exchange",
         "responseBindings": {
             "brand_id": "brand_id",
             "card_id": "card_id",
@@ -6084,7 +6099,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015897280.md",
-        "resource": "brand.partner.card_member.user_points.sync",
+        "resource": "brand.membership.PartnerMembershipAPI.sync_points",
         "responseBindings": {
             "brand_id": "brand_id",
             "card_id": "card_id",
@@ -6110,7 +6125,7 @@ OPERATIONS = {
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012551213.md",
         "checked": "2026-12-26",
         "evidence": "official",
-        "resource": "marketing.member_card_open.cards.codes.rights",
+        "resource": "marketing.membership.MembershipAPI.update_rights",
     },
     "v3.partner.marketing.memberCards.setRights": {
         "id": "v3.partner.marketing.memberCards.setRights",
@@ -6130,7 +6145,7 @@ OPERATIONS = {
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012729622.md",
         "checked": "2026-12-26",
         "evidence": "official",
-        "resource": "marketing.member_card_open.cards.codes.rights",
+        "resource": "marketing.membership.PartnerMembershipAPI.update_rights",
     },
     "v3.partner.marketing.goldPlan.change": {
         "id": "v3.partner.marketing.goldPlan.change",
@@ -6150,7 +6165,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012473796.md",
-        "resource": "gold_plan.merchants.change_gold_plan_status",
+        "resource": "marketing.gold_plan.PartnerGoldPlanAPI.set_status",
         "responseBindings": {"sub_mchid": "sub_mchid"},
     },
     "v3.partner.marketing.goldPlan.changeReceipt": {
@@ -6171,7 +6186,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012473788.md",
-        "resource": "gold_plan.merchants.change_custom_page_status",
+        "resource": "marketing.gold_plan.PartnerGoldPlanAPI.set_custom_page_status",
         "responseBindings": {"sub_mchid": "sub_mchid"},
     },
     "v3.partner.marketing.goldPlan.setIndustryFilters": {
@@ -6192,7 +6207,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012473784.md",
-        "resource": "gold_plan.merchants.set_advertising_industry_filter",
+        "resource": "marketing.gold_plan.PartnerGoldPlanAPI.set_advertising_industry_filter",
     },
     "v3.partner.marketing.goldPlan.openAds": {
         "id": "v3.partner.marketing.goldPlan.openAds",
@@ -6212,7 +6227,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012473794.md",
-        "resource": "gold_plan.merchants.open_advertising_show",
+        "resource": "marketing.gold_plan.PartnerGoldPlanAPI.enable_ads",
     },
     "v3.partner.marketing.goldPlan.closeAds": {
         "id": "v3.partner.marketing.goldPlan.closeAds",
@@ -6232,7 +6247,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012473781.md",
-        "resource": "gold_plan.merchants.close_advertising_show",
+        "resource": "marketing.gold_plan.PartnerGoldPlanAPI.disable_ads",
     },
     "v3.partner.marketing.deliveryPlans.create": {
         "id": "v3.partner.marketing.deliveryPlans.create",
@@ -6252,7 +6267,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016184554.md",
-        "resource": "marketing.partner.delivery_plan.delivery_plans.create",
+        "resource": "marketing.delivery_plan.PartnerDeliveryPlanAPI.create",
     },
     "v3.partner.marketing.deliveryPlans.list": {
         "id": "v3.partner.marketing.deliveryPlans.list",
@@ -6272,7 +6287,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016184563.md",
-        "resource": "marketing.partner.delivery_plan.delivery_plans.delivery_plans",
+        "resource": "marketing.delivery_plan.PartnerDeliveryPlanAPI.list",
     },
     "v3.partner.marketing.deliveryPlans.update": {
         "id": "v3.partner.marketing.deliveryPlans.update",
@@ -6292,7 +6307,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016184594.md",
-        "resource": "marketing.partner.delivery_plan.delivery_plans.update",
+        "resource": "marketing.delivery_plan.PartnerDeliveryPlanAPI.update",
     },
     "v3.partner.marketing.deliveryPlans.terminate": {
         "id": "v3.partner.marketing.deliveryPlans.terminate",
@@ -6313,7 +6328,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016184572.md",
-        "resource": "marketing.partner.delivery_plan.delivery_plans.terminate",
+        "resource": "marketing.delivery_plan.PartnerDeliveryPlanAPI.terminate",
     },
     "v3.partner.marketing.deliveryPlans.callbacks.set": {
         "id": "v3.partner.marketing.deliveryPlans.callbacks.set",
@@ -6333,7 +6348,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016184598.md",
-        "resource": "marketing.partner.delivery_plan.notify_url",
+        "resource": "marketing.delivery_plan.PartnerDeliveryPlanAPI.set_notify_url",
     },
     "v3.partner.marketing.productCoupons.media.upload": {
         "id": "v3.partner.marketing.productCoupons.media.upload",
@@ -6355,7 +6370,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015781275.md",
         "relatedDocs": ["https://pay.weixin.qq.com/doc/v3/partner/4016435731.md"],
-        "resource": "marketing.partner.product_coupon.media.upload_image",
+        "resource": "marketing.product_coupon.image.PartnerImageAPI.upload",
     },
     "v3.partner.marketing.productCoupons.create": {
         "id": "v3.partner.marketing.productCoupons.create",
@@ -6376,7 +6391,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015781289.md",
         "relatedDocs": ["https://pay.weixin.qq.com/doc/v3/partner/4016434630.md"],
-        "resource": "marketing.partner.product_coupon.product_coupons.create",
+        "resource": "marketing.product_coupon.coupon.PartnerCouponAPI.create",
         "responseBindings": {
             "brand_id": "brand_id",
             "out_product_no": "out_product_no",
@@ -6401,7 +6416,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015781296.md",
         "relatedDocs": ["https://pay.weixin.qq.com/doc/v3/partner/4016434633.md"],
-        "resource": "marketing.partner.product_coupon.product_coupons.update",
+        "resource": "marketing.product_coupon.coupon.PartnerCouponAPI.update",
         "responseBindings": {
             "brand_id": "brand_id",
             "product_coupon_id": "product_coupon_id",
@@ -6426,7 +6441,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015781292.md",
         "relatedDocs": ["https://pay.weixin.qq.com/doc/v3/partner/4016434632.md"],
-        "resource": "marketing.partner.product_coupon.product_coupons.get",
+        "resource": "marketing.product_coupon.coupon.PartnerCouponAPI.query",
         "responseBindings": {
             "brand_id": "brand_id",
             "product_coupon_id": "product_coupon_id",
@@ -6451,7 +6466,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015781290.md",
         "relatedDocs": ["https://pay.weixin.qq.com/doc/v3/partner/4016434631.md"],
-        "resource": "marketing.partner.product_coupon.product_coupons.deactivate",
+        "resource": "marketing.product_coupon.coupon.PartnerCouponAPI.deactivate",
         "responseBindings": {
             "brand_id": "brand_id",
             "product_coupon_id": "product_coupon_id",
@@ -6476,7 +6491,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015781284.md",
         "relatedDocs": ["https://pay.weixin.qq.com/doc/v3/partner/4016435718.md"],
-        "resource": "marketing.partner.product_coupon.notify_configs.get",
+        "resource": "marketing.product_coupon.notification.PartnerNotificationAPI.query",
     },
     "v3.partner.marketing.productCoupons.callbacks.set": {
         "id": "v3.partner.marketing.productCoupons.callbacks.set",
@@ -6497,7 +6512,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015781286.md",
         "relatedDocs": ["https://pay.weixin.qq.com/doc/v3/partner/4016435719.md"],
-        "resource": "marketing.partner.product_coupon.notify_configs.set",
+        "resource": "marketing.product_coupon.notification.PartnerNotificationAPI.set",
     },
     "v3.partner.marketing.productCoupons.imageTasks.create": {
         "id": "v3.partner.marketing.productCoupons.imageTasks.create",
@@ -6518,7 +6533,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4017327735.md",
         "relatedDocs": ["https://pay.weixin.qq.com/doc/v3/partner/4017327752.md"],
-        "resource": "marketing.partner.product_coupon.image_generation_tasks.create",
+        "resource": "marketing.product_coupon.image.PartnerImageAPI.create_task",
         "responseBindings": {"brand_id": "brand_id", "task_id": "task_id"},
         "requestTypes": [
             "ProductCouponImageCreateByCombineImageParams",
@@ -6544,7 +6559,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4017327739.md",
         "relatedDocs": ["https://pay.weixin.qq.com/doc/v3/partner/4017327753.md"],
-        "resource": "marketing.partner.product_coupon.image_generation_tasks.get",
+        "resource": "marketing.product_coupon.image.PartnerImageAPI.query_task",
         "responseBindings": {"brand_id": "brand_id", "task_id": "task_id"},
     },
     "v3.partner.marketing.productCoupons.stocks.create": {
@@ -6565,7 +6580,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015781304.md",
-        "resource": "marketing.partner.product_coupon.product_coupons.stocks.create",
+        "resource": "marketing.product_coupon.stock.PartnerStockAPI.create",
         "responseBindings": {
             "brand_id": "brand_id",
             "product_coupon_id": "product_coupon_id",
@@ -6590,7 +6605,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015781553.md",
         "relatedDocs": ["https://pay.weixin.qq.com/doc/v3/partner/4016434641.md"],
-        "resource": "marketing.partner.product_coupon.product_coupons.stocks.list",
+        "resource": "marketing.product_coupon.stock.PartnerStockAPI.list",
     },
     "v3.partner.marketing.productCoupons.stocks.get": {
         "id": "v3.partner.marketing.productCoupons.stocks.get",
@@ -6611,7 +6626,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015781542.md",
         "relatedDocs": ["https://pay.weixin.qq.com/doc/v3/partner/4016434649.md"],
-        "resource": "marketing.partner.product_coupon.product_coupons.stocks.get",
+        "resource": "marketing.product_coupon.stock.PartnerStockAPI.query",
         "responseBindings": {
             "brand_id": "brand_id",
             "product_coupon_id": "product_coupon_id",
@@ -6636,7 +6651,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015781556.md",
-        "resource": "marketing.partner.product_coupon.product_coupons.stocks.update",
+        "resource": "marketing.product_coupon.stock.PartnerStockAPI.update",
         "responseBindings": {
             "brand_id": "brand_id",
             "product_coupon_id": "product_coupon_id",
@@ -6661,7 +6676,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015781561.md",
-        "resource": "marketing.partner.product_coupon.product_coupons.stocks.update_budget",
+        "resource": "marketing.product_coupon.stock.PartnerStockAPI.update_budget",
         "responseBindings": {
             "brand_id": "brand_id",
             "product_coupon_id": "product_coupon_id",
@@ -6686,7 +6701,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015781532.md",
-        "resource": "marketing.partner.product_coupon.product_coupons.stocks.deactivate",
+        "resource": "marketing.product_coupon.stock.PartnerStockAPI.deactivate",
         "responseBindings": {
             "brand_id": "brand_id",
             "product_coupon_id": "product_coupon_id",
@@ -6711,7 +6726,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015781302.md",
-        "resource": "marketing.partner.product_coupon.product_coupons.stocks.associate_stores",
+        "resource": "marketing.product_coupon.stock.PartnerStockAPI.associate_stores",
     },
     "v3.partner.marketing.productCoupons.stocks.listStores": {
         "id": "v3.partner.marketing.productCoupons.stocks.listStores",
@@ -6732,7 +6747,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015781546.md",
         "relatedDocs": ["https://pay.weixin.qq.com/doc/v3/partner/4016434665.md"],
-        "resource": "marketing.partner.product_coupon.product_coupons.stocks.associated_stores",
+        "resource": "marketing.product_coupon.stock.PartnerStockAPI.list_stores",
     },
     "v3.partner.marketing.productCoupons.stocks.disassociateStores": {
         "id": "v3.partner.marketing.productCoupons.stocks.disassociateStores",
@@ -6752,7 +6767,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015781537.md",
-        "resource": "marketing.partner.product_coupon.product_coupons.stocks.disassociate_stores",
+        "resource": "marketing.product_coupon.stock.PartnerStockAPI.disassociate_stores",
     },
     "v3.partner.marketing.productCoupons.stocks.uploadCodes": {
         "id": "v3.partner.marketing.productCoupons.stocks.uploadCodes",
@@ -6773,7 +6788,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015781572.md",
         "relatedDocs": ["https://pay.weixin.qq.com/doc/v3/partner/4016434668.md"],
-        "resource": "marketing.partner.product_coupon.product_coupons.stocks.upload_coupon_codes",
+        "resource": "marketing.product_coupon.stock.PartnerStockAPI.upload_coupon_codes",
     },
     "v3.partner.marketing.productCoupons.stockBundles.create": {
         "id": "v3.partner.marketing.productCoupons.stockBundles.create",
@@ -6793,7 +6808,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016280622.md",
-        "resource": "marketing.partner.product_coupon.product_coupons.stock_bundles.create",
+        "resource": "marketing.product_coupon.stock_bundle.PartnerStockBundleAPI.create",
     },
     "v3.partner.marketing.productCoupons.stockBundles.update": {
         "id": "v3.partner.marketing.productCoupons.stockBundles.update",
@@ -6813,7 +6828,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016280633.md",
-        "resource": "marketing.partner.product_coupon.product_coupons.stock_bundles.update",
+        "resource": "marketing.product_coupon.stock_bundle.PartnerStockBundleAPI.update",
         "responseBindings": {"stock_bundle_id": "stock_bundle_id"},
     },
     "v3.partner.marketing.productCoupons.stockBundles.updateBudget": {
@@ -6834,7 +6849,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016280642.md",
-        "resource": "marketing.partner.product_coupon.product_coupons.stock_bundles.update_budget",
+        "resource": "marketing.product_coupon.stock_bundle.PartnerStockBundleAPI.update_budget",
         "responseBindings": {"stock_bundle_id": "stock_bundle_id"},
     },
     "v3.partner.marketing.productCoupons.stockBundles.associateStores": {
@@ -6855,7 +6870,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016280620.md",
-        "resource": "marketing.partner.product_coupon.product_coupons.stock_bundles.associate_stores",
+        "resource": "marketing.product_coupon.stock_bundle.PartnerStockBundleAPI.associate_stores",
     },
     "v3.partner.marketing.productCoupons.stockBundles.disassociateStores": {
         "id": "v3.partner.marketing.productCoupons.stockBundles.disassociateStores",
@@ -6875,7 +6890,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016280629.md",
-        "resource": "marketing.partner.product_coupon.product_coupons.stock_bundles.disassociate_stores",
+        "resource": "marketing.product_coupon.stock_bundle.PartnerStockBundleAPI.disassociate_stores",
     },
     "v3.partner.marketing.productCoupons.users.send": {
         "id": "v3.partner.marketing.productCoupons.users.send",
@@ -6895,7 +6910,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015781605.md",
-        "resource": "marketing.partner.product_coupon.users.coupons.send",
+        "resource": "marketing.product_coupon.user_coupon.PartnerUserCouponAPI.send",
         "responseBindings": {
             "brand_id": "brand_id",
             "coupon_code": "coupon_code",
@@ -6921,7 +6936,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015781575.md",
         "relatedDocs": ["https://pay.weixin.qq.com/doc/v3/partner/4016435562.md"],
-        "resource": "marketing.partner.product_coupon.users.coupons.confirm",
+        "resource": "marketing.product_coupon.user_coupon.PartnerUserCouponAPI.confirm",
         "responseBindings": {"brand_id": "brand_id", "coupon_code": "coupon_code"},
     },
     "v3.partner.marketing.productCoupons.users.preSend": {
@@ -6942,7 +6957,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016434365.md",
-        "resource": "marketing.partner.product_coupon.users.pre_send_coupon",
+        "resource": "marketing.product_coupon.user_coupon.PartnerUserCouponAPI.pre_send",
     },
     "v3.partner.marketing.productCoupons.users.use": {
         "id": "v3.partner.marketing.productCoupons.users.use",
@@ -6963,7 +6978,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015781608.md",
         "relatedDocs": ["https://pay.weixin.qq.com/doc/v3/partner/4016435636.md"],
-        "resource": "marketing.partner.product_coupon.users.coupons.use",
+        "resource": "marketing.product_coupon.user_coupon.PartnerUserCouponAPI.use",
         "responseBindings": {"brand_id": "brand_id", "coupon_code": "coupon_code"},
         "requestTypes": [
             "ProductUserUseByAssociatedOrderInfoParams",
@@ -6989,7 +7004,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015781582.md",
         "relatedDocs": ["https://pay.weixin.qq.com/doc/v3/partner/4016435702.md"],
-        "resource": "marketing.partner.product_coupon.users.coupons.get",
+        "resource": "marketing.product_coupon.user_coupon.PartnerUserCouponAPI.query",
         "responseBindings": {"brand_id": "brand_id", "coupon_code": "coupon_code"},
     },
     "v3.partner.marketing.productCoupons.users.list": {
@@ -7011,7 +7026,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015781590.md",
         "relatedDocs": ["https://pay.weixin.qq.com/doc/v3/partner/4016435703.md"],
-        "resource": "marketing.partner.product_coupon.users.coupons.list",
+        "resource": "marketing.product_coupon.user_coupon.PartnerUserCouponAPI.list",
     },
     "v3.partner.marketing.productCoupons.users.deactivate": {
         "id": "v3.partner.marketing.productCoupons.users.deactivate",
@@ -7031,7 +7046,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015781578.md",
-        "resource": "marketing.partner.product_coupon.users.coupons.deactivate",
+        "resource": "marketing.product_coupon.user_coupon.PartnerUserCouponAPI.deactivate",
         "responseBindings": {"brand_id": "brand_id", "coupon_code": "coupon_code"},
     },
     "v3.partner.marketing.productCoupons.users.return": {
@@ -7053,7 +7068,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015781599.md",
         "relatedDocs": ["https://pay.weixin.qq.com/doc/v3/partner/4016435674.md"],
-        "resource": "marketing.partner.product_coupon.users.coupons.return_",
+        "resource": "marketing.product_coupon.user_coupon.PartnerUserCouponAPI.return_",
         "responseBindings": {"brand_id": "brand_id", "coupon_code": "coupon_code"},
     },
     "v3.partner.marketing.productCoupons.userBundles.send": {
@@ -7074,7 +7089,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016280664.md",
-        "resource": "marketing.partner.product_coupon.users.coupon_bundles.send",
+        "resource": "marketing.product_coupon.user_bundle.PartnerUserBundleAPI.send",
     },
     "v3.partner.marketing.productCoupons.userBundles.preSend": {
         "id": "v3.partner.marketing.productCoupons.userBundles.preSend",
@@ -7094,7 +7109,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016280670.md",
-        "resource": "marketing.partner.product_coupon.users.pre_send_coupon_bundle",
+        "resource": "marketing.product_coupon.user_bundle.PartnerUserBundleAPI.pre_send",
     },
     "v3.partner.marketing.productCoupons.userBundles.deactivate": {
         "id": "v3.partner.marketing.productCoupons.userBundles.deactivate",
@@ -7114,7 +7129,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016280658.md",
-        "resource": "marketing.partner.product_coupon.users.coupon_bundles.deactivate",
+        "resource": "marketing.product_coupon.user_bundle.PartnerUserBundleAPI.deactivate",
         "responseBindings": {"user_coupon_bundle_id": "user_coupon_bundle_id"},
     },
     "v3.payScore.orders.create": {
@@ -7134,9 +7149,11 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012587900.md",
-        "resource": "pay_score.service_order.create",
+        "resource": "pay.score.order.OrderAPI.create",
         "responseBindings": {
             "out_order_no": "out_order_no",
+            "risk_fund.amount": "risk_fund.amount",
+            "risk_fund.name": "risk_fund.name",
             "service_id": "service_id",
         },
     },
@@ -7157,7 +7174,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012587902.md",
-        "resource": "pay_score.service_order.get",
+        "resource": "pay.score.order.OrderAPI.query",
         "responseBindings": {
             "out_order_no": "out_order_no",
             "service_id": "service_id",
@@ -7184,7 +7201,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012587905.md",
-        "resource": "pay_score.service_order.cancel",
+        "resource": "pay.score.order.OrderAPI.cancel",
         "responseBindings": {
             "out_order_no": "out_order_no",
             "service_id": "service_id",
@@ -7207,10 +7224,11 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012587955.md",
-        "resource": "pay_score.service_order.complete",
+        "resource": "pay.score.order.OrderAPI.complete",
         "responseBindings": {
             "out_order_no": "out_order_no",
             "service_id": "service_id",
+            "total_amount": "total_amount",
         },
     },
     "v3.payScore.orders.modify": {
@@ -7230,10 +7248,11 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012587957.md",
-        "resource": "pay_score.service_order.modify",
+        "resource": "pay.score.order.OrderAPI.modify",
         "responseBindings": {
             "out_order_no": "out_order_no",
             "service_id": "service_id",
+            "total_amount": "total_amount",
         },
     },
     "v3.payScore.orders.sync": {
@@ -7253,7 +7272,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012587962.md",
-        "resource": "pay_score.service_order.sync",
+        "resource": "pay.score.order.OrderAPI.sync",
         "responseBindings": {
             "out_order_no": "out_order_no",
             "service_id": "service_id",
@@ -7277,9 +7296,11 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4013138534.md",
-        "resource": "pay_score.partner.service_order.create",
+        "resource": "pay.score.order.PartnerOrderAPI.create",
         "responseBindings": {
             "out_order_no": "out_order_no",
+            "risk_fund.amount": "risk_fund.amount",
+            "risk_fund.name": "risk_fund.name",
             "service_id": "service_id",
             "sub_appid": "sub_appid",
             "sub_mchid": "sub_mchid",
@@ -7303,7 +7324,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4013138559.md",
-        "resource": "pay_score.partner.service_order.get",
+        "resource": "pay.score.order.PartnerOrderAPI.query",
         "responseBindings": {
             "out_order_no": "out_order_no",
             "service_id": "service_id",
@@ -7332,7 +7353,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4013138589.md",
-        "resource": "pay_score.partner.service_order.cancel",
+        "resource": "pay.score.order.PartnerOrderAPI.cancel",
     },
     "v3.partner.payScore.orders.complete": {
         "id": "v3.partner.payScore.orders.complete",
@@ -7352,7 +7373,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4013138598.md",
-        "resource": "pay_score.partner.service_order.complete",
+        "resource": "pay.score.order.PartnerOrderAPI.complete",
     },
     "v3.partner.payScore.orders.modify": {
         "id": "v3.partner.payScore.orders.modify",
@@ -7372,7 +7393,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4013138819.md",
-        "resource": "pay_score.partner.service_order.modify",
+        "resource": "pay.score.order.PartnerOrderAPI.modify",
     },
     "v3.partner.payScore.orders.sync": {
         "id": "v3.partner.payScore.orders.sync",
@@ -7392,7 +7413,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4013138975.md",
-        "resource": "pay_score.partner.service_order.sync",
+        "resource": "pay.score.order.PartnerOrderAPI.sync",
     },
     "v3.mobilePlus.contracts.presign": {
         "id": "v3.mobilePlus.contracts.presign",
@@ -7411,7 +7432,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4070039012.md",
-        "resource": "mobile_plus.contract.presign",
+        "resource": "pay.mobile_plus.contract.ContractAPI.presign",
     },
     "v3.mobilePlus.contracts.get": {
         "id": "v3.mobilePlus.contracts.get",
@@ -7430,7 +7451,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4070039016.md",
-        "resource": "mobile_plus.contract.query_contract_by_contract_no",
+        "resource": "pay.mobile_plus.contract.ContractAPI.query_by_contract_no",
         "responseBindings": {"contract_no": "contract_no", "openid": "openid"},
     },
     "v3.mobilePlus.contracts.getByOutContractNo": {
@@ -7450,7 +7471,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4070039034.md",
-        "resource": "mobile_plus.contract.query_contract_by_out_contract_no",
+        "resource": "pay.mobile_plus.contract.ContractAPI.query_by_out_contract_no",
         "responseBindings": {
             "openid": "openid",
             "out_contract_no": "out_contract_no",
@@ -7474,7 +7495,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4070039052.md",
-        "resource": "mobile_plus.contract.terminate_contract",
+        "resource": "pay.mobile_plus.contract.ContractAPI.terminate",
     },
     "v3.mobilePlus.orders.create": {
         "id": "v3.mobilePlus.orders.create",
@@ -7493,7 +7514,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4070039068.md",
-        "resource": "mobile_plus.orders.create",
+        "resource": "pay.mobile_plus.order.OrderAPI.create",
     },
     "v3.mobilePlus.orders.get": {
         "id": "v3.mobilePlus.orders.get",
@@ -7512,7 +7533,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4070042584.md",
-        "resource": "mobile_plus.orders.get",
+        "resource": "pay.mobile_plus.order.OrderAPI.query",
         "responseBindings": {"out_trade_no": "out_trade_no"},
     },
     "v3.parking.entries.create": {
@@ -7532,7 +7553,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012533937.md",
-        "resource": "vehicle.parking.parkings.create",
+        "resource": "pay.score.parking.service.ServiceAPI.enter",
         "responseBindings": {"out_parking_no": "out_parking_no"},
     },
     "v3.parking.services.find": {
@@ -7552,7 +7573,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012534043.md",
-        "resource": "vehicle.parking.services.find",
+        "resource": "pay.score.parking.service.ServiceAPI.query",
         "responseBindings": {"openid": "openid"},
     },
     "v3.parking.orders.get": {
@@ -7572,7 +7593,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012534308.md",
-        "resource": "vehicle.transactions.get",
+        "resource": "pay.score.parking.order.OrderAPI.query",
         "responseBindings": {"out_trade_no": "out_trade_no"},
     },
     "v3.parking.orders.create": {
@@ -7592,8 +7613,11 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012534352.md",
-        "resource": "vehicle.transactions.parking",
-        "responseBindings": {"out_trade_no": "out_trade_no"},
+        "resource": "pay.score.parking.order.OrderAPI.create",
+        "responseBindings": {
+            "amount.total": "amount.total",
+            "out_trade_no": "out_trade_no",
+        },
     },
     "v3.partner.mobilePlus.contracts.presign": {
         "id": "v3.partner.mobilePlus.contracts.presign",
@@ -7613,7 +7637,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4070039293.md",
-        "resource": "mobile_plus.contract.presign",
+        "resource": "pay.mobile_plus.contract.PartnerContractAPI.presign",
         "requestTypes": [
             "PartnerMobilePlusPresignByOpenidParams",
             "PartnerMobilePlusPresignBySubOpenidParams",
@@ -7637,7 +7661,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4070039350.md",
-        "resource": "mobile_plus.contract.query_contract_by_contract_no",
+        "resource": "pay.mobile_plus.contract.PartnerContractAPI.query_by_contract_no",
         "responseBindings": {"contract_no": "contract_no", "openid": "openid"},
     },
     "v3.partner.mobilePlus.contracts.getByOutContractNo": {
@@ -7658,7 +7682,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4070039402.md",
-        "resource": "mobile_plus.contract.query_contract_by_out_contract_no",
+        "resource": "pay.mobile_plus.contract.PartnerContractAPI.query_by_out_contract_no",
         "responseBindings": {
             "openid": "openid",
             "out_contract_no": "out_contract_no",
@@ -7683,7 +7707,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4070039492.md",
-        "resource": "mobile_plus.contract.terminate_contract",
+        "resource": "pay.mobile_plus.contract.PartnerContractAPI.terminate",
     },
     "v3.partner.mobilePlus.orders.create": {
         "id": "v3.partner.mobilePlus.orders.create",
@@ -7703,7 +7727,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4070039553.md",
-        "resource": "mobile_plus.orders.create",
+        "resource": "pay.mobile_plus.order.PartnerOrderAPI.create",
         "responseBindings": {"sub_appid": "sub_appid", "sub_mchid": "sub_mchid"},
     },
     "v3.partner.mobilePlus.orders.get": {
@@ -7724,7 +7748,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4070042620.md",
-        "resource": "mobile_plus.orders.get",
+        "resource": "pay.mobile_plus.order.PartnerOrderAPI.query",
         "responseBindings": {"out_trade_no": "out_trade_no", "sub_mchid": "sub_mchid"},
     },
     "v3.partner.parking.entries.create": {
@@ -7745,7 +7769,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012533994.md",
-        "resource": "vehicle.parking.parkings.create",
+        "resource": "pay.score.parking.service.PartnerServiceAPI.enter",
         "responseBindings": {"out_parking_no": "out_parking_no"},
     },
     "v3.partner.parking.services.find": {
@@ -7766,7 +7790,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012534183.md",
-        "resource": "vehicle.parking.services.find",
+        "resource": "pay.score.parking.service.PartnerServiceAPI.query",
         "responseBindings": {"openid": "openid"},
     },
     "v3.partner.parking.orders.get": {
@@ -7787,7 +7811,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012534441.md",
-        "resource": "vehicle.transactions.get",
+        "resource": "pay.score.parking.order.PartnerOrderAPI.query",
         "responseBindings": {"out_trade_no": "out_trade_no", "sub_mchid": "sub_mchid"},
     },
     "v3.partner.parking.orders.create": {
@@ -7808,8 +7832,9 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012534427.md",
-        "resource": "vehicle.transactions.parking",
+        "resource": "pay.score.parking.order.PartnerOrderAPI.create",
         "responseBindings": {
+            "amount.total": "amount.total",
             "out_trade_no": "out_trade_no",
             "sub_appid": "sub_appid",
             "sub_mchid": "sub_mchid",
@@ -7833,7 +7858,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4019557780.md",
         "evidence": "official",
-        "resource": "parking.reminders.application.create",
+        "resource": "parking.application.PartnerApplicationAPI.create",
     },
     "v3.partner.parking.reminders.applications.get": {
         "id": "v3.partner.parking.reminders.applications.get",
@@ -7853,7 +7878,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4019557794.md",
         "evidence": "official",
-        "resource": "parking.reminders.application.query",
+        "resource": "parking.application.PartnerApplicationAPI.query",
     },
     "v3.partner.parking.reminders.applications.list": {
         "id": "v3.partner.parking.reminders.applications.list",
@@ -7873,7 +7898,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4019557811.md",
         "evidence": "official",
-        "resource": "parking.reminders.applications.list",
+        "resource": "parking.application.PartnerApplicationAPI.list",
     },
     "v3.partner.parking.reminders.applications.withdraw": {
         "id": "v3.partner.parking.reminders.applications.withdraw",
@@ -7893,7 +7918,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4019557799.md",
         "evidence": "official",
-        "resource": "parking.reminders.application.withdraw",
+        "resource": "parking.application.PartnerApplicationAPI.withdraw",
     },
     "v3.partner.parking.reminders.entry": {
         "id": "v3.partner.parking.reminders.entry",
@@ -7913,7 +7938,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4019557757.md",
         "evidence": "official",
-        "resource": "parking.reminders.entry",
+        "resource": "parking.reminder.PartnerReminderAPI.entry",
     },
     "v3.partner.parking.reminders.exit": {
         "id": "v3.partner.parking.reminders.exit",
@@ -7933,7 +7958,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4019557725.md",
         "evidence": "official",
-        "resource": "parking.reminders.exit",
+        "resource": "parking.reminder.PartnerReminderAPI.exit",
     },
     "v3.partner.parking.reminders.payment": {
         "id": "v3.partner.parking.reminders.payment",
@@ -7953,7 +7978,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4019557765.md",
         "evidence": "official",
-        "resource": "parking.reminders.payment",
+        "resource": "parking.reminder.PartnerReminderAPI.payment",
     },
     "v3.partner.parking.reminders.extPayment": {
         "id": "v3.partner.parking.reminders.extPayment",
@@ -7973,7 +7998,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4020338487.md",
         "evidence": "official",
-        "resource": "parking.reminders.ext_payment",
+        "resource": "parking.reminder.PartnerReminderAPI.ext_payment",
     },
     "v3.partner.parking.reminders.getLot": {
         "id": "v3.partner.parking.reminders.getLot",
@@ -7993,7 +8018,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4023070758.md",
         "evidence": "official",
-        "resource": "parking.reminders.parking_lot",
+        "resource": "parking.reminder.PartnerReminderAPI.query_parking_lot",
         "responseBindings": {
             "out_parking_lot_id": "out_parking_lot_id",
             "wx_parking_lot_id": "wx_parking_lot_id",
@@ -8018,7 +8043,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4019557825.md",
         "evidence": "official",
-        "resource": "parking.reminders.parking_fee",
+        "resource": "parking.reminder.PartnerReminderAPI.query_fee",
     },
     "v3.medical.orders.create": {
         "id": "v3.medical.orders.create",
@@ -8037,7 +8062,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4016781466.md",
-        "resource": "med_ins.orders.create",
+        "resource": "medical.order.OrderAPI.create",
         "encrypt": [
             "payer.name",
             "payer.id_digest",
@@ -8047,13 +8072,20 @@ OPERATIONS = {
         "responseBindings": {
             "channel_no": "channel_no",
             "city_id": "city_id",
+            "med_ins_cash_fee": "med_ins_cash_fee",
+            "med_ins_gov_fee": "med_ins_gov_fee",
+            "med_ins_other_fee": "med_ins_other_fee",
+            "med_ins_self_fee": "med_ins_self_fee",
             "med_inst_no": "med_inst_no",
+            "mix_pay_type": "mix_pay_type",
             "openid": "openid",
             "out_trade_no": "out_trade_no",
             "pay_auth_no": "pay_auth_no",
             "pay_order_id": "pay_order_id",
             "prepay_id": "prepay_id",
             "serial_no": "serial_no",
+            "total_fee": "total_fee",
+            "wechat_pay_cash_fee": "wechat_pay_cash_fee",
         },
     },
     "v3.medical.orders.getByMixTradeNo": {
@@ -8073,7 +8105,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4016781479.md",
-        "resource": "med_ins.orders.get",
+        "resource": "medical.order.OrderAPI.query",
         "responseBindings": {"mix_trade_no": "mix_trade_no"},
         "requestType": "MedicalOrderGetByMixTradeNoParams",
         "selector": "mix_trade_no",
@@ -8095,7 +8127,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4016781490.md",
-        "resource": "med_ins.orders.get",
+        "resource": "medical.order.OrderAPI.query",
         "responseBindings": {"out_trade_no": "out_trade_no"},
         "requestType": "MedicalOrderGetByOutTradeNoParams",
         "selector": "out_trade_no",
@@ -8118,7 +8150,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4016781561.md",
         "queryFields": ["mix_trade_no"],
-        "resource": "med_ins.refunds.notify",
+        "resource": "medical.refund.RefundAPI.notify",
     },
     "v3.partner.medical.orders.create": {
         "id": "v3.partner.medical.orders.create",
@@ -8139,7 +8171,7 @@ OPERATIONS = {
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012503131.md",
         "partnerTypes": ["service_provider", "bank", "payment_institution"],
         "relatedDocs": ["https://pay.weixin.qq.com/doc/v3/partner/4018300080.md"],
-        "resource": "med_ins.orders.create",
+        "resource": "medical.order.PartnerOrderAPI.create",
         "encrypt": [
             "payer.name",
             "payer.id_digest",
@@ -8149,7 +8181,12 @@ OPERATIONS = {
         "responseBindings": {
             "channel_no": "channel_no",
             "city_id": "city_id",
+            "med_ins_cash_fee": "med_ins_cash_fee",
+            "med_ins_gov_fee": "med_ins_gov_fee",
+            "med_ins_other_fee": "med_ins_other_fee",
+            "med_ins_self_fee": "med_ins_self_fee",
             "med_inst_no": "med_inst_no",
+            "mix_pay_type": "mix_pay_type",
             "openid": "openid",
             "out_trade_no": "out_trade_no",
             "pay_auth_no": "pay_auth_no",
@@ -8159,6 +8196,8 @@ OPERATIONS = {
             "sub_appid": "sub_appid",
             "sub_mchid": "sub_mchid",
             "sub_openid": "sub_openid",
+            "total_fee": "total_fee",
+            "wechat_pay_cash_fee": "wechat_pay_cash_fee",
         },
         "requestTypes": [
             "PartnerMedicalOrderCreateByOpenidParams",
@@ -8184,7 +8223,7 @@ OPERATIONS = {
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012503155.md",
         "partnerTypes": ["service_provider", "bank", "payment_institution"],
         "relatedDocs": ["https://pay.weixin.qq.com/doc/v3/partner/4018300081.md"],
-        "resource": "med_ins.orders.get",
+        "resource": "medical.order.PartnerOrderAPI.query",
         "responseBindings": {"mix_trade_no": "mix_trade_no", "sub_mchid": "sub_mchid"},
         "requestType": "PartnerMedicalOrderGetByMixTradeNoParams",
         "selector": "mix_trade_no",
@@ -8208,7 +8247,7 @@ OPERATIONS = {
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012503286.md",
         "partnerTypes": ["service_provider", "bank", "payment_institution"],
         "relatedDocs": ["https://pay.weixin.qq.com/doc/v3/partner/4018300082.md"],
-        "resource": "med_ins.orders.get",
+        "resource": "medical.order.PartnerOrderAPI.query",
         "responseBindings": {"out_trade_no": "out_trade_no", "sub_mchid": "sub_mchid"},
         "requestType": "PartnerMedicalOrderGetByOutTradeNoParams",
         "selector": "out_trade_no",
@@ -8233,7 +8272,7 @@ OPERATIONS = {
         "partnerTypes": ["service_provider", "bank", "payment_institution"],
         "relatedDocs": ["https://pay.weixin.qq.com/doc/v3/partner/4018300085.md"],
         "queryFields": ["mix_trade_no"],
-        "resource": "med_ins.refunds.notify",
+        "resource": "medical.refund.PartnerRefundAPI.notify",
     },
     "v3.partner.invoice.merchants.getInviteUrl": {
         "id": "v3.partner.invoice.merchants.getInviteUrl",
@@ -8253,7 +8292,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015941495.md",
         "partnerTypes": ["service_provider"],
-        "resource": "new_tax_control_fapiao.fapiao_merchant.get_sp_invite_url",
+        "resource": "invoice.merchant.PartnerMerchantAPI.create_invite_url",
         "encrypt": ["operate_user"],
     },
     "v3.partner.invoice.merchants.listInvited": {
@@ -8274,7 +8313,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015941524.md",
         "partnerTypes": ["service_provider"],
-        "resource": "new_tax_control_fapiao.fapiao_merchant.list_sp_invite_mch_info",
+        "resource": "invoice.merchant.PartnerMerchantAPI.list_invites",
     },
     "v3.partner.invoice.merchants.checkStatus": {
         "id": "v3.partner.invoice.merchants.checkStatus",
@@ -8294,7 +8333,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015792561.md",
         "partnerTypes": ["service_provider"],
-        "resource": "new_tax_control_fapiao.merchant.check_status",
+        "resource": "invoice.merchant.PartnerMerchantAPI.query_status",
         "responseBindings": {"sub_mchid": "sub_mchid"},
     },
     "v3.partner.invoice.templates.create": {
@@ -8315,7 +8354,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015792562.md",
         "partnerTypes": ["service_provider"],
-        "resource": "new_tax_control_fapiao.card_template.create",
+        "resource": "invoice.merchant.PartnerMerchantAPI.create_template",
         "responseBindings": {"card_appid": "card_appid"},
     },
     "v3.partner.invoice.merchants.configure": {
@@ -8336,7 +8375,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015792563.md",
         "partnerTypes": ["service_provider"],
-        "resource": "new_tax_control_fapiao.merchant.development_config",
+        "resource": "invoice.merchant.PartnerMerchantAPI.set_development_config",
     },
     "v3.partner.invoice.titles.getUrl": {
         "id": "v3.partner.invoice.titles.getUrl",
@@ -8356,7 +8395,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015770776.md",
         "partnerTypes": ["service_provider"],
-        "resource": "new_tax_control_fapiao.user_title.title_url",
+        "resource": "invoice.title.PartnerTitleAPI.create_url",
     },
     "v3.partner.invoice.titles.get": {
         "id": "v3.partner.invoice.titles.get",
@@ -8376,7 +8415,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015784260.md",
         "partnerTypes": ["service_provider"],
-        "resource": "new_tax_control_fapiao.user_title.get",
+        "resource": "invoice.title.PartnerTitleAPI.query",
     },
     "v3.partner.invoice.applications.issueGeneral": {
         "id": "v3.partner.invoice.applications.issueGeneral",
@@ -8396,7 +8435,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015792574.md",
-        "resource": "new_tax_control_fapiao.fapiao_applications.issue_general",
+        "resource": "invoice.application.PartnerApplicationAPI.issue_general",
         "encrypt": ["buyer_information.phone", "buyer_information.email"],
     },
     "v3.partner.invoice.applications.issueRealEstateLeasing": {
@@ -8417,7 +8456,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015941740.md",
-        "resource": "new_tax_control_fapiao.fapiao_applications.real_estate_leasing",
+        "resource": "invoice.application.PartnerApplicationAPI.issue_real_estate_leasing",
         "encrypt": [
             "buyer_information.phone",
             "buyer_information.email",
@@ -8442,7 +8481,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4016760559.md",
-        "resource": "new_tax_control_fapiao.fapiao_applications.issue_refined_oil",
+        "resource": "invoice.application.PartnerApplicationAPI.issue_refined_oil",
         "encrypt": ["buyer_information.phone", "buyer_information.email"],
     },
     "v3.partner.invoice.applications.issuePassengerTransport": {
@@ -8463,7 +8502,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4025863376.md",
-        "resource": "new_tax_control_fapiao.fapiao_applications.issue_passenger_transport",
+        "resource": "invoice.application.PartnerApplicationAPI.issue_passenger_transport",
         "encrypt": [
             "buyer_information.phone",
             "buyer_information.email",
@@ -8488,7 +8527,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015792575.md",
         "partnerTypes": ["service_provider"],
-        "resource": "new_tax_control_fapiao.fapiao_applications.reverse",
+        "resource": "invoice.application.PartnerApplicationAPI.reverse",
     },
     "v3.partner.invoice.applications.get": {
         "id": "v3.partner.invoice.applications.get",
@@ -8508,7 +8547,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015792567.md",
         "partnerTypes": ["service_provider"],
-        "resource": "new_tax_control_fapiao.fapiao_applications.get",
+        "resource": "invoice.application.PartnerApplicationAPI.query",
     },
     "v3.partner.invoice.files.get": {
         "id": "v3.partner.invoice.files.get",
@@ -8529,7 +8568,7 @@ OPERATIONS = {
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015792576.md",
         "partnerTypes": ["service_provider"],
         "relatedDocs": ["https://pay.weixin.qq.com/doc/v3/partner/4015792569.md"],
-        "resource": "new_tax_control_fapiao.fapiao_applications.fapiao_files.get",
+        "resource": "invoice.file.PartnerFileAPI.query",
     },
     "v3.partner.invoice.files.upload": {
         "id": "v3.partner.invoice.files.upload",
@@ -8550,7 +8589,7 @@ OPERATIONS = {
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015792580.md",
         "partnerTypes": ["service_provider"],
         "upload": "invoice",
-        "resource": "new_tax_control_fapiao.fapiao_applications.upload_fapiao_file",
+        "resource": "invoice.file.PartnerFileAPI.upload",
     },
     "v3.partner.invoice.applications.insert": {
         "id": "v3.partner.invoice.applications.insert",
@@ -8570,7 +8609,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4015792579.md",
         "partnerTypes": ["service_provider"],
-        "resource": "new_tax_control_fapiao.fapiao_applications.insert_cards",
+        "resource": "invoice.application.PartnerApplicationAPI.insert_cards",
         "encrypt": ["buyer_information.phone", "buyer_information.email"],
     },
     "v3.marketing.payGifts.create": {
@@ -8594,7 +8633,7 @@ OPERATIONS = {
             "https://pay.weixin.qq.com/doc/v3/merchant/4012064295.md",
             "https://pay.weixin.qq.com/doc/v3/merchant/4012064366.md",
         ],
-        "resource": "marketing.pay_gift_activity.unique_threshold_activity",
+        "resource": "marketing.pay_gift.activity.ActivityAPI.create",
     },
     "v3.marketing.payGifts.get": {
         "id": "v3.marketing.payGifts.get",
@@ -8613,7 +8652,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012487971.md",
-        "resource": "marketing.pay_gift_activity.activities.get",
+        "resource": "marketing.pay_gift.activity.ActivityAPI.query",
         "responseBindings": {"activity_id": "activity_id"},
     },
     "v3.marketing.payGifts.list": {
@@ -8633,7 +8672,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012489126.md",
-        "resource": "marketing.pay_gift_activity.activities.list",
+        "resource": "marketing.pay_gift.activity.ActivityAPI.list",
     },
     "v3.marketing.payGifts.terminate": {
         "id": "v3.marketing.payGifts.terminate",
@@ -8653,7 +8692,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012466523.md",
         "emptyBody": True,
-        "resource": "marketing.pay_gift_activity.activities.terminate",
+        "resource": "marketing.pay_gift.activity.ActivityAPI.terminate",
         "responseBindings": {"activity_id": "activity_id"},
     },
     "v3.marketing.payGifts.merchants.list": {
@@ -8673,7 +8712,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012466149.md",
-        "resource": "marketing.pay_gift_activity.activities.merchants.list",
+        "resource": "marketing.pay_gift.merchant.MerchantAPI.list",
         "responseBindings": {"activity_id": "activity_id"},
     },
     "v3.marketing.payGifts.merchants.add": {
@@ -8693,7 +8732,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012466671.md",
-        "resource": "marketing.pay_gift_activity.activities.merchants.add",
+        "resource": "marketing.pay_gift.merchant.MerchantAPI.add",
         "responseBindings": {"activity_id": "activity_id"},
     },
     "v3.marketing.payGifts.merchants.remove": {
@@ -8713,7 +8752,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012466787.md",
-        "resource": "marketing.pay_gift_activity.activities.merchants.delete",
+        "resource": "marketing.pay_gift.merchant.MerchantAPI.delete",
         "responseBindings": {"activity_id": "activity_id"},
     },
     "v3.marketing.payGifts.goods.list": {
@@ -8733,7 +8772,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012466448.md",
-        "resource": "marketing.pay_gift_activity.activities.goods.list",
+        "resource": "marketing.pay_gift.goods.GoodsAPI.list",
         "responseBindings": {"activity_id": "activity_id"},
     },
     "v3.partner.marketing.payGifts.create": {
@@ -8759,7 +8798,7 @@ OPERATIONS = {
             "https://pay.weixin.qq.com/doc/v3/partner/4012072119.md",
             "https://pay.weixin.qq.com/doc/v3/partner/4055251397.md",
         ],
-        "resource": "marketing.pay_gift_activity.unique_threshold_activity",
+        "resource": "marketing.pay_gift.activity.PartnerActivityAPI.create",
     },
     "v3.partner.marketing.payGifts.get": {
         "id": "v3.partner.marketing.payGifts.get",
@@ -8779,7 +8818,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012492967.md",
         "partnerTypes": ["service_provider"],
-        "resource": "marketing.pay_gift_activity.activities.get",
+        "resource": "marketing.pay_gift.activity.PartnerActivityAPI.query",
         "responseBindings": {"activity_id": "activity_id"},
     },
     "v3.partner.marketing.payGifts.list": {
@@ -8800,7 +8839,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012493214.md",
         "partnerTypes": ["service_provider"],
-        "resource": "marketing.pay_gift_activity.activities.list",
+        "resource": "marketing.pay_gift.activity.PartnerActivityAPI.list",
     },
     "v3.partner.marketing.payGifts.terminate": {
         "id": "v3.partner.marketing.payGifts.terminate",
@@ -8821,7 +8860,7 @@ OPERATIONS = {
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012466633.md",
         "partnerTypes": ["service_provider"],
         "emptyBody": True,
-        "resource": "marketing.pay_gift_activity.activities.terminate",
+        "resource": "marketing.pay_gift.activity.PartnerActivityAPI.terminate",
         "responseBindings": {"activity_id": "activity_id"},
     },
     "v3.partner.marketing.payGifts.merchants.list": {
@@ -8842,7 +8881,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012466191.md",
         "partnerTypes": ["service_provider"],
-        "resource": "marketing.pay_gift_activity.activities.merchants.list",
+        "resource": "marketing.pay_gift.merchant.PartnerMerchantAPI.list",
         "responseBindings": {"activity_id": "activity_id"},
     },
     "v3.partner.marketing.payGifts.merchants.add": {
@@ -8863,7 +8902,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012466735.md",
         "partnerTypes": ["service_provider"],
-        "resource": "marketing.pay_gift_activity.activities.merchants.add",
+        "resource": "marketing.pay_gift.merchant.PartnerMerchantAPI.add",
         "responseBindings": {"activity_id": "activity_id"},
     },
     "v3.partner.marketing.payGifts.merchants.remove": {
@@ -8884,7 +8923,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012466827.md",
         "partnerTypes": ["service_provider"],
-        "resource": "marketing.pay_gift_activity.activities.merchants.delete",
+        "resource": "marketing.pay_gift.merchant.PartnerMerchantAPI.delete",
         "responseBindings": {"activity_id": "activity_id"},
     },
     "v3.partner.marketing.payGifts.goods.list": {
@@ -8905,7 +8944,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012466492.md",
         "partnerTypes": ["service_provider"],
-        "resource": "marketing.pay_gift_activity.activities.goods.list",
+        "resource": "marketing.pay_gift.goods.PartnerGoodsAPI.list",
         "responseBindings": {"activity_id": "activity_id"},
     },
     "v3.partner.legacyViolationCallbacks.get": {
@@ -8926,7 +8965,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012471327.md",
-        "resource": "merchant_risk_manage.violation_notifications.get",
+        "resource": "merchant.risk.PartnerRiskAPI.query_violation_notification",
     },
     "v3.partner.legacyViolationCallbacks.remove": {
         "id": "v3.partner.legacyViolationCallbacks.remove",
@@ -8947,7 +8986,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012471334.md",
         "emptyBody": True,
-        "resource": "merchant_risk_manage.violation_notifications.delete",
+        "resource": "merchant.risk.PartnerRiskAPI.delete_violation_notification",
     },
     "v3.partner.ecommerce.legacyCancellations.create": {
         "id": "v3.partner.ecommerce.legacyCancellations.create",
@@ -8967,7 +9006,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012476217.md",
         "partnerTypes": ["platform"],
-        "resource": "ecommerce.account.cancel_applications.create",
+        "resource": "pay.ecommerce.legacy.cancellation.PartnerCancellationAPI.create",
         "responseBindings": {"out_apply_no": "out_apply_no", "sub_mchid": "sub_mchid"},
     },
     "v3.partner.ecommerce.legacyCancellations.get": {
@@ -8988,7 +9027,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012476223.md",
         "partnerTypes": ["service_provider"],
-        "resource": "ecommerce.account.cancel_applications.get",
+        "resource": "pay.ecommerce.legacy.cancellation.PartnerCancellationAPI.query",
         "responseBindings": {"out_apply_no": "out_apply_no"},
     },
     "v3.partner.ecommerce.legacyCancellations.upload": {
@@ -9010,7 +9049,7 @@ OPERATIONS = {
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012691710.md",
         "partnerTypes": ["service_provider", "platform"],
         "upload": "legacyCancellation",
-        "resource": "ecommerce.account.cancel_applications.media",
+        "resource": "pay.ecommerce.legacy.cancellation.PartnerCancellationAPI.upload",
     },
     "v3.partner.ecommerce.legacyCancellations.withdrawals.create": {
         "id": "v3.partner.ecommerce.legacyCancellations.withdrawals.create",
@@ -9030,7 +9069,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012488950.md",
         "partnerTypes": ["platform"],
-        "resource": "mch_operate.risk.withdrawl_apply.create",
+        "resource": "pay.ecommerce.legacy.withdrawal.PartnerWithdrawalAPI.create",
         "encrypt": [
             "payee_info.bank_account_info.account_name",
             "payee_info.bank_account_info.account_number",
@@ -9057,7 +9096,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012476164.md",
         "partnerTypes": ["platform"],
-        "resource": "mch_operate.risk.withdrawl_apply.get",
+        "resource": "pay.ecommerce.legacy.withdrawal.PartnerWithdrawalAPI.query",
         "responseBindings": {"withdrawl_apply.out_request_no": "out_request_no"},
         "requestType": "LegacyCancellationWithdrawalGetByOutRequestNoParams",
         "selector": "out_request_no",
@@ -9080,7 +9119,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012778400.md",
         "partnerTypes": ["platform"],
-        "resource": "mch_operate.risk.withdrawl_apply.get",
+        "resource": "pay.ecommerce.legacy.withdrawal.PartnerWithdrawalAPI.query",
         "responseBindings": {"withdrawl_apply.applyment_id": "applyment_id"},
         "requestType": "LegacyCancellationWithdrawalGetByApplymentIdParams",
         "selector": "applyment_id",
@@ -9103,7 +9142,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012722388.md",
-        "resource": "apply4subject.applyment.create",
+        "resource": "merchant.account_intent.PartnerAccountIntentAPI.create",
         "encrypt": [
             "contact_info.name",
             "contact_info.mobile",
@@ -9135,7 +9174,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012697627.md",
         "emptyBody": True,
-        "resource": "apply4subject.applyment.cancel",
+        "resource": "merchant.account_intent.PartnerAccountIntentAPI.cancel",
     },
     "v3.partner.openingConfirmations.get": {
         "id": "v3.partner.openingConfirmations.get",
@@ -9155,7 +9194,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012697715.md",
-        "resource": "apply4subject.applyment.get",
+        "resource": "merchant.account_intent.PartnerAccountIntentAPI.query",
     },
     "v3.partner.openingConfirmations.getState": {
         "id": "v3.partner.openingConfirmations.getState",
@@ -9175,7 +9214,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012467549.md",
-        "resource": "apply4subject.applyment.merchants.state",
+        "resource": "merchant.account_intent.PartnerAccountIntentAPI.query_authorization",
     },
     "v3.transferBatches.create": {
         "id": "v3.transferBatches.create",
@@ -9194,7 +9233,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012458841.md",
-        "resource": "transfer.batches.create",
+        "resource": "transfer.batch.batch.BatchAPI.create",
         "encrypt": ["transfer_detail_list[].user_name"],
         "responseBindings": {"out_batch_no": "out_batch_no"},
     },
@@ -9215,7 +9254,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012458868.md",
-        "resource": "transfer.batches.get",
+        "resource": "transfer.batch.batch.BatchAPI.query",
         "responseBindings": {
             "transfer_batch.mchid": "@mch_id",
             "transfer_batch.appid": "@app_id",
@@ -9241,7 +9280,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012458877.md",
-        "resource": "transfer.batches.get",
+        "resource": "transfer.batch.batch.BatchAPI.query",
         "responseBindings": {
             "transfer_batch.mchid": "@mch_id",
             "transfer_batch.appid": "@app_id",
@@ -9267,7 +9306,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012458886.md",
-        "resource": "transfer.batches.details.get",
+        "resource": "transfer.batch.batch.BatchAPI.query_detail",
         "responseBindings": {"batch_id": "batch_id", "detail_id": "detail_id"},
         "requestType": "LegacyBatchDetailByBatchIdParams",
         "selector": "batch_id",
@@ -9289,7 +9328,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012458902.md",
-        "resource": "transfer.batches.details.get",
+        "resource": "transfer.batch.batch.BatchAPI.query_detail",
         "responseBindings": {
             "out_batch_no": "out_batch_no",
             "out_detail_no": "out_detail_no",
@@ -9315,7 +9354,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012458946.md",
-        "resource": "transfer.bill_receipt.apply",
+        "resource": "transfer.batch.receipt.ReceiptAPI.apply",
         "responseBindings": {"out_batch_no": "out_batch_no"},
     },
     "v3.transferBatches.receipts.get": {
@@ -9336,7 +9375,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012458950.md",
-        "resource": "transfer.bill_receipt.get",
+        "resource": "transfer.batch.receipt.ReceiptAPI.query",
         "responseBindings": {"out_batch_no": "out_batch_no"},
     },
     "v3.transferBatches.receipts.applyDetail": {
@@ -9357,7 +9396,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012458967.md",
-        "resource": "transfer_detail.electronic_receipts.apply",
+        "resource": "transfer.batch.receipt.ReceiptAPI.apply_detail",
         "responseBindings": {
             "out_batch_no": "out_batch_no",
             "out_detail_no": "out_detail_no",
@@ -9381,7 +9420,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012458972.md",
-        "resource": "transfer_detail.electronic_receipts.get",
+        "resource": "transfer.batch.receipt.ReceiptAPI.query_detail",
         "responseBindings": {
             "out_batch_no": "out_batch_no",
             "out_detail_no": "out_detail_no",
@@ -9406,7 +9445,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012714678.md",
         "miniapp": "https://pay.weixin.qq.com/doc/v3/partner/4012714911.md",
-        "resource": "pay.partner.transactions.ecommerce.jsapi",
+        "resource": "pay.ecommerce.order.PartnerOrderAPI.jsapi",
     },
     "v3.partner.ecommerce.transaction.app": {
         "id": "v3.partner.ecommerce.transaction.app",
@@ -9426,7 +9465,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012714669.md",
-        "resource": "pay.partner.transactions.ecommerce.app",
+        "resource": "pay.ecommerce.order.PartnerOrderAPI.app",
     },
     "v3.partner.ecommerce.transaction.h5": {
         "id": "v3.partner.ecommerce.transaction.h5",
@@ -9446,7 +9485,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012714759.md",
-        "resource": "pay.partner.transactions.ecommerce.h5",
+        "resource": "pay.ecommerce.order.PartnerOrderAPI.h5",
     },
     "v3.partner.ecommerce.transaction.native": {
         "id": "v3.partner.ecommerce.transaction.native",
@@ -9466,7 +9505,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012714902.md",
-        "resource": "pay.partner.transactions.ecommerce.native",
+        "resource": "pay.ecommerce.order.PartnerOrderAPI.native",
     },
     "v3.partner.ecommerce.transactions.getByTransactionId": {
         "id": "v3.partner.ecommerce.transactions.getByTransactionId",
@@ -9486,7 +9525,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012760565.md",
-        "resource": "pay.partner.transactions.ecommerce",
+        "resource": "pay.ecommerce.order.PartnerOrderAPI.query",
         "responseBindings": {
             "sub_mchid": "sub_mchid",
             "transaction_id": "transaction_id",
@@ -9512,7 +9551,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012760568.md",
-        "resource": "pay.partner.transactions.ecommerce",
+        "resource": "pay.ecommerce.order.PartnerOrderAPI.query",
         "responseBindings": {"out_trade_no": "out_trade_no", "sub_mchid": "sub_mchid"},
         "requestType": "PartnerTransactionGetByOutTradeNoParams",
         "selector": "out_trade_no",
@@ -9535,7 +9574,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012760574.md",
-        "resource": "pay.partner.transactions.ecommerce.close",
+        "resource": "pay.ecommerce.order.PartnerOrderAPI.close",
     },
     "v3.partner.ecommerce.combineTransaction.jsapi": {
         "id": "v3.partner.ecommerce.combineTransaction.jsapi",
@@ -9556,7 +9595,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012760615.md",
         "miniapp": "https://pay.weixin.qq.com/doc/v3/partner/4012760633.md",
-        "resource": "combine_transactions.ecommerce.jsapi",
+        "resource": "pay.ecommerce.combine_order.PartnerCombineOrderAPI.jsapi",
     },
     "v3.partner.ecommerce.combineTransaction.app": {
         "id": "v3.partner.ecommerce.combineTransaction.app",
@@ -9576,7 +9615,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012760622.md",
-        "resource": "combine_transactions.ecommerce.app",
+        "resource": "pay.ecommerce.combine_order.PartnerCombineOrderAPI.app",
     },
     "v3.partner.ecommerce.combineTransaction.h5": {
         "id": "v3.partner.ecommerce.combineTransaction.h5",
@@ -9596,7 +9635,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012760626.md",
-        "resource": "combine_transactions.ecommerce.h5",
+        "resource": "pay.ecommerce.combine_order.PartnerCombineOrderAPI.h5",
     },
     "v3.partner.ecommerce.combineTransaction.native": {
         "id": "v3.partner.ecommerce.combineTransaction.native",
@@ -9616,7 +9655,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012760629.md",
-        "resource": "combine_transactions.ecommerce.native",
+        "resource": "pay.ecommerce.combine_order.PartnerCombineOrderAPI.native",
     },
     "v3.partner.ecommerce.combineTransactions.get": {
         "id": "v3.partner.ecommerce.combineTransactions.get",
@@ -9636,7 +9675,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012761049.md",
-        "resource": "combine_transactions.ecommerce",
+        "resource": "pay.ecommerce.combine_order.PartnerCombineOrderAPI.query",
         "responseBindings": {"combine_out_trade_no": "combine_out_trade_no"},
     },
     "v3.partner.ecommerce.combineTransactions.close": {
@@ -9657,7 +9696,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012761093.md",
-        "resource": "combine_transactions.ecommerce.close",
+        "resource": "pay.ecommerce.combine_order.PartnerCombineOrderAPI.close",
     },
     "v3.partner.ecommerce.bills.trade": {
         "id": "v3.partner.ecommerce.bills.trade",
@@ -9677,7 +9716,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012760667.md",
-        "resource": "bill.trade_bill.ecommerce",
+        "resource": "pay.ecommerce.bill.PartnerBillAPI.apply_trade",
     },
     "v3.partner.ecommerce.bills.fundFlow": {
         "id": "v3.partner.ecommerce.bills.fundFlow",
@@ -9697,7 +9736,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012760672.md",
-        "resource": "bill.fund_flow_bill.ecommerce",
+        "resource": "pay.ecommerce.bill.PartnerBillAPI.apply_platform_fund_flow",
     },
     "v3.partner.ecommerce.bills.profitSharing": {
         "id": "v3.partner.ecommerce.bills.profitSharing",
@@ -9718,7 +9757,7 @@ OPERATIONS = {
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012761131.md",
         "downloadTTL": 30,
-        "resource": "profit_sharing.bills.ecommerce",
+        "resource": "pay.ecommerce.bill.PartnerBillAPI.apply_profit_sharing",
     },
     "v3.payScore.refunds.create": {
         "id": "v3.payScore.refunds.create",
@@ -9737,7 +9776,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012587971.md",
-        "resource": "refund.domestic.refunds.pay_score.create",
+        "resource": "pay.score.refund.RefundAPI.create",
         "responseBindings": {
             "out_refund_no": "out_refund_no",
             "transaction_id": "transaction_id",
@@ -9760,7 +9799,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012587973.md",
-        "resource": "refund.domestic.refunds.pay_score.get",
+        "resource": "pay.score.refund.RefundAPI.query",
         "responseBindings": {"out_refund_no": "out_refund_no"},
     },
     "v3.partner.payScore.refunds.create": {
@@ -9781,7 +9820,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4013138987.md",
-        "resource": "refund.domestic.refunds.pay_score.create",
+        "resource": "pay.score.refund.PartnerRefundAPI.create",
         "responseBindings": {
             "out_refund_no": "out_refund_no",
             "transaction_id": "transaction_id",
@@ -9805,7 +9844,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4013139077.md",
-        "resource": "refund.domestic.refunds.pay_score.get",
+        "resource": "pay.score.refund.PartnerRefundAPI.query",
         "responseBindings": {"out_refund_no": "out_refund_no"},
     },
     "v3.mobilePlus.refunds.create": {
@@ -9825,7 +9864,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4071039135.md",
-        "resource": "refund.domestic.refunds.mobile_plus.create",
+        "resource": "pay.mobile_plus.refund.RefundAPI.create",
         "responseBindings": {
             "out_refund_no": "out_refund_no",
             "out_trade_no": "out_trade_no",
@@ -9853,7 +9892,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4071039243.md",
-        "resource": "refund.domestic.refunds.mobile_plus.get",
+        "resource": "pay.mobile_plus.refund.RefundAPI.query",
         "responseBindings": {"out_refund_no": "out_refund_no"},
     },
     "v3.partner.mobilePlus.refunds.create": {
@@ -9874,7 +9913,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4071039590.md",
-        "resource": "refund.domestic.refunds.mobile_plus.create",
+        "resource": "pay.mobile_plus.refund.PartnerRefundAPI.create",
         "responseBindings": {
             "out_refund_no": "out_refund_no",
             "out_trade_no": "out_trade_no",
@@ -9903,7 +9942,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4071039633.md",
-        "resource": "refund.domestic.refunds.mobile_plus.get",
+        "resource": "pay.mobile_plus.refund.PartnerRefundAPI.query",
         "responseBindings": {"out_refund_no": "out_refund_no"},
     },
     "v3.parking.refunds.create": {
@@ -9923,7 +9962,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012557131.md",
-        "resource": "refund.domestic.refunds.parking.create",
+        "resource": "pay.score.parking.refund.RefundAPI.create",
         "responseBindings": {
             "out_refund_no": "out_refund_no",
             "out_trade_no": "out_trade_no",
@@ -9951,7 +9990,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/merchant/4012557161.md",
-        "resource": "refund.domestic.refunds.parking.get",
+        "resource": "pay.score.parking.refund.RefundAPI.query",
         "responseBindings": {"out_refund_no": "out_refund_no"},
     },
     "v3.partner.parking.refunds.create": {
@@ -9972,7 +10011,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012760545.md",
-        "resource": "refund.domestic.refunds.parking.create",
+        "resource": "pay.score.parking.refund.PartnerRefundAPI.create",
         "responseBindings": {
             "out_refund_no": "out_refund_no",
             "out_trade_no": "out_trade_no",
@@ -10001,7 +10040,7 @@ OPERATIONS = {
         "evidence": "official",
         "checked": "2026-12-26",
         "url": "https://pay.weixin.qq.com/doc/v3/partner/4012760554.md",
-        "resource": "refund.domestic.refunds.parking.get",
+        "resource": "pay.score.parking.refund.PartnerRefundAPI.query",
         "responseBindings": {"out_refund_no": "out_refund_no"},
     },
 }

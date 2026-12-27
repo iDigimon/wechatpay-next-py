@@ -1,6 +1,8 @@
 # 代码审查整改与验收
 
-2026-12-27 · 0.1.0 开发预览版 · 同步和异步客户端
+2026-12-27 · 0.1.0 开发预览版 · 历史验收记录
+
+本文保留重构前的接口和测量数据。当前客户端用法见 [README](../README.md)，最新验收见[开发计划](development-plan.md)。
 
 [请求与加密规则](review-requests.md) · [应答与金额核对](review-responses.md) · [V2 规则](review-v2.md) · [加载架构](architecture.md)
 
@@ -17,7 +19,7 @@
 | 07 | 12 个下单操作在紧凑 JSON 编码后核对 detail 的 6144 字节上限 | [请求测试](../tests/test_v3_requests.py)含多字节字符、引号、转义与相邻字节边界 |
 | 08 | 商品券核销内层订单至少有一个单号，商户单号须配商户号。保留同一订单两个单号并存的用法 | [请求规则](../spec/models.json)与[核销测试](../tests/test_v3_requests.py) |
 | 09 | 明确区分可省略对象与显式 null，拦截无效金额并统一抛出 ResponseError | [查单应答测试](../tests/test_v3_responses.py)覆盖两种身份、两种查单路径 |
-| 10 | 宿主可安装 H5 签约日志过滤器，原始签名请求保持不变 | [过滤器](../wechatpay_next/v2/_logging.py)及 [README 配置示例](../README.md#v2-与-x402) |
+| 10 | 宿主可安装 H5 签约日志过滤器，原始签名请求保持不变 | [过滤器](../wechatpay_next/v2/_logging.py)及 [README 配置示例](../README.md#h5-签约日志) |
 | 11 | 沿用按角色绑定、实例缓存、白名单解析、静态补全和首次访问加载的设计。按产品拆分模型，提供 preload，保留公共类型路径 | [加载测试](../tests/test_loading.py)覆盖独立解释器、并发、反射、序列化与身份隔离 |
 | 12 | V2 授权登记按对象索引，弱引用回收时在锁内核对来源并删除快照 | [授权测试](../tests/test_v2.py)拒绝复制、篡改或跨客户端结果 |
 | 13 | 根据本仓生成清单递归检查新增、缺失文件。核对发行包模块、完整依赖条件和两个 wheel 的安装 | [制品测试](../tests/test_package.py)和[安装检查](../tools/verify_package.py) |

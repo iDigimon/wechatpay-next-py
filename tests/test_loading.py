@@ -12,11 +12,12 @@ import httpx
 import pytest
 import test_v3 as wire
 
-from wechatpay_next import AsyncClient, Client, ConfigurationError, PartnerClient
+from wechatpay_next import Client, ConfigurationError, PartnerClient
 from wechatpay_next._generated.operations import OPERATIONS
 from wechatpay_next._generated.rules import RULES
 
 credentials = wire.credentials
+sessions = wire.sessions
 
 
 @pytest.mark.parametrize("api", ["api", "aio_api"])
@@ -26,14 +27,16 @@ import sys
 import typing
 import wechatpay_next as sdk
 assert "Client" in dir(sdk)
+assert "V3Credentials" in dir(sdk)
+assert "wechatpay_next.credentials" not in sys.modules
+assert "wechatpay_next.client" not in sys.modules
+assert sdk.V3Credentials is vars(sdk)["V3Credentials"]
 assert "wechatpay_next.client" not in sys.modules
 assert sdk.Client is vars(sdk)["Client"]
-from wechatpay_next import {api} as resources
-root = resources.MerchantResources()
-assert "pay" in dir(root)
-assert "wechatpay_next.{api}.merchant_pay" not in sys.modules
-resource = root.pay.transactions
-assert root.pay.transactions is resource
+assert "wechatpay_next.{api}.pay.order" not in sys.modules
+from wechatpay_next.{api}.pay.order import OrderAPI
+assert "wechatpay_next.{api}.pay.refund" not in sys.modules
+assert "wechatpay_next.{api}.pay.score.order" not in sys.modules
 from wechatpay_next.models import requests, responses
 assert "JsapiPrepayParams" in dir(requests)
 assert "Transaction" in dir(responses)
@@ -42,7 +45,7 @@ def models():
 assert not models(), models()
 assert not hasattr(requests,"__invalid") and not hasattr(responses,"Unknown")
 assert not models()
-hints = typing.get_type_hints(resource.jsapi)
+hints = typing.get_type_hints(OrderAPI.jsapi)
 assert hints["return"] is responses.JsapiPrepayResponse
 assert typing.get_args(hints["fields"])[0] is requests.JsapiPrepayParams
 assert "_requests_pay" in models()
@@ -77,43 +80,81 @@ def test_public_model_identity_and_signatures():
 
 
 def test_resource_preload(credentials):
-    from wechatpay_next.models.responses import Transaction
+    from wechatpay_next.aio_api.pay.order import OrderAPI as AsyncOrderAPI
+    from wechatpay_next.aio_api.pay.refund import RefundAPI as AsyncRefundAPI
+    from wechatpay_next.api.pay.bill import BillAPI
+    from wechatpay_next.api.pay.order import OrderAPI, PartnerOrderAPI
+    from wechatpay_next.models.responses import (
+        JsapiPrepayResponse,
+        Refund,
+        Transaction,
+        TransactionById,
+    )
 
     handler = Mock(side_effect=AssertionError("preload must never send"))
     options = dict(**credentials[0], transport=httpx.MockTransport(handler))
     with Client(**options) as first, Client(**options) as second:
-        with ThreadPoolExecutor(max_workers=6) as pool:
-            paths = list(pool.map(lambda _: first.pay.transactions, range(24)))
-        assert all(value is first.pay.transactions for value in paths)
+        orders = OrderAPI(first)
+        others = OrderAPI(second)
         for bad in (
             (),
-            ("pay",),
-            ("pay.transactions", "unknown"),
-            ("close",),
-            ("_http",),
+            ("pay.transactions",),
+            (OrderAPI.query,),
+            (first.close,),
+            (orders,),
+            (orders.query, others.query),
+            (orders.query, AsyncOrderAPI(second).query),
+            (BillAPI(first).download,),
             (None,),
         ):
             with pytest.raises(ConfigurationError):
-                second.preload(*bad)
-        assert "pay" not in vars(second)
-        second.preload("pay.transactions", "pay.transactions.jsapi")
-        assert "transactions" in vars(vars(second)["pay"])
+                first.preload(*bad)
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            list(pool.map(first.preload, [orders.query] * 24))
+        first.preload(orders.query, orders.jsapi, orders.query)
+        second.preload(others.query)
         assert Transaction.__pydantic_complete__
-        assert first.pay.transactions is not second.pay.transactions
-        assert second.pay.transactions._client is second
-    with pytest.raises(ConfigurationError):
-        second.preload("pay.transactions")
+        assert TransactionById.__pydantic_complete__
+        assert JsapiPrepayResponse.__pydantic_complete__
+        assert orders._client is first and others._client is second
+    with pytest.raises(ConfigurationError, match="closed"):
+        second.preload(others.query)
     with PartnerClient(**options, partner_type="bank") as partner:
-        with pytest.raises(ConfigurationError):
-            partner.preload("pay.partner.transactions")
+        with pytest.raises(ConfigurationError, match="identity"):
+            partner.preload(PartnerOrderAPI(partner).query)
+    with PartnerClient(**options, partner_type="platform") as partner:
+        partner_orders = PartnerOrderAPI(partner)
+        partner.preload(partner_orders.query)
+        with pytest.raises(ConfigurationError, match="identity"):
+            partner.preload(partner_orders.jsapi)
 
     async def run():
-        async with AsyncClient(**options) as client:
-            client.preload("pay.transactions", "refund.domestic.refunds.create")
-            assert "pay" in vars(client) and "refund" in vars(client)
-            assert get_type_hints(client.pay.transactions.jsapi)["return"]
+        async with Client(**options) as client:
+            orders = AsyncOrderAPI(client)
+            client.preload(
+                OrderAPI(client).query, orders.query, AsyncRefundAPI(client).create
+            )
+            assert Refund.__pydantic_complete__
+            assert get_type_hints(orders.jsapi)["return"] is JsapiPrepayResponse
 
     asyncio.run(run())
+    handler.assert_not_called()
+
+
+@pytest.mark.parametrize("asynchronous", [False, True])
+def test_preload_all_advertised_operations(sessions, asynchronous):
+    from wechatpay_next.models import responses
+
+    get, handler, *_ = sessions
+    handler.reset_mock()
+    for identifier, contract in wire.CONTRACTS.items():
+        category = (contract.get("partnerTypes") or [None])[0]
+        client = get(contract["role"], category)
+        method = wire.bind(client, wire.public_path(contract), asynchronous)
+        client.preload(method)
+        result = OPERATIONS[identifier]["result"]
+        if result not in ("void", "Buffer"):
+            assert getattr(responses, result).__pydantic_complete__
     handler.assert_not_called()
 
 

@@ -1,4 +1,4 @@
-"""WeChat Pay server SDK with independent synchronous and asynchronous clients."""
+"""WeChat Pay server SDK with role-specific clients and synchronous and asynchronous APIs."""
 
 from typing import TYPE_CHECKING
 
@@ -13,8 +13,8 @@ from .exceptions import (
 )
 
 if TYPE_CHECKING:
-    from .async_client import AsyncClient, AsyncPartnerClient
     from .client import Client, PartnerClient
+    from .credentials import V3Credentials
     from .helpers import (
         complaint_image_id,
         is_known_refund_status,
@@ -26,10 +26,9 @@ if TYPE_CHECKING:
 
 __version__ = "0.1.0"
 __all__ = [
+    "V3Credentials",
     "Client",
     "PartnerClient",
-    "AsyncClient",
-    "AsyncPartnerClient",
     "complaint_image_id",
     "medical_id_digest",
     "is_paid_transaction",
@@ -59,8 +58,8 @@ if not TYPE_CHECKING:
             raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
         if name in ("Client", "PartnerClient"):
             from . import client as module
-        elif name in ("AsyncClient", "AsyncPartnerClient"):
-            from . import async_client as module
+        elif name == "V3Credentials":
+            from . import credentials as module
         else:
             from . import helpers as module
         return globals().setdefault(name, getattr(module, name))

@@ -5,7 +5,15 @@ from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
 from ..exceptions import ConfigurationError, RequestError, ResponseError
-from ._response import check_bindings, check_finished_batch, check_refund
+from ._medical import COVERAGE, amounts_match, check_medical_order
+from ._partner_rules import partner_request, partner_response
+from ._pay_score import pay_score_request, pay_score_response
+from ._response import (
+    check_bindings,
+    check_finished_batch,
+    check_overseas,
+    check_refund,
+)
 
 _MEMBER = "phone_number user_information.common_field_list[].value user_information.custom_field_list[].user_chosen_values[]"
 _RESPONSE_FIELDS = {
@@ -71,9 +79,8 @@ def _check_coupon_order(values, client):
 def _check_medical(values):
     insured = values["mix_pay_type"] != "CASH_ONLY"
     cash = values["mix_pay_type"] != "INSURANCE_ONLY"
-    insurance = ("med_ins_gov_fee", "med_ins_self_fee", "med_ins_other_fee")
     for key in (
-        *insurance,
+        *COVERAGE,
         "med_ins_cash_fee",
         "pay_order_id",
         "pay_auth_no",
@@ -90,22 +97,14 @@ def _check_medical(values):
     for key in ("payer", "relative"):
         if key in values and not re.fullmatch("[a-f0-9]{32}", values[key]["id_digest"]):
             raise RequestError("invalid medical identity digest")
-    covered = sum(values.get(key, 0) for key in insurance)
-    copay = values.get("med_ins_cash_fee", 0)
-    added = sum(x["cash_add_fee"] for x in values.get("cash_add_detail", []))
-    reduced = sum(x["cash_reduce_fee"] for x in values.get("cash_reduce_detail", []))
-    total = values["total_fee"]
-    if (
-        covered + values.get("wechat_pay_cash_fee", 0) + reduced != total
-        or added > total
-        or insured
-        and (not covered + copay or covered + copay + added != total)
-    ):
+    if not amounts_match(values):
         raise RequestError("inconsistent medical payment amounts")
 
 
 def bind_order(op, values, client):
     """Enforce constraints that depend on the bound merchant or multiple fields."""
+    partner_request(op, values)
+    pay_score_request(op, values)
     model = op["params"]
     if model in {"MedicalOrderCreateParams", "PartnerMedicalOrderCreateParams"}:
         _check_medical(values)
@@ -122,6 +121,12 @@ def bind_order(op, values, client):
             != values["med_refund_total_fee"]
         ):
             raise RequestError("inconsistent medical refund")
+    if (
+        op["id"] == "v3.partner.openingConfirmations.create"
+        and client.partner_type in ("bank", "payment_institution")
+        and "channel_id" not in values
+    ):
+        raise RequestError("missing channel_id for opening application")
     if model.startswith("OpeningApplication") and model.endswith(
         ("GetParams", "CancelParams")
     ):
@@ -250,8 +255,26 @@ def accept(op, data: dict, params, client) -> dict:
         except ValueError:
             raise ResponseError("invalid H5 payment URL") from None
     check_bindings(op, data, params, client)
+    partner_response(op, data, params)
+    pay_score_response(op, data, params)
+    if result in {"MedicalOrder", "PartnerMedicalOrder"}:
+        check_medical_order(data, params)
     if result == "LegacyBatchQuery":
         check_finished_batch(data["transfer_batch"])
+    if result == "EcommerceOverseasOrder":
+        check_overseas(data)
+    if result in {
+        "ParkingOrder",
+        "PartnerParkingOrder",
+        "ParkingOrderAcceptance",
+        "PartnerParkingOrderAcceptance",
+    }:
+        amount = data["amount"]
+        if (
+            amount.get("payer_total", 0) + amount.get("discount_total", 0)
+            > amount["total"]
+        ):
+            raise ResponseError("inconsistent parking payment amount")
     if result in {
         "Transaction",
         "TransactionById",
@@ -265,6 +288,12 @@ def accept(op, data: dict, params, client) -> dict:
         )
         if forbidden.intersection(data) or "combine_mchid" in data:
             raise ResponseError("wrong payment identity")
+        if (
+            client.role == "partner"
+            and "sub_openid" in data.get("payer", {})
+            and "sub_appid" not in data
+        ):
+            raise ResponseError("missing payment sub_appid")
         if data.get("trade_state") == "SUCCESS" and not (
             data.get("transaction_id")
             and data.get("amount", {}).get("total", 0) > 0

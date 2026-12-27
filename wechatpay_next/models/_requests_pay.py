@@ -432,7 +432,7 @@ class EcommerceNativePrepayParams(TypedDict):
         scene_info: 交易发生时的场景信息。选填。
         sub_mchid: 本次交易的二级商户号。必填。
         sub_appid: 与特约商户绑定的 AppID，使用 sub_openid 下单时必填。
-        out_trade_no: 商户系统内的支付订单号，查单、退款或核对通知时与原订单对应。必填。
+        out_trade_no: 商户订单号，1 至 32 位，仅限英文字母、数字和 _-*。必填。
         settle_info: 订单结算及分账设置。选填。
     """
 
@@ -467,7 +467,7 @@ class EcommerceJsapiPrepayParams(TypedDict):
         sub_mchid: 本次交易的二级商户号。必填。
         sub_appid: 与特约商户绑定的 AppID，使用 sub_openid 下单时必填。
         payer: 付款人在对应 AppID 下的用户标识信息。必填。
-        out_trade_no: 商户系统内的支付订单号，查单、退款或核对通知时与原订单对应。必填。
+        out_trade_no: 商户订单号，1 至 32 位，仅限英文字母、数字和 _-*。必填。
         settle_info: 订单结算及分账设置。选填。
     """
 
@@ -502,7 +502,7 @@ class EcommerceH5PrepayParams(TypedDict):
         sub_mchid: 本次交易的二级商户号。必填。
         sub_appid: 与特约商户绑定的 AppID，使用 sub_openid 下单时必填。
         scene_info: 交易发生时的场景信息。必填。
-        out_trade_no: 商户系统内的支付订单号，查单、退款或核对通知时与原订单对应。必填。
+        out_trade_no: 商户订单号，1 至 32 位，仅限英文字母、数字和 _-*。必填。
         settle_info: 订单结算及分账设置。选填。
     """
 
@@ -536,7 +536,7 @@ class EcommerceAppPrepayParams(TypedDict):
         scene_info: 交易发生时的场景信息。选填。
         sub_mchid: 本次交易的二级商户号。必填。
         sub_appid: 与特约商户绑定的 AppID，使用 sub_openid 下单时必填。
-        out_trade_no: 商户系统内的支付订单号，查单、退款或核对通知时与原订单对应。必填。
+        out_trade_no: 商户订单号，1 至 32 位，仅限英文字母、数字和 _-*。必填。
         settle_info: 订单结算及分账设置。选填。
     """
 

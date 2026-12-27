@@ -44,6 +44,12 @@ def _state(rule: dict, value: dict) -> None:
         )
     if scenario == "transfer_authorization":
         _require((value.get("state") == "CLOSED") == ("close_info" in value))
+    if scenario in ("pay_score_order", "partner_pay_score_order"):
+        if rule["event"] == "PAYSCORE.USER_PAID":
+            _require("state_description" not in value)
+            _require(scenario == "partner_pay_score_order" or "notify_url" in value)
+        elif scenario == "pay_score_order":
+            _require(value.get("state_description") == "USER_CONFIRM")
     if rule["event"] == "TRANSACTION.PAY_BACK":
         _require(value.get("bank_type") == "BPA" and value.get("user_repaid") == "Y")
     if scenario == "partner_brand_member" and rule["original"] != "point_coupon":
@@ -165,6 +171,8 @@ def check_recipient(
         _require("mch_id" not in value)
         if partner:
             _require(not {"mchid", "appid"} & value.keys())
+            if kind in ("payment", "ecommerce_payment"):
+                _require("sub_openid" not in value["payer"] or "sub_appid" in value)
         else:
             _require(not {"sp_mchid", "sp_appid"} & value.keys())
     elif kind == "favor_use":
@@ -196,6 +204,8 @@ def check_recipient(
             value.get("mchid", value.get("mch_id")) == merchant
             and "sp_mchid" not in value
         )
+        if kind == "pay_score_order":
+            _require("sub_openid" not in value or "sub_appid" in value)
     elif partner:
         _require("mchid" not in value and "appid" not in value)
     else:

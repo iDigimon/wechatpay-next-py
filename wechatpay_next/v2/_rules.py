@@ -6,10 +6,22 @@
 from typing import Union
 
 Shape = dict[str, Union[int, str, tuple[str, ...]]]
-SUB = {"sub_mch_id?": "merchant", "sub_appid?": "app"}
-ORDER = {**SUB, "out_trade_no?": "order", "transaction_id?": 32}
+ORDER = {"out_trade_no?": "order", "transaction_id?": 32}
+PURCHASE = {"out_trade_no?": "purchase", "transaction_id?": 32}
+REFUND = {
+    "out_refund_no": "refund",
+    "total_fee": "amount",
+    "refund_fee": "amount",
+    "refund_fee_type?": ("CNY",),
+    "refund_desc?": 80,
+    "refund_account?": (
+        "REFUND_SOURCE_UNSETTLED_FUNDS",
+        "REFUND_SOURCE_RECHARGE_FUNDS",
+    ),
+    "notify_url?": "url",
+}
+REFUND_QUERY = {"out_refund_no?": "refund", "refund_id?": 32, "offset?": "uint"}
 BUY = {
-    **SUB,
     "body": 127,
     "version?": ("1.0",),
     "out_trade_no": "purchase",
@@ -85,39 +97,20 @@ RULES: dict[str, Shape] = {
         "notify_url": "url",
         "product_id?": 32,
         "openid?": 128,
-        "sub_openid?": 128,
         "limit_pay?": ("no_credit",),
     },
-    "pay.orderQuery": {**ORDER, "version?": ("1.0",)},
-    "pay.closeOrder": {**SUB, "out_trade_no": "order"},
+    "pay.orderQuery": {**PURCHASE, "version?": ("1.0",)},
+    "pay.closeOrder": {"out_trade_no": "purchase"},
     "pay.microPay": {**BUY, "detail?": "micro_detail", "auth_code": "auth"},
     "secapi.pay.reverse": ORDER,
-    "secapi.pay.refund": {
-        **ORDER,
-        "out_refund_no": "refund",
-        "total_fee": "amount",
-        "refund_fee": "amount",
-        "refund_fee_type?": ("CNY",),
-        "refund_desc?": 80,
-        "refund_account?": (
-            "REFUND_SOURCE_UNSETTLED_FUNDS",
-            "REFUND_SOURCE_RECHARGE_FUNDS",
-        ),
-        "notify_url?": "url",
-    },
-    "pay.refundQuery": {
-        **ORDER,
-        "out_refund_no?": "refund",
-        "refund_id?": 32,
-        "offset?": "uint",
-    },
+    "secapi.pay.refund": {**PURCHASE, **REFUND},
+    "pay.refundQuery": {**PURCHASE, **REFUND_QUERY},
     "pay.downloadBill": {
         **BILL,
-        "sub_mch_id?": "merchant",
         "bill_type?": ("ALL", "SUCCESS", "REFUND", "RECHARGE_REFUND"),
     },
     "pay.downloadFundFlow": {**BILL, "account_type": ("Basic", "Operation", "Fees")},
-    "tools.authCodeToOpenId": {**SUB, "auth_code": "auth"},
+    "tools.authCodeToOpenId": {"auth_code": "auth"},
     "tools.shortUrl": {"long_url": 512},
     "secapi.pay.profitSharing": {**SHARE, "receivers": "allocations"},
     "secapi.pay.multiProfitSharing": {**SHARE, "receivers": "allocations"},
@@ -138,6 +131,9 @@ RULES: dict[str, Shape] = {
     "papay.h5EntrustWeb": {**ENTRUST, "clientip": "client_ip", "return_appid?": "app"},
     "papay.queryContract": CONTRACT,
     "papay.deleteContract": {**CONTRACT, "contract_termination_remark": 512},
+    "papay.orderQuery": ORDER,
+    "papay.refund": {**ORDER, **REFUND},
+    "papay.refundQuery": {**ORDER, **REFUND_QUERY},
     "pay.papPayApply": {
         **PAP,
         "contract_id": 32,
@@ -159,7 +155,7 @@ RULES: dict[str, Shape] = {
         "product_id?": 32,
         "openid?": 128,
     },
-    "payitil.report": {**REPORT, **SUB, **DETAIL, "trades?": "trades"},
+    "payitil.report": {**REPORT, **DETAIL, "trades?": "trades"},
     "risk.getPublicKey": {},
     "mmpaysptrans.payBank": {
         "partner_trade_no": "bank_order",
@@ -224,7 +220,6 @@ RULES: dict[str, Shape] = {
     "cgiBin.mch.customs.customDeclareQuery": CUSTOMS,
     "cgiBin.mch.newCustoms.customDeclareRedeclare": {**CUSTOMS, "mch_customs_no?": 32},
     "face.getWxPayFaceAuthInfo": {
-        **SUB,
         "store_id": 32,
         "store_name": 128,
         "device_id": 32,
@@ -232,3 +227,30 @@ RULES: dict[str, Shape] = {
         "attach?": "json",
     },
 }
+
+
+def request_fields(name: str, route: dict) -> Shape:
+    """由角色契约构造生成器与请求校验器共用的字段集."""
+    fields = RULES[name]
+    if route["role"] != "partner":
+        return fields
+    result = fields.copy()
+    sub = route["subMerchant"]
+    if sub == "required":
+        result["sub_mch_id"] = "merchant"
+    elif sub in ("optional", "choice"):
+        result["sub_mch_id?"] = "merchant"
+    if route["subApp"]:
+        result["sub_appid?"] = "app"
+    if sub == "choice" or route.get("brand"):
+        result["brand_mch_id?"] = "merchant"
+    if name == "pay.unifiedOrder":
+        result["sub_openid?"] = 128
+    elif name == "mmpaymkttransfers.sendRedPack":
+        result["msgappid"] = "app"
+    elif name == "pay.papPayApply":
+        del result["spbill_create_ip?"]
+        result.update({"spbill_create_ip": "ip", "receipt?": ("Y",)})
+    elif name == "payitil.report":
+        result["user_ip?"] = result.pop("user_ip")
+    return result

@@ -1586,7 +1586,7 @@ RULES = {
     "EcommerceSubjectChangeRevokeParams": {"apply_id": "text:64"},
     "EcommerceSettleInfo": {
         "profit_sharing?": "boolean",
-        "subsidy_amount?": "positive",
+        "subsidy_amount?": "positive:500000",
         "$onlyIfTrue": {"flag": "profit_sharing", "field": "subsidy_amount"},
     },
     "EcommerceCombineSubOrder": {
@@ -1596,7 +1596,7 @@ RULES = {
         "goods_tag?": "string:32",
         "sub_mchid": "mchId",
         "sub_appid?": "appId",
-        "out_trade_no": "tradeNo",
+        "out_trade_no": "combineTradeNo",
         "settle_info?": "EcommerceSettleInfo",
     },
     "EcommerceNativePrepayParams": {
@@ -1611,14 +1611,14 @@ RULES = {
         "scene_info?": "SceneInfo",
         "sub_mchid": "mchId",
         "sub_appid?": "appId",
-        "out_trade_no": "tradeNo",
+        "out_trade_no": "ecommerceTradeNo",
         "settle_info?": "EcommerceSettleInfo",
     },
     "EcommerceCombineNativePrepayParams": {
         "notify_url": "url:255",
         "time_expire?": "dateTime",
         "scene_info?": "CombineScene",
-        "combine_out_trade_no": "tradeNo",
+        "combine_out_trade_no": "combineTradeNo",
         "sub_orders": "EcommerceCombineSubOrder[]",
     },
     "EcommerceJsapiPrepayParams": {
@@ -1635,7 +1635,7 @@ RULES = {
         "sub_appid?": "appId",
         "payer": "PartnerPayer",
         "$requires": {"parent": "payer", "key": "sub_openid", "required": "sub_appid"},
-        "out_trade_no": "tradeNo",
+        "out_trade_no": "ecommerceTradeNo",
         "settle_info?": "EcommerceSettleInfo",
     },
     "EcommerceCombineJsapiPrepayParams": {
@@ -1643,7 +1643,7 @@ RULES = {
         "scene_info?": "CombineScene",
         "combine_payer_info": "PartnerCombinePayer",
         "notify_url?": "url:255",
-        "combine_out_trade_no": "tradeNo",
+        "combine_out_trade_no": "combineTradeNo",
         "sub_orders": "EcommerceCombineSubOrder[]",
         "time_start?": "dateTime",
     },
@@ -1659,14 +1659,14 @@ RULES = {
         "sub_mchid": "mchId",
         "sub_appid?": "appId",
         "scene_info": "H5SceneInfo",
-        "out_trade_no": "tradeNo",
+        "out_trade_no": "ecommerceTradeNo",
         "settle_info?": "EcommerceSettleInfo",
     },
     "EcommerceCombineH5PrepayParams": {
         "notify_url": "url:255",
         "time_expire?": "dateTime",
         "scene_info?": "CombineH5Scene",
-        "combine_out_trade_no": "tradeNo",
+        "combine_out_trade_no": "combineTradeNo",
         "sub_orders": "EcommerceCombineSubOrder[]",
         "time_start?": "dateTime",
     },
@@ -1682,14 +1682,14 @@ RULES = {
         "scene_info?": "SceneInfo",
         "sub_mchid": "mchId",
         "sub_appid?": "appId",
-        "out_trade_no": "tradeNo",
+        "out_trade_no": "ecommerceTradeNo",
         "settle_info?": "EcommerceSettleInfo",
     },
     "EcommerceCombineAppPrepayParams": {
         "notify_url": "url:255",
         "time_expire?": "dateTime",
         "scene_info?": "CombineScene",
-        "combine_out_trade_no": "tradeNo",
+        "combine_out_trade_no": "ecommerceTradeNo",
         "sub_orders": "EcommerceCombineSubOrder[]",
         "time_start?": "dateTime",
     },
@@ -1767,7 +1767,7 @@ RULES = {
         "transaction_id": "text:64",
         "description": "text:80",
         "amount": "positive",
-        "out_subsidy_no?": "text",
+        "out_subsidy_no?": "subsidyNo",
     },
     "EcommerceSubsidyReturnParams": {
         "sub_mchid": "mchId",
@@ -4804,7 +4804,7 @@ RULES = {
     "LegacyCancellationAdditional": {"additional_media?": "text:1024[]"},
     "OpeningApplicationCreateParams": {
         "channel_id?": "mchId",
-        "business_code": "text:128",
+        "business_code": "openingCode",
         "contact_info": "OpeningContact",
         "subject_info": "OpeningSubject",
         "identification_info": "OpeningIdentification",
@@ -4869,6 +4869,53 @@ RULES = {
         "assist_prove_info?": "OpeningMicro",
         "special_operation_list?": "OpeningIndustry[]",
         "finance_institution_info?": "OpeningFinance",
+        "$requiredIf": [
+            {
+                "field": "subject_type",
+                "equals": "SUBJECT_TYPE_ENTERPRISE",
+                "required": "business_licence_info",
+            },
+            {
+                "field": "subject_type",
+                "equals": "SUBJECT_TYPE_INDIVIDUAL",
+                "required": "business_licence_info",
+            },
+            {
+                "field": "subject_type",
+                "equals": "SUBJECT_TYPE_GOVERNMENT",
+                "required": "certificate_info",
+            },
+            {
+                "field": "subject_type",
+                "equals": "SUBJECT_TYPE_GOVERNMENT",
+                "required": "company_prove_copy",
+            },
+            {
+                "field": "subject_type",
+                "equals": "SUBJECT_TYPE_INSTITUTIONS_CLONED",
+                "required": "certificate_info",
+            },
+            {
+                "field": "subject_type",
+                "equals": "SUBJECT_TYPE_INSTITUTIONS_CLONED",
+                "required": "company_prove_copy",
+            },
+            {
+                "field": "subject_type",
+                "equals": "SUBJECT_TYPE_OTHERS",
+                "required": "certificate_info",
+            },
+            {
+                "field": "subject_type",
+                "equals": "SUBJECT_TYPE_MICRO",
+                "required": "assist_prove_info",
+            },
+            {
+                "field": "is_finance_institution",
+                "equals": True,
+                "required": "finance_institution_info",
+            },
+        ],
     },
     "OpeningLicence": {
         "licence_number": "text:32",
@@ -4945,6 +4992,13 @@ RULES = {
         "authorize_letter_copy?": "text:255",
         "owner?": "boolean",
         "identification_address?": "text:512",
+        "$requiredIf": [
+            {
+                "field": "id_holder_type",
+                "equals": "SUPER",
+                "required": "authorize_letter_copy",
+            }
+        ],
     },
     "OpeningAddition": {
         "confirm_mchid_list?": "mchId[]",
@@ -5159,7 +5213,7 @@ RULES = {
         "amount": "PaidAmount",
         "promotion_detail?": "PaymentPromotion[]",
     },
-    "PartnerTransactionPayer": {"sp_openid?": "text", "sub_openid?": "text"},
+    "PartnerTransactionPayer": {"sp_openid?": "text:128", "sub_openid?": "text:128"},
     "PartnerTransaction": {
         "$resource": "partnerTransaction",
         "sp_appid": "appId",
@@ -6348,7 +6402,7 @@ RULES = {
         "result": ["SUCCESS", "FAIL", "REFUND"],
         "subsidy_id": "text:64",
         "amount?": "positive",
-        "out_subsidy_no?": "text",
+        "out_subsidy_no?": "subsidyNo",
         "success_time": "dateTime",
     },
     "EcommerceSubsidySource": {

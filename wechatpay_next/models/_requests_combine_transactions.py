@@ -313,7 +313,7 @@ class EcommerceCombineSubOrder(TypedDict):
         goods_tag: 订单优惠标记，用于匹配优惠活动。选填，最多 32 个字符。
         sub_mchid: 平台二级商户号。商品单的 mchid 由平台配置注入。必填。
         sub_appid: 与特约商户绑定的 AppID，使用 sub_openid 下单时必填。
-        out_trade_no: 商户系统内的支付订单号，查单、退款或核对通知时与原订单对应。必填。
+        out_trade_no: 商品单商户订单号，2 至 32 位，仅限英文字母、数字和 _-|*。必填。
         settle_info: 订单结算及分账设置。选填。
     """
 
@@ -334,7 +334,7 @@ class EcommerceCombineNativePrepayParams(TypedDict):
         notify_url: 接收业务结果通知的公网 HTTPS 地址，不携带查询参数。必填，最多 255 个字符。
         time_expire: 支付截止时间，包含秒与时区，如 2030-10-10T12:45:00+08:00。选填。
         scene_info: 交易发生时的场景信息。选填。
-        combine_out_trade_no: 合单商户订单号，在同一合单发起方下唯一。必填。
+        combine_out_trade_no: 合单总订单号，2 至 32 位，仅限英文字母、数字和 _-|*。必填。
         sub_orders: 下单时普通商户提供 2 至 10 笔商品单，服务商提供 1 至 50 笔。关单须提交全部原商品单。必填。
     """
 
@@ -353,7 +353,7 @@ class EcommerceCombineJsapiPrepayParams(TypedDict):
         scene_info: 交易发生时的场景信息。选填。
         combine_payer_info: 合单付款人的用户标识信息。必填。
         notify_url: 接收业务结果通知的公网 HTTPS 地址，不携带查询参数。选填，最多 255 个字符。
-        combine_out_trade_no: 合单商户订单号，在同一合单发起方下唯一。必填。
+        combine_out_trade_no: 合单总订单号，2 至 32 位，仅限英文字母、数字和 _-|*。必填。
         sub_orders: 下单时普通商户提供 2 至 10 笔商品单，服务商提供 1 至 50 笔。关单须提交全部原商品单。必填。
         time_start: 支付生效时间（RFC 3339），须早于 time_expire。选填。
     """
@@ -374,7 +374,7 @@ class EcommerceCombineH5PrepayParams(TypedDict):
         notify_url: 接收业务结果通知的公网 HTTPS 地址，不携带查询参数。必填，最多 255 个字符。
         time_expire: 支付截止时间，包含秒与时区，如 2030-10-10T12:45:00+08:00。选填。
         scene_info: 交易发生时的场景信息。选填。
-        combine_out_trade_no: 合单商户订单号，在同一合单发起方下唯一。必填。
+        combine_out_trade_no: 合单总订单号，2 至 32 位，仅限英文字母、数字和 _-|*。必填。
         sub_orders: 下单时普通商户提供 2 至 10 笔商品单，服务商提供 1 至 50 笔。关单须提交全部原商品单。必填。
         time_start: 支付生效时间（RFC 3339），须早于 time_expire。选填。
     """
@@ -394,7 +394,7 @@ class EcommerceCombineAppPrepayParams(TypedDict):
         notify_url: 接收业务结果通知的公网 HTTPS 地址，不携带查询参数。必填，最多 255 个字符。
         time_expire: 支付截止时间，包含秒与时区，如 2030-10-10T12:45:00+08:00。选填。
         scene_info: 交易发生时的场景信息。选填。
-        combine_out_trade_no: 合单商户订单号，在同一合单发起方下唯一。必填。
+        combine_out_trade_no: APP 合单总订单号，1 至 32 位，仅限英文字母、数字和 _-*。必填。
         sub_orders: 下单时普通商户提供 2 至 10 笔商品单，服务商提供 1 至 50 笔。关单须提交全部原商品单。必填。
         time_start: 支付生效时间（RFC 3339），须早于 time_expire。选填。
     """

@@ -8,10 +8,11 @@ from typing import Literal, Optional
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from cryptography.hazmat.primitives.padding import PKCS7
 
-from ..exceptions import RequestError, ResponseError
-from ._details import amounts, require
-from ._protocol import APP, MCH, Credentials, Fields, Result, parse_xml, verify
+from ..exceptions import ConfigurationError, RequestError, ResponseError
+from ._details import amounts, check_sub_openid, require
+from ._protocol import APP, MCH, Fields, Result, parse_xml, verify
 from ._request import datestr, serial
+from .credentials import Credentials
 
 Scenario = Literal[
     "payment", "contract_payment", "refund", "papay_contract", "papay_payment"
@@ -105,16 +106,18 @@ def _charge(d):
 class Notifications:
     """客户端和独立 Web 路由均可使用的 V2 通知处理器."""
 
-    def __init__(
-        self,
-        *,
-        app_id: str,
-        mch_id: str,
-        api_v2_key: str,
-        sign_type: Optional[str] = None,
-    ):
-        """绑定本地可信应用、商户及 V2 密钥与签名算法."""
-        self._config = Credentials(app_id, mch_id, api_v2_key, sign_type)
+    def __init__(self, *, credentials: Credentials):
+        """绑定通知接收方的 V2 签名配置."""
+        if not isinstance(credentials, Credentials):
+            raise ConfigurationError("Expected V2 credentials")
+        self._config = credentials
+        self._role: Optional[str] = None
+
+    @classmethod
+    def _for_client(cls, credentials: Credentials, role: str) -> "Notifications":
+        receiver = cls(credentials=credentials)
+        receiver._role = role
+        return receiver
 
     def parse(
         self,
@@ -129,7 +132,7 @@ class Notifications:
         Args:
             scenario: 普通支付、签约支付、退款、签解约或代扣结果。
             raw_body: 未修改的原始 XML 字节。
-            sub_mch_id: 服务商预期的子商户号，仅限普通支付和退款。
+            sub_mch_id: 服务商客户端必须提供预期子商户号，不适用于签约支付。
             sub_app_id: 预期子应用 ID，须同时提供子商户号。
 
         Returns:
@@ -139,7 +142,9 @@ class Notifications:
             WeChatPayError: 场景、签名、身份、金额或密文异常。
         """
         if (
-            scenario
+            (self._role == "partner" and sub_mch_id is None)
+            or (self._role == "merchant" and sub_mch_id is not None)
+            or scenario
             not in (
                 "payment",
                 "contract_payment",
@@ -150,7 +155,7 @@ class Notifications:
             or (
                 sub_mch_id is not None
                 and (
-                    scenario not in ("payment", "refund")
+                    scenario == "contract_payment"
                     or not isinstance(sub_mch_id, str)
                     or not MCH.fullmatch(sub_mch_id)
                 )
@@ -159,6 +164,7 @@ class Notifications:
                 sub_app_id is not None
                 and (
                     not sub_mch_id
+                    or scenario == "papay_contract"
                     or not isinstance(sub_app_id, str)
                     or not APP.fullmatch(sub_app_id)
                 )
@@ -170,7 +176,7 @@ class Notifications:
         if scenario != "refund" or "sign" in d or "sign_type" in d:
             verify(
                 d,
-                c.key,
+                c.api_v2_key,
                 (c.sign_type or "MD5") if scenario in ("payment", "refund") else "MD5",
             )
         require(
@@ -180,6 +186,8 @@ class Notifications:
         )
         if "sub_appid" in d:
             require(sub_mch_id and APP.fullmatch(d["sub_appid"]))
+        if scenario == "payment":
+            check_sub_openid(d)
         if sub_app_id is not None:
             require(d.get("sub_appid") == sub_app_id)
         if scenario != "papay_contract" or "appid" in d:
@@ -195,7 +203,7 @@ class Notifications:
                 _charge(d)
         elif scenario == "refund":
             require("req_info" in d and "result_code" not in d)
-            inner: Fields = _decrypt(d["req_info"], c.key)
+            inner: Fields = _decrypt(d["req_info"], c.api_v2_key)
             for k in ("appid", "mch_id", "sub_appid", "sub_mch_id"):
                 require(k not in inner or inner[k] == d.get(k))
                 if k in d:

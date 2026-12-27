@@ -84,7 +84,7 @@ def test_fixed_operations_by_document():
     assert {row["target"] for row in FIXED} == set(OPERATIONS) | set(v2) | set(
         retired
     ) | {ROUTE["id"]}
-    assert len(FIXED) == 446 + 41 + 2 + 1
+    assert len(FIXED) == 446 + 44 + 2 + 1
     sandbox = json.loads((SPEC / "v2-sandbox.json").read_text(encoding="utf-8"))
     assert _doc(sandbox["doc"]) == "4011984810"
     assert set(sandbox["routes"]) == {k for k, v in ROUTES.items() if v["sandbox"]}
@@ -193,7 +193,7 @@ def test_launch_and_download_documents():
             assert name.startswith("frontend.")
             owner = (
                 frontend.Frontend
-                if leaf in ("payment", "choose_wx_pay", "transfer")
+                if leaf in ("payment", "choose_wx_pay", "transfer", "medical_payment")
                 else frontend
             )
             assert callable(getattr(owner, leaf))

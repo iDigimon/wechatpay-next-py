@@ -1,32 +1,26 @@
-"""Typed session contracts shared by the generated resource trees."""
+"""Bind each V3 business API to its declared client type."""
 
-from typing import Any, Generic, Mapping, Protocol, TypeVar
+from typing import Generic, TypeVar
 
-from .download import AsyncDownloadManager, DownloadManager
+from ..exceptions import ConfigurationError
 
-
-class Executor(Protocol):
-    """Synchronous operations available to a bound resource."""
-
-    download: DownloadManager
-
-    def _execute(self, operation: str, fields: Mapping[str, Any]) -> Any: ...
-
-
-class AsyncExecutor(Protocol):
-    """Native asynchronous operations available to a bound resource."""
-
-    download: AsyncDownloadManager
-
-    async def _execute(self, operation: str, fields: Mapping[str, Any]) -> Any: ...
-
-
-_Owner = TypeVar("_Owner", Executor, AsyncExecutor)
+_Owner = TypeVar("_Owner")
 
 
 class Resource(Generic[_Owner]):
     """Bind one resource to its owning client."""
 
+    _client_type: type[_Owner]
+
     def __init__(self, client: _Owner) -> None:
-        """Keep the owning client to reuse its credentials and connection pool."""
+        """绑定已创建的客户端，复用其身份和连接池.
+
+        Args:
+            client: 与该业务类匹配的 V3 客户端。
+
+        Raises:
+            ConfigurationError: 协议或角色与业务类不匹配。
+        """
+        if not isinstance(client, self._client_type):
+            raise ConfigurationError(f"expected a {self._client_type.__name__} client")
         self._client: _Owner = client

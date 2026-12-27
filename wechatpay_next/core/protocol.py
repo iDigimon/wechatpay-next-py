@@ -96,9 +96,7 @@ def snapshot(client, operation: str, fields: dict):
     """Validate once and isolate all retry attempts from caller mutations."""
     client._check_open()
     op = OPERATIONS[operation]
-    if op["role"] != client.role or (
-        "partnerTypes" in op and client.partner_type not in op["partnerTypes"]
-    ):
+    if not client._allows(op):
         raise RequestError("operation unavailable for this identity")
     params = validate(op["params"], fields)
     if "selector" in op and op["selector"] not in params:
@@ -273,7 +271,9 @@ def decode(client, op, params, response, raw):
         from ..security import _register_certificates
 
         _register_certificates(model)
-    client.download._register(op, model, params, headers.get("Wechatpay-Timestamp"))
+    if op["id"] in ("v3.medical.orders.create", "v3.partner.medical.orders.create"):
+        client.frontend._register_medical(model, params)
+    client._download._register(op, model, params, headers.get("Wechatpay-Timestamp"))
     return model
 
 

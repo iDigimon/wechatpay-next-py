@@ -103,8 +103,8 @@ class PartnerTransactionPayer(Response):
     """PartnerTransactionPayer 响应字段.
 
     Attributes:
-        sp_openid: 付款人在服务商 AppID 下的 OpenID。可省略。
-        sub_openid: 付款人在子商户 AppID 下的 OpenID。可省略。
+        sp_openid: 付款人在服务商 AppID 下的 OpenID。可省略，最多 128 个字符。
+        sub_openid: 付款人在子商户 AppID 下的 OpenID。可省略，最多 128 个字符。
     """
 
     sp_openid: Optional[str] = None

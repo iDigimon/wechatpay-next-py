@@ -160,6 +160,15 @@ class TrustStore:
             raise SignatureError("invalid platform signature") from None
 
 
+def _check_merchant_identity(mch_id: str, merchant_serial_no: str) -> None:
+    if not isinstance(mch_id, str) or not re.fullmatch("[0-9]{1,32}", mch_id):
+        raise ConfigurationError("invalid mch_id")
+    if not isinstance(merchant_serial_no, str) or not re.fullmatch(
+        "[0-9A-F]{1,64}", merchant_serial_no
+    ):
+        raise ConfigurationError("invalid merchant_serial_no")
+
+
 class Authentication:
     """Bind a signing identity to the platform keys for one client."""
 
@@ -167,12 +176,7 @@ class Authentication:
         self, mch_id: str, merchant_serial_no: str, signer: Signer, trust: TrustStore
     ):
         """Validate fields included in the Authorization header."""
-        if not isinstance(mch_id, str) or not re.fullmatch("[0-9]{1,32}", mch_id):
-            raise ConfigurationError("invalid mch_id")
-        if not isinstance(merchant_serial_no, str) or not re.fullmatch(
-            "[0-9A-F]{1,64}", merchant_serial_no
-        ):
-            raise ConfigurationError("invalid merchant_serial_no")
+        _check_merchant_identity(mch_id, merchant_serial_no)
         self.mch_id = mch_id
         self.serial = merchant_serial_no
         self.signer = signer

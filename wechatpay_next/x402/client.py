@@ -1,7 +1,6 @@
 """独立于商户 API 的 SkillHub 开发者签名、预下单与凭证交付."""
 
 import json
-import math
 import re
 import secrets
 import time
@@ -10,10 +9,9 @@ from typing import Any, Literal, Optional
 from weakref import WeakKeyDictionary
 
 import httpx
-from typing_extensions import Self
 
 from .._generated.x402 import ROUTE
-from ..core.crypto import Signer
+from ..core.pools import PoolOwner, Pools
 from ..exceptions import (
     APIError,
     ConfigurationError,
@@ -21,7 +19,9 @@ from ..exceptions import (
     ResponseError,
     TransportError,
 )
-from .models import PaymentRequired, preorder_body
+from ._request import preorder_body
+from .credentials import Credentials
+from .models import PaymentRequired
 
 _MAX_RESPONSE = 16 * 1024
 
@@ -112,49 +112,75 @@ def _parse(response: httpx.Response, raw: bytearray) -> str:
     raise ResponseError("x402 支付凭证无效")
 
 
-class _Developer:
+class _Developer(PoolOwner):
     """仅允许向固定的预下单地址发送开发者签名."""
 
     def __init__(
         self,
-        developer_id: str,
-        pub_key_id: str,
-        developer_private_key: bytes,
-        timeout: float,
+        *,
+        credentials: Credentials,
+        timeout: float = 10.0,
+        transport: Optional[httpx.BaseTransport] = None,
+        async_transport: Optional[httpx.AsyncBaseTransport] = None,
+        http_client: Optional[httpx.Client] = None,
+        async_http_client: Optional[httpx.AsyncClient] = None,
     ) -> None:
-        for field in (developer_id, pub_key_id):
-            if (
-                not isinstance(field, str)
-                or not re.fullmatch("[!-~]+", field)
-                or re.search(r'[",\\]', field)
-            ):
-                raise ConfigurationError("x402 开发者或公钥标识无效")
-        if (
-            type(timeout) not in (int, float)
-            or not math.isfinite(timeout)
-            or timeout <= 0
-        ):
-            raise ConfigurationError("x402 超时秒数无效")
-        try:
-            self._signer = Signer(developer_private_key)
-        except ConfigurationError:
-            raise ConfigurationError("x402 开发者私钥无效") from None
+        """绑定开发者凭据，按需建立同步和异步连接.
+
+        Args:
+            credentials: 当前 SkillHub 开发者的 x402 凭据。
+            timeout: HTTPX 请求超时秒数。
+            transport: 同步传输，与 http_client 互斥。
+            async_transport: 异步传输，与 async_http_client 互斥。
+            http_client: 由调用方管理的同步 HTTPX 客户端。
+            async_http_client: 由调用方管理的异步 HTTPX 客户端。
+
+        Raises:
+            ConfigurationError: 凭据、超时或连接配置错误。
+        """
+        if not isinstance(credentials, Credentials):
+            raise ConfigurationError("x402 需要独立的开发者凭据")
+        self._pools = Pools(
+            timeout=timeout,
+            http_client=http_client,
+            async_http_client=async_http_client,
+            transport=transport,
+            async_transport=async_transport,
+        )
+        self._timeout = timeout
+        self._credentials = credentials
         self._prefix = (
             f'{ROUTE["auth"]} developer_platform="{ROUTE["developerPlatform"]}",'
-            f'developer_id="{developer_id}",pub_key_id="{pub_key_id}",'
+            f'developer_id="{credentials.developer_id}",'
+            f'pub_key_id="{credentials.pub_key_id}",'
         )
         self._lock = Lock()
         self._pending: WeakKeyDictionary[PreorderResult, tuple[str, int]] = (
             WeakKeyDictionary()
         )
 
-    def _request(self, payment_required: PaymentRequired) -> tuple[httpx.Request, int]:
+    @property
+    def role(self) -> Literal["developer"]:
+        """返回 x402 专用的开发者身份."""
+        return "developer"
+
+    @property
+    def credentials(self) -> Credentials:
+        """返回当前客户端绑定的只读开发者凭据."""
+        return self._credentials
+
+    def _request(
+        self, operation: str, payment_required: PaymentRequired
+    ) -> tuple[httpx.Request, int]:
+        self._check_open()
+        if operation != ROUTE["id"] or self.role != ROUTE["role"]:
+            raise RequestError("x402 操作无效")
         timestamp = int(time.time())
         nonce = secrets.token_hex(16)
         body, expires = preorder_body(payment_required, timestamp)
         method, path = ROUTE["method"], ROUTE["path"]
         signed = f"{method}\n{path}\n{timestamp}\n{nonce}\n".encode() + body + b"\n"
-        signature = self._signer.sign(signed)
+        signature = self._credentials._signer.sign(signed)
         authorization = (
             self._prefix
             + f'nonce_str="{nonce}",timestamp="{timestamp}",signature="{signature}"'
@@ -163,6 +189,7 @@ class _Developer:
             method,
             ROUTE["origin"] + path,
             content=body,
+            extensions={"timeout": httpx.Timeout(self._timeout).as_dict()},
             headers={
                 "Authorization": authorization,
                 "Content-Type": "application/json",
@@ -193,26 +220,13 @@ class _Developer:
                         return code
         raise RequestError("x402 支付凭证无效、已交付或已过期")
 
-    def payment_required(
+    def _payment_required(
         self,
         result: PreorderResult,
         *,
-        status: Literal[402, 200] = 402,
-        include_body: bool = False,
+        status: Literal[402, 200],
+        include_body: bool,
     ) -> httpx.Response:
-        """交付本客户端签发的有效凭证，每个结果仅能交付一次.
-
-        Args:
-            result: 当前客户端返回的原始预下单结果。
-            status: 默认返回 402，网关限制时可使用 200。
-            include_body: 同时在 JSON 正文返回同名字段。
-
-        Returns:
-            含 WeixinPay-Required 和 Cache-Control 的 HTTPX 响应。
-
-        Raises:
-            RequestError: 选项、归属或凭证状态无效。
-        """
         if (
             type(status) is not int
             or status not in (402, 200)
@@ -228,65 +242,17 @@ class _Developer:
 
 
 class Client(_Developer):
-    """绑定单个 SkillHub 开发者的同步客户端."""
+    """为同步和异步订单实体共享开发者身份与一次性交付记录."""
 
-    def __init__(
-        self,
-        *,
-        developer_id: str,
-        pub_key_id: str,
-        developer_private_key: bytes,
-        timeout: float = 10.0,
-        transport: Optional[httpx.BaseTransport] = None,
-    ) -> None:
-        """建立独立开发者会话.
-
-        Args:
-            developer_id: SkillHub 开发者标识。
-            pub_key_id: 开发者公钥标识。
-            developer_private_key: 开发者专用 RSA 2048 位 PEM 私钥。
-            timeout: HTTPX 超时秒数。
-            transport: 可信同步传输，供离线测试注入。
-
-        Raises:
-            ConfigurationError: 凭据或超时配置错误。
-        """
-        super().__init__(developer_id, pub_key_id, developer_private_key, timeout)
-        self._http = httpx.Client(transport=transport, timeout=timeout, trust_env=False)
-
-    def __enter__(self) -> Self:
-        """进入同步会话."""
-        self._http.__enter__()
-        return self
-
-    def __exit__(self, *args: Any) -> None:
-        """退出同步会话."""
-        self.close()
-
-    def close(self) -> None:
-        """释放客户端连接."""
-        self._http.close()
-
-    def preorder(self, *, payment_required: PaymentRequired) -> PreorderResult:
-        """用普通下单已取得的支付信息申请一次性凭证.
-
-        Args:
-            payment_required: 包含技能信息、支付类型、模式、截止时间和商品列表。
-
-        Returns:
-            有效期内可由原客户端交付一次的预下单结果。
-
-        Raises:
-            RequestError: 参数无效或会话已关闭。
-            X402APIError: 预下单接口返回错误。
-            ResponseError: 应答或凭证无效。
-            TransportError: 传输失败，不自动重试。
-        """
-        if self._http.is_closed:
-            raise RequestError("x402 客户端已关闭")
-        request, expires = self._request(payment_required)
+    def _execute(
+        self, operation: str, payment_required: PaymentRequired
+    ) -> PreorderResult:
+        request, expires = self._request(operation, payment_required)
+        http = self._pools.sync()
         try:
-            response = self._http.send(request, stream=True, follow_redirects=False)
+            response = http.send(
+                request, stream=True, follow_redirects=False, auth=None
+            )
             try:
                 _check_response(response)
                 raw = bytearray()
@@ -300,70 +266,14 @@ class Client(_Developer):
             raise TransportError("x402 预下单传输失败") from None
         return self._issue(_parse(response, raw), expires)
 
-
-class AsyncClient(_Developer):
-    """绑定单个 SkillHub 开发者的异步客户端."""
-
-    def __init__(
-        self,
-        *,
-        developer_id: str,
-        pub_key_id: str,
-        developer_private_key: bytes,
-        timeout: float = 10.0,
-        transport: Optional[httpx.AsyncBaseTransport] = None,
-    ) -> None:
-        """建立独立开发者会话.
-
-        Args:
-            developer_id: SkillHub 开发者标识。
-            pub_key_id: 开发者公钥标识。
-            developer_private_key: 开发者专用 RSA 2048 位 PEM 私钥。
-            timeout: HTTPX 超时秒数。
-            transport: 可信异步传输，供离线测试注入。
-
-        Raises:
-            ConfigurationError: 凭据或超时配置错误。
-        """
-        super().__init__(developer_id, pub_key_id, developer_private_key, timeout)
-        self._http = httpx.AsyncClient(
-            transport=transport, timeout=timeout, trust_env=False
-        )
-
-    async def __aenter__(self) -> Self:
-        """进入异步会话."""
-        await self._http.__aenter__()
-        return self
-
-    async def __aexit__(self, *args: Any) -> None:
-        """退出异步会话."""
-        await self.aclose()
-
-    async def aclose(self) -> None:
-        """释放客户端连接."""
-        await self._http.aclose()
-
-    async def preorder(self, *, payment_required: PaymentRequired) -> PreorderResult:
-        """用普通下单已取得的支付信息申请一次性凭证.
-
-        Args:
-            payment_required: 包含技能信息、支付类型、模式、截止时间和商品列表。
-
-        Returns:
-            有效期内可由原客户端交付一次的预下单结果。
-
-        Raises:
-            RequestError: 参数无效或会话已关闭。
-            X402APIError: 预下单接口返回错误。
-            ResponseError: 应答或凭证无效。
-            TransportError: 传输失败，不自动重试。
-        """
-        if self._http.is_closed:
-            raise RequestError("x402 客户端已关闭")
-        request, expires = self._request(payment_required)
+    async def _aexecute(
+        self, operation: str, payment_required: PaymentRequired
+    ) -> PreorderResult:
+        request, expires = self._request(operation, payment_required)
+        http = self._pools.asynchronous()
         try:
-            response = await self._http.send(
-                request, stream=True, follow_redirects=False
+            response = await http.send(
+                request, stream=True, follow_redirects=False, auth=None
             )
             try:
                 _check_response(response)

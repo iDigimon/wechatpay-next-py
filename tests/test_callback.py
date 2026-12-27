@@ -77,8 +77,15 @@ def _delivery(case, config, signing_key, *, damage=False):
     return _sign(raw, signing_key), raw
 
 
-def _case(scenario):
-    return copy.deepcopy(next(case for case in CASES if case["scenario"] == scenario))
+def _case(scenario, event=None):
+    return copy.deepcopy(
+        next(
+            case
+            for case in CASES
+            if case["scenario"] == scenario
+            and (event is None or case["envelope"]["event_type"] == event)
+        )
+    )
 
 
 def test_callback_coverage():
@@ -136,6 +143,130 @@ def test_trusted_recipient(config, signing_key):
         args = _delivery(_case(scenario), config, signing_key)
         with pytest.raises(ResponseError):
             Notifications(**dict(config, mch_id="9000000000")).parse(scenario, *args)
+
+
+@pytest.mark.parametrize("scenario", ["partner_payment", "partner_ecommerce_payment"])
+def test_partner_payment_payer_app(scenario, config, signing_key):
+    case = _case(scenario)
+    payment = case["plaintext"]
+    receiver = Notifications(**config, app_id=APP).for_sub_merchant(
+        payment["sub_mchid"]
+    )
+    payment["payer"]["sub_openid"] = "synthetic-sub-user"
+    payment.pop("sub_appid", None)
+    with pytest.raises(ResponseError):
+        receiver.parse(scenario, *_delivery(case, config, signing_key))
+
+    payment["sub_appid"] = "wxsub"
+    receiver.parse(scenario, *_delivery(case, config, signing_key))
+    del payment["payer"]["sub_openid"]
+    receiver.parse(scenario, *_delivery(case, config, signing_key))
+
+
+@pytest.mark.parametrize("scenario", ["pay_score_order", "partner_pay_score_order"])
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"paid_amount": 1, "paying_amount": 399},
+        {"paid_amount": 401},
+        {"paying_amount": 1},
+        {"total_amount": 401, "paid_amount": 401},
+    ],
+)
+def test_pay_score_collection_mismatch(scenario, changes, config, signing_key):
+    case = _case(scenario, "PAYSCORE.USER_PAID")
+    collection = case["plaintext"]["collection"]
+    collection.pop("details")
+    collection.update(changes)
+    with pytest.raises(ResponseError):
+        Notifications(**config, app_id=APP).parse(
+            scenario, *_delivery(case, config, signing_key)
+        )
+
+
+@pytest.mark.parametrize("scenario", ["pay_score_order", "partner_pay_score_order"])
+def test_pay_score_collection_presence(scenario, config, signing_key):
+    receiver = Notifications(**config, app_id=APP)
+    case = _case(scenario, "PAYSCORE.USER_PAID")
+    order = case["plaintext"]
+    total = order.pop("total_amount")
+    receiver.parse(scenario, *_delivery(case, config, signing_key))
+
+    collection = order.pop("collection")
+    with pytest.raises(ResponseError):
+        receiver.parse(scenario, *_delivery(case, config, signing_key))
+    order["total_amount"] = total
+    with pytest.raises(ResponseError):
+        receiver.parse(scenario, *_delivery(case, config, signing_key))
+    order["total_amount"] = 0
+    order["post_discounts"][0]["amount"] = order["post_payments"][0]["amount"]
+    receiver.parse(scenario, *_delivery(case, config, signing_key))
+    order.pop("total_amount")
+    with pytest.raises(ResponseError):
+        receiver.parse(scenario, *_delivery(case, config, signing_key))
+
+    confirmed = _case(scenario, "PAYSCORE.USER_CONFIRM")
+    confirmed["plaintext"]["collection"] = collection
+    with pytest.raises(ResponseError):
+        receiver.parse(scenario, *_delivery(confirmed, config, signing_key))
+
+
+@pytest.mark.parametrize("scenario", ["pay_score_order", "partner_pay_score_order"])
+@pytest.mark.parametrize(
+    "change", ["post_payments", "post_discounts", "too_much", "zero", "description"]
+)
+def test_pay_score_paid_details(scenario, change, config, signing_key):
+    case = _case(scenario, "PAYSCORE.USER_PAID")
+    data = case["plaintext"]
+    if change == "zero":
+        data.pop("collection")
+        data["total_amount"] = 0
+    elif change == "too_much":
+        data["collection"]["details"][0]["amount"] += 1
+    elif change == "description":
+        data["state_description"] = "USER_CONFIRM"
+    else:
+        data[change][0]["amount"] += 1
+    with pytest.raises(ResponseError):
+        Notifications(**config, app_id=APP).parse(
+            scenario, *_delivery(case, config, signing_key)
+        )
+
+
+@pytest.mark.parametrize(
+    ("event", "required"),
+    [
+        ("PAYSCORE.USER_PAID", "notify_url"),
+        ("PAYSCORE.USER_CONFIRM", "state_description"),
+    ],
+)
+def test_pay_score_event_fields(event, required, config, signing_key):
+    receiver = Notifications(**config, app_id=APP)
+    direct = _case("pay_score_order", event)
+    del direct["plaintext"][required]
+    with pytest.raises(ResponseError):
+        receiver.parse("pay_score_order", *_delivery(direct, config, signing_key))
+    scenario = "partner_pay_score_order"
+    partner = _case(scenario, event)
+    data = partner["plaintext"]
+    data.pop(required, None)
+    receiver = receiver.for_sub_merchant(data["sub_mchid"])
+    receiver.parse(scenario, *_delivery(partner, config, signing_key))
+    data.pop("sub_appid")
+    with pytest.raises(ResponseError):
+        receiver.parse(scenario, *_delivery(partner, config, signing_key))
+
+
+@pytest.mark.parametrize("scenario", ["pay_score_order", "partner_pay_score_order"])
+def test_pay_score_risk_limit(scenario, config, signing_key):
+    receiver = Notifications(**config, app_id=APP)
+    case = _case(scenario, "PAYSCORE.USER_PAID")
+    data = case["plaintext"]
+    data["risk_fund"]["amount"] = data["total_amount"] - 1
+    with pytest.raises(ResponseError):
+        receiver.parse(scenario, *_delivery(case, config, signing_key))
+    data["risk_fund"]["name"] = "ESTIMATE_ORDER_COST"
+    receiver.parse(scenario, *_delivery(case, config, signing_key))
 
 
 def test_envelope_and_state(config, signing_key):
@@ -337,3 +468,16 @@ def test_example_checks_local_order(config, signing_key):
     for order, amount in [(number + "X", total), (number, total + 1)]:
         with pytest.raises(ValueError, match="local order"):
             verify_payment(receiver, *delivery, number=order, total=amount)
+
+
+@pytest.mark.parametrize("scenario", ["partner_combine", "partner_ecommerce_combine"])
+def test_combined_notification_requires_bound_merchant(config, signing_key, scenario):
+    receiver = Notifications(**config, app_id=APP)
+    case = _case(scenario)
+    assert (
+        receiver.parse(scenario, *_delivery(case, config, signing_key)).scenario
+        == scenario
+    )
+    case["plaintext"]["sub_orders"][0]["mchid"] = "1900000222"
+    with pytest.raises(ResponseError):
+        receiver.parse(scenario, *_delivery(case, config, signing_key))

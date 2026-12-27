@@ -72,7 +72,7 @@ class EcommerceSettleInfo(TypedDict):
 
     Attributes:
         profit_sharing: 指定分账后才可传补差金额。选填。
-        subsidy_amount: 本单最大补差金额，单位分，范围 1 至 500000。合单在每个商品单指定。选填。
+        subsidy_amount: 本单最大补差金额，单位分。仅在 profit_sharing 为 true 时可填写。合单在每个商品单指定。选填，范围 1 至 500000。
     """
 
     profit_sharing: NotRequired[bool]

@@ -20,9 +20,14 @@ from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 from wechatpay_next._generated.operations import OPERATIONS
 from wechatpay_next.core.crypto import Authentication, Signer, TrustStore
-from wechatpay_next.core.download import AsyncDownloadManager, DownloadManager
+from wechatpay_next.core.download import (
+    _DOWNLOAD_SOURCES,
+    AsyncDownloadManager,
+    DownloadManager,
+)
 from wechatpay_next.exceptions import (
     APIError,
+    ConfigurationError,
     RequestError,
     ResponseError,
     SignatureError,
@@ -54,17 +59,18 @@ def auth():
 
 
 def _manager(client, auth):
+    asynchronous = isinstance(client, httpx.AsyncClient)
     owner = SimpleNamespace(
-        _http=client,
+        _pools=(
+            SimpleNamespace(asynchronous=lambda: client)
+            if asynchronous
+            else SimpleNamespace(sync=lambda: client)
+        ),
         _auth=auth[0],
         _check_open=lambda: None,
         mch_id=auth[0].mch_id,
     )
-    return (
-        AsyncDownloadManager
-        if isinstance(client, httpx.AsyncClient)
-        else DownloadManager
-    )(owner)
+    return (AsyncDownloadManager if asynchronous else DownloadManager)(owner)
 
 
 def _register(manager, op_id, data, params=None, timestamp=None):
@@ -80,6 +86,39 @@ def _metadata(content, path=_BILL):
         "hash_type": "SHA1",
         "hash_value": hashlib.sha1(content).hexdigest(),
     }
+
+
+def test_download_sources_match_independent_catalog():
+    launches = _INVOICE.with_name("catalog-launches.jsonl").read_text("utf-8")
+    sources = {
+        (row["via"], row["target"].removeprefix("download."))
+        for row in map(json.loads, launches.splitlines())
+        if "via" in row
+    }
+    assert set(_DOWNLOAD_SOURCES.items()) == sources
+    assert _DOWNLOAD_SOURCES.keys() <= OPERATIONS.keys()
+
+
+def test_shared_bill_model_does_not_authorize_other_products(auth):
+    def handler(request):
+        pytest.fail("wrong source reached transport")
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as http:
+        manager = _manager(http, auth)
+        plain = _register(manager, "v3.partner.bills.trade", _metadata(b"x"))
+        platform = _register(
+            manager, "v3.partner.ecommerce.bills.trade", _metadata(b"x")
+        )
+        assert type(plain) is type(platform)
+        with pytest.raises(RequestError):
+            manager.ecommerce_bill(plain)
+        with pytest.raises(RequestError):
+            manager.bill(platform)
+        unknown = plain.model_copy()
+        op = dict(OPERATIONS["v3.partner.bills.trade"], id="v3.partner.bills.unknown")
+        manager._register(op, unknown, {}, None)
+        with pytest.raises(RequestError):
+            manager.bill(unknown)
 
 
 def _verify_get(request, public_key, target):
@@ -359,18 +398,19 @@ def test_bad_download(auth, tmp_path, case):
         assert not list(tmp_path.iterdir())
 
 
-@pytest.mark.parametrize("asynchronous", [False, True])
-def test_bill_end_to_end(asynchronous, tmp_path):
-    """Follow a signed application result and its dynamic URL through public clients."""
-    from wechatpay_next import AsyncClient, Client, ConfigurationError
+@pytest.fixture
+def bill_service():
+    """Use independent mock transports to observe which pool handled each leg."""
+    from wechatpay_next import V3Credentials
 
     merchant = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     platform = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    path = tmp_path / "verified.csv"
     payload = b"row1\nrow2\n"
     raw = json.dumps(_metadata(payload)).encode()
+    calls = []
 
-    def handler(request):
+    def handler(request, asynchronous):
+        calls.append((asynchronous, request.url.path))
         if request.url.path == "/v3/bill/tradebill":
             timestamp = str(int(time.time()))
             message = f"{timestamp}\nbillnonce\n".encode() + raw + b"\n"
@@ -388,49 +428,141 @@ def test_bill_end_to_end(asynchronous, tmp_path):
         _verify_get(request, merchant.public_key(), _BILL)
         return httpx.Response(200, content=gzip.compress(payload))
 
-    config = {
-        "mch_id": "1900000001",
-        "merchant_serial_no": "FA",
-        "merchant_private_key": merchant.private_bytes(
+    async def async_handler(request):
+        return handler(request, True)
+
+    credentials = V3Credentials(
+        mch_id="1900000001",
+        merchant_serial_no="FA",
+        merchant_private_key=merchant.private_bytes(
             serialization.Encoding.PEM,
             serialization.PrivateFormat.PKCS8,
             serialization.NoEncryption(),
         ),
-        "platform_keys": {
+        platform_keys={
             "PUB_KEY_ID_01": platform.public_key().public_bytes(
                 serialization.Encoding.PEM,
                 serialization.PublicFormat.SubjectPublicKeyInfo,
             ),
         },
-        "transport": httpx.MockTransport(handler),
+    )
+    config = {
+        "credentials": credentials,
+        "transport": httpx.MockTransport(lambda request: handler(request, False)),
+        "async_transport": httpx.MockTransport(async_handler),
     }
+    return config, payload, calls
+
+
+@pytest.mark.parametrize("asynchronous", [False, True])
+def test_bill_end_to_end(asynchronous, tmp_path, bill_service):
+    """Follow a signed application result and its dynamic URL through public clients."""
+    from wechatpay_next import Client
+    from wechatpay_next.aio_api.marketing.favor.stock import StockAPI as AsyncStockAPI
+    from wechatpay_next.aio_api.pay.bill import BillAPI as AsyncBillAPI
+    from wechatpay_next.api.marketing.favor.stock import StockAPI
+    from wechatpay_next.api.pay.bill import BillAPI
+
+    config, payload, calls = bill_service
+    path = tmp_path / "verified.csv"
 
     async def run():
-        async with AsyncClient(**config) as client:
-            result = await client.bill.trade_bill(
-                bill_date="2026-11-01", tar_type="GZIP"
-            )
-            assert await client.download.bill(result) == payload
-            assert await client.bill.download(result) == payload
+        async with Client(**config) as client:
+            bills = AsyncBillAPI(client)
+            result = await bills.apply_trade(bill_date="2026-11-01", tar_type="GZIP")
+            assert await AsyncBillAPI(client).download(result) == payload
+            async with Client(**config) as other:
+                with pytest.raises(RequestError):
+                    await AsyncBillAPI(other).download(result)
             with pytest.raises(RequestError):
-                await client.marketing.favor.stocks.download_to_file(result, path)
-            assert await client.bill.download_to_file(result, path) == len(payload)
+                await AsyncStockAPI(client).download_to_file(result, path)
+            assert await bills.download_to_file(result, path) == len(payload)
         with pytest.raises(ConfigurationError):
-            await client.download.bill(result)
+            await bills.download(result)
 
     if asynchronous:
         asyncio.run(run())
     else:
         with Client(**config) as client:
-            result = client.bill.trade_bill(bill_date="2026-11-01", tar_type="GZIP")
-            assert client.download.bill(result) == payload
-            assert client.bill.download(result) == payload
+            bills = BillAPI(client)
+            result = bills.apply_trade(bill_date="2026-11-01", tar_type="GZIP")
+            assert BillAPI(client).download(result) == payload
+            with Client(**config) as other, pytest.raises(RequestError):
+                BillAPI(other).download(result)
             with pytest.raises(RequestError):
-                client.marketing.favor.stocks.download_to_file(result, path)
-            assert client.bill.download_to_file(result, path) == len(payload)
+                StockAPI(client).download_to_file(result, path)
+            assert bills.download_to_file(result, path) == len(payload)
         with pytest.raises(ConfigurationError):
-            client.download.bill(result)
+            bills.download(result)
     assert path.read_bytes() == payload
+    assert calls == [
+        (asynchronous, "/v3/bill/tradebill"),
+        (asynchronous, "/v3/billdownload/file"),
+        (asynchronous, "/v3/billdownload/file"),
+    ]
+
+
+@pytest.mark.parametrize("issue_async", [False, True])
+def test_bill_grants_cross_io_only_within_one_client(
+    issue_async, tmp_path, bill_service
+):
+    """The signed result belongs to the client even when both HTTP pools are shared."""
+    from wechatpay_next import Client
+    from wechatpay_next.aio_api.pay.bill import BillAPI as AsyncBillAPI
+    from wechatpay_next.api.pay.bill import BillAPI
+
+    config, payload, calls = bill_service
+    path = tmp_path / "bill.csv"
+
+    async def exercise(options):
+        async with Client(**options) as owner, Client(**options) as other:
+            with pytest.raises(ConfigurationError):
+                AsyncDownloadManager(other, share=owner._download)
+            issuer = AsyncBillAPI(owner) if issue_async else BillAPI(owner)
+            receiver = BillAPI if issue_async else AsyncBillAPI
+            result = issuer.apply_trade(bill_date="2026-11-01", tar_type="GZIP")
+            if issue_async:
+                result = await result
+
+            async def download(method, *args, **limits):
+                value = method(*args, **limits)
+                return value if issue_async else await value
+
+            bills = receiver(owner)
+            with pytest.raises(RequestError):
+                await download(receiver(other).download, result)
+            with pytest.raises(RequestError):
+                await download(bills.download, result.model_copy())
+            with pytest.raises(ResponseError):
+                await download(bills.download_to_file, result, path, max_output_bytes=1)
+            assert not path.exists()
+            assert await download(bills.download, result) == payload
+            assert await download(bills.download_to_file, result, path) == len(payload)
+            result.download_url += "&extra=1"
+            with pytest.raises(RequestError):
+                await download(bills.download, result)
+        with pytest.raises(ConfigurationError):
+            await download(bills.download, result)
+
+    async def run():
+        with httpx.Client(transport=config["transport"]) as sync:
+            async with httpx.AsyncClient(transport=config["async_transport"]) as aio:
+                await exercise(
+                    {
+                        "credentials": config["credentials"],
+                        "http_client": sync,
+                        "async_http_client": aio,
+                    }
+                )
+                assert not sync.is_closed and not aio.is_closed
+
+    asyncio.run(run())
+    assert path.read_bytes() == payload
+    assert (
+        calls
+        == [(issue_async, "/v3/bill/tradebill")]
+        + [(not issue_async, "/v3/billdownload/file")] * 3
+    )
 
 
 def test_cancel_file_waits_for_worker_and_discards_partial_output(

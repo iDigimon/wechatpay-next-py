@@ -5,11 +5,10 @@ import base64
 import copy
 import inspect
 import json
-import keyword
+import pkgutil
 import re
 import time
-from functools import cached_property
-from operator import attrgetter
+from importlib import import_module
 from pathlib import Path
 from unittest.mock import Mock
 from urllib.parse import parse_qsl, urlencode
@@ -21,8 +20,6 @@ from cryptography.hazmat.primitives.asymmetric import padding, rsa
 
 from wechatpay_next import (
     APIError,
-    AsyncClient,
-    AsyncPartnerClient,
     Client,
     ConfigurationError,
     PartnerClient,
@@ -30,9 +27,17 @@ from wechatpay_next import (
     ResponseError,
     SignatureError,
     TransportError,
+    V3Credentials,
     __version__,
 )
 from wechatpay_next._generated.operations import OPERATIONS
+from wechatpay_next.aio_api.pay.order import OrderAPI as AsyncOrderAPI
+from wechatpay_next.aio_api.transfer.order import OrderAPI as AsyncTransferAPI
+from wechatpay_next.api.marketing.partnership import PartnershipAPI
+from wechatpay_next.api.merchant.service.image import ImageAPI
+from wechatpay_next.api.pay.order import OrderAPI, PartnerOrderAPI
+from wechatpay_next.api.pay.refund import RefundAPI
+from wechatpay_next.api.transfer.order import OrderAPI as TransferAPI
 from wechatpay_next.core.resource import Resource
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -48,19 +53,26 @@ MCH = "1900000001"
 APP = "wx0000000000000001"
 
 
+ENTRIES = json.loads((FIXTURES / "v3-entities.json").read_text())
+
+
 def public_path(contract):
     """Resolve the independent consumer contract without reading SDK metadata."""
-    parts = []
-    for segment in contract["name"].split("."):
-        name = re.sub(r"(?<!^)(?=[A-Z])", "_", segment).lower()
-        parts.append(name + "_" if keyword.iskeyword(name) else name)
-    return ".".join(parts)
+    return ENTRIES[contract["id"]]
+
+
+def bind(client, path, asynchronous=False):
+    """Choose the API by module independently from the role client."""
+    folder = "aio_api" if asynchronous else "api"
+    module, cls, action = path.rsplit(".", 2)
+    entity = getattr(import_module(f"wechatpay_next.{folder}.{module}"), cls)
+    return getattr(entity(client), action)
 
 
 def test_inventory():
     assert len(ROUTES) == 805
     assert len(OPERATIONS) == len(CONTRACTS) == 446
-    assert OPERATIONS.keys() == CONTRACTS.keys()
+    assert OPERATIONS.keys() == CONTRACTS.keys() == ENTRIES.keys()
     assert {(r["id"], r["variant"]) for r in ROUTES} == {
         (k, v) for k, c in CONTRACTS.items() for v in c["variants"]
     }
@@ -83,51 +95,58 @@ def test_inventory():
             assert op.get(field) == c.get(field), (identifier, field)
 
 
-@pytest.mark.parametrize("role,roots", [("merchant", 19), ("partner", 33)])
 @pytest.mark.parametrize("asynchronous", [False, True])
-def test_resource_tree(sessions, role, roots, asynchronous):
-    """Compare all public URL prefixes and callable resources to the contract."""
-    paths = {public_path(c) for c in CONTRACTS.values() if c["role"] == role}
+def test_entities(sessions, asynchronous):
+    """Verify both exported surfaces, including every bound download."""
+    get, handler, *_ = sessions
+    handler.reset_mock()
+    folder = "aio_api" if asynchronous else "api"
+    root = import_module(f"wechatpay_next.{folder}")
+    roles = {public_path(c): c["role"] for c in CONTRACTS.values()}
     for line in (FIXTURES / "catalog-launches.jsonl").read_text().splitlines():
         row = json.loads(line)
-        if row["source"] == role and "via" in row:
-            paths.add(row["entry"])
+        if "via" in row:
+            roles[row["entry"]] = row["source"]
             if row["target"] != "download.invoice":
-                paths.add(row["entry"] + "_to_file")
+                roles[row["entry"] + "_to_file"] = row["source"]
+    assert len(roles) == 426 + 15
+    paths = set()
+    modules = set()
+    for info in pkgutil.walk_packages(root.__path__, root.__name__ + "."):
+        if info.ispkg:
+            continue
+        module = import_module(info.name)
+        name = info.name.removeprefix(root.__name__ + ".")
+        modules.add(name)
+        assert set(module.__all__) == {
+            cls
+            for cls, obj in vars(module).items()
+            if inspect.isclass(obj) and obj.__module__ == info.name
+        }
+        for cls in module.__all__:
+            entity = getattr(module, cls)
+            assert issubclass(entity, Resource)
+            actions = {key for key in dir(entity) if not key.startswith("_")}
+            assert actions
+            for key in actions:
+                path = f"{name}.{cls}.{key}"
+                role = roles[path]
+                client = get(role, None)
+                bound = entity(client)
+                assert bound._client is client and not callable(bound)
+                assert inspect.iscoroutinefunction(getattr(bound, key)) == asynchronous
+                paths.add(path)
+            wrong = "merchant" if role == "partner" else "partner"
+            with pytest.raises(ConfigurationError):
+                entity(get(wrong, None))
 
-    client = sessions[0](role, None, asynchronous)
-    root_keys = {
-        key
-        for key, value in inspect.getmembers(type(client))
-        if isinstance(value, cached_property)
-    }
-    assert len(root_keys) == roots
-    assert root_keys == {path.split(".")[0] for path in paths}
-
-    def check(parent, prefix):
-        target = attrgetter(prefix)(client)
-        assert callable(target) == (prefix in paths), prefix
-        if isinstance(target, Resource):
-            assert target is attrgetter(prefix)(client)
-            assert target._client is client
-            children = {
-                path[len(prefix) + 1 :].split(".")[0]
-                for path in paths
-                if path.startswith(prefix + ".")
-            }
-            assert children == {key for key in dir(target) if not key.startswith("_")}
-            for key in children:
-                check(target, f"{prefix}.{key}")
-        else:
-            assert inspect.ismethod(target) and target.__self__ is parent
-            assert inspect.iscoroutinefunction(target) == asynchronous
-
-    for key in root_keys:
-        check(client, key)
+    assert paths == roles.keys()
+    assert len(modules) == 81
+    handler.assert_not_called()
 
 
 def test_shared_methods_reject_ambiguous_identifiers(sessions):
-    get, handler, *_ = sessions
+    get, handler, _, _, run = sessions
     grouped = {}
     for contract in CONTRACTS.values():
         key = (contract["role"], public_path(contract))
@@ -140,12 +159,12 @@ def test_shared_methods_reject_ambiguous_identifiers(sessions):
         both = {**left["params"], **right["params"]}
         neither = {k: v for k, v in left["params"].items() if k in right["params"]}
         for asynchronous in (False, True):
-            client = get(role, left.get("partnerType"), asynchronous)
-            method = attrgetter(path)(client)
+            client = get(role, left.get("partnerType"))
+            method = bind(client, path, asynchronous)
             for params in (both, neither):
                 with pytest.raises(RequestError):
                     if asynchronous:
-                        asyncio.run(method(**params))
+                        run(method(**params))
                     else:
                         method(**params)
     handler.assert_not_called()
@@ -171,7 +190,7 @@ def credentials():
             )
         },
     }
-    return config, private.public_key(), platform
+    return {"credentials": V3Credentials(**config)}, private.public_key(), platform
 
 
 def signed(key, data, status=200, offset=0):
@@ -263,43 +282,44 @@ def sessions(credentials):
     def respond(request):
         return handler(request)
 
-    def get(role, category, async_):
-        key = (role, category, async_)
+    def get(role, category):
+        key = (role, category)
         if key not in clients:
-            options = dict(config, transport=httpx.MockTransport(respond))
+            options = dict(
+                config,
+                transport=httpx.MockTransport(respond),
+                async_transport=httpx.MockTransport(respond),
+            )
             if role == "partner":
                 options["partner_type"] = category
-                cls = AsyncPartnerClient if async_ else PartnerClient
+                cls = PartnerClient
             else:
-                cls = AsyncClient if async_ else Client
+                cls = Client
             clients[key] = cls(**options)
         return clients[key]
 
-    yield get, handler, merchant, platform
-    for (_, _, async_), client in clients.items():
-        if async_:
-            asyncio.run(client.aclose())
-        else:
-            client.close()
+    loop = asyncio.new_event_loop()
+    try:
+        yield get, handler, merchant, platform, loop.run_until_complete
+    finally:
+        for client in clients.values():
+            loop.run_until_complete(client.aclose())
+        loop.close()
 
 
 @pytest.mark.parametrize(
     "row", ROUTES, ids=lambda row: row["id"] + "-" + row["variant"]
 )
 def test_wire(row, sessions):
-    get, handler, merchant, platform = sessions
+    get, handler, merchant, platform, run = sessions
     contract = CONTRACTS[row["id"]]
-    method = attrgetter(public_path(contract))
-
-    def resolve(async_):
-        return method(get(contract["role"], row.get("partnerType"), async_))
-
-    sync, async_method = resolve(False), resolve(True)
-    sync_fn = sync if inspect.ismethod(sync) else sync.__call__
-    async_fn = async_method if inspect.ismethod(async_method) else async_method.__call__
-    assert inspect.iscoroutinefunction(async_fn)
-    assert inspect.signature(sync_fn) == inspect.signature(async_fn)
-    assert sync_fn.__doc__ == async_fn.__doc__
+    client = get(contract["role"], row.get("partnerType"))
+    sync = bind(client, public_path(contract))
+    async_method = bind(client, public_path(contract), True)
+    assert sync.__self__._client is async_method.__self__._client
+    assert inspect.iscoroutinefunction(async_method)
+    assert inspect.signature(sync) == inspect.signature(async_method)
+    assert sync.__doc__ == async_method.__doc__
     fields = copy.deepcopy(row["params"])
     if "multipart" in row:
         fields["file"] = base64.b64decode(fields["file"])
@@ -314,7 +334,7 @@ def test_wire(row, sessions):
         response = signed(platform, expected, contract["status"])
     failure = row["failure"]
     handler.reset_mock()
-    for call in (lambda: sync(**fields), lambda: asyncio.run(async_method(**fields))):
+    for call in (lambda: sync(**fields), lambda: run(async_method(**fields))):
         handler.return_value = httpx.Response(
             response.status_code, headers=response.headers, content=response.content
         )
@@ -335,7 +355,7 @@ def test_wire(row, sessions):
 
 def test_rejections(sessions):
     get, handler, *_ = sessions
-    client = get("merchant", None, False)
+    client = get("merchant", None)
     handler.reset_mock()
     for params in (
         {},
@@ -345,32 +365,30 @@ def test_rejections(sessions):
         {"out_trade_no": "abc", "mchid": "12"},
     ):
         with pytest.raises(RequestError):
-            client.pay.transactions(**params)
+            OrderAPI(client).query(**params)
     for amount in (True, 1.2, "1", -1, 0):
         with pytest.raises(RequestError):
-            client.pay.transactions.native(
+            OrderAPI(client).native(
                 out_trade_no="test01",
                 description="测试",
                 notify_url="https://example.org/pay",
                 amount={"total": amount},
             )
     with pytest.raises(RequestError):
-        client.refund.domestic.refunds.create(
+        RefundAPI(client).create(
             out_trade_no="abc",
             out_refund_no="REF1",
             amount={"total": 10, "refund": 11, "currency": "CNY"},
         )
     with pytest.raises(RequestError):
-        get("partner", "platform", False).pay.partner.transactions.native(
-            **ROUTES[3]["params"]
-        )
+        PartnerOrderAPI(get("partner", "platform")).native(**ROUTES[3]["params"])
     assert not hasattr(client, "ecommerce")
     handler.assert_not_called()
 
 
 def test_verification_and_redaction(sessions):
-    get, handler, _, platform = sessions
-    client = get("merchant", None, False)
+    get, handler, _, platform, _ = sessions
+    client = get("merchant", None)
     good = ROUTES[0]["success"]
     tampered = signed(platform, good)
     tampered.headers["Wechatpay-Nonce"] = "other"
@@ -386,7 +404,7 @@ def test_verification_and_redaction(sessions):
             response.status_code, headers=response.headers, content=response.content
         )
         with pytest.raises(SignatureError):
-            client.pay.transactions(**ROUTES[0]["params"])
+            OrderAPI(client).query(**ROUTES[0]["params"])
     for value in (
         dict(good, mchid="1001"),
         dict(good, out_trade_no="different"),
@@ -394,7 +412,7 @@ def test_verification_and_redaction(sessions):
     ):
         handler.return_value = signed(platform, value)
         with pytest.raises(ResponseError) as error:
-            client.pay.transactions(**ROUTES[0]["params"])
+            OrderAPI(client).query(**ROUTES[0]["params"])
         assert "private data" not in str(error.value)
 
 
@@ -410,19 +428,17 @@ def test_external_pool_and_retry_policy(credentials):
 
     with httpx.Client(transport=httpx.MockTransport(handle)) as http:
         with Client(http_client=http, max_retries=1, **config) as client:
-            assert (
-                client.pay.transactions(**ROUTES[0]["params"]).trade_state == "NOTPAY"
-            )
+            assert OrderAPI(client).query(**ROUTES[0]["params"]).trade_state == "NOTPAY"
             assert (
                 calls[0].headers["Authorization"] != calls[1].headers["Authorization"]
             )
             with pytest.raises(TransportError) as error:
-                client.pay.transactions.native(**ROUTES[3]["params"])
+                OrderAPI(client).native(**ROUTES[3]["params"])
             assert "secret" not in str(error.value)
             assert len(calls) == 3
         assert not http.is_closed
         with pytest.raises(ConfigurationError):
-            client.pay.transactions(**ROUTES[0]["params"])
+            OrderAPI(client).query(**ROUTES[0]["params"])
 
 
 @pytest.mark.parametrize(
@@ -436,16 +452,16 @@ def test_external_pool_and_retry_policy(credentials):
     ],
 )
 def test_inconsistent_success(sessions, amount):
-    get, handler, _, platform = sessions
+    get, handler, _, platform, _ = sessions
     row = ROUTES[1]
     handler.return_value = signed(platform, dict(row["success"], amount=amount))
     with pytest.raises(ResponseError):
-        get("merchant", None, False).pay.transactions(**row["params"])
+        OrderAPI(get("merchant", None)).query(**row["params"])
 
 
 def test_refund_accounting(sessions):
-    get, handler, _, platform = sessions
-    client = get("merchant", None, False)
+    get, handler, _, platform, _ = sessions
+    client = get("merchant", None)
     row = next(r for r in ROUTES if r["id"] == "v3.refunds.create")
     fields = copy.deepcopy(row["params"])
     fields["amount"]["from_"] = [{"account": "AVAILABLE", "amount": 50}]
@@ -459,7 +475,7 @@ def test_refund_accounting(sessions):
         data["amount"].update(change)
         handler.return_value = signed(platform, data)
         with pytest.raises(ResponseError):
-            client.refund.domestic.refunds.create(**fields)
+            RefundAPI(client).create(**fields)
 
 
 def test_read_retry_keeps_initial_nested_query(credentials):
@@ -478,12 +494,12 @@ def test_read_retry_keeps_initial_nested_query(credentials):
     with Client(
         **config, max_retries=1, transport=httpx.MockTransport(handle)
     ) as client:
-        client.marketing.partnerships.list(**params)
+        PartnershipAPI(client).list(**params)
     assert targets == [row["target"].encode()] * 2
 
 
 def test_permissions_for_all_partner_types(sessions):
-    get, handler, *_ = sessions
+    get, handler, _, _, run = sessions
     handler.reset_mock()
     for op in OPERATIONS.values():
         if op["role"] != "partner":
@@ -498,17 +514,15 @@ def test_permissions_for_all_partner_types(sessions):
         ):
             if role not in op["partnerTypes"]:
                 with pytest.raises(RequestError, match="identity"):
-                    attrgetter(op["resource"])(get("partner", role, False))()
+                    bind(get("partner", role), ENTRIES[op["id"]])()
                 with pytest.raises(RequestError, match="identity"):
-                    asyncio.run(
-                        attrgetter(op["resource"])(get("partner", role, True))()
-                    )
+                    run(bind(get("partner", role), ENTRIES[op["id"]], True)())
     handler.assert_not_called()
 
 
 def test_signature_policy_and_redirects(sessions):
-    get, handler, _, platform = sessions
-    client = get("merchant", None, False)
+    get, handler, _, platform, _ = sessions
+    client = get("merchant", None)
     image = next(r for r in ROUTES if r["id"] == "v3.complaints.images.download")
     handler.return_value = httpx.Response(
         200,
@@ -516,20 +530,20 @@ def test_signature_policy_and_redirects(sessions):
         headers={"Wechatpay-Nonce": "partial"},
     )
     with pytest.raises(SignatureError):
-        client.merchant_service.images.download(**image["params"])
+        ImageAPI(client).download(**image["params"])
     handler.return_value = httpx.Response(
         307, headers={"Location": "https://example.org/"}
     )
     handler.reset_mock()
     with pytest.raises(APIError):
-        client.pay.transactions(**ROUTES[0]["params"])
+        OrderAPI(client).query(**ROUTES[0]["params"])
     handler.assert_called_once()
     handler.return_value = signed(platform, {"code_url": "https://example.org/"})
     with pytest.raises(ResponseError):
-        client.pay.transactions.native(**ROUTES[3]["params"])
+        OrderAPI(client).native(**ROUTES[3]["params"])
     handler.return_value = httpx.Response(204)
     with pytest.raises(SignatureError):
-        client.pay.transactions.close(**ROUTES[2]["params"])
+        OrderAPI(client).close(**ROUTES[2]["params"])
 
 
 def test_model_types():
@@ -582,15 +596,15 @@ def test_recipient_encrypted_before_signing(
     transport = httpx.MockTransport(respond)
 
     async def run():
-        async with AsyncClient(**config, transport=transport) as client:
-            resource = client.fund_app.mch_transfer.transfer_bills
+        async with Client(**config, async_transport=transport) as client:
+            resource = AsyncTransferAPI(client)
             return await getattr(resource, method)(**row["params"])
 
     if asynchronous:
         result = asyncio.run(run())
     else:
         with Client(**config, transport=transport) as client:
-            resource = client.fund_app.mch_transfer.transfer_bills
+            resource = TransferAPI(client)
             result = getattr(resource, method)(**row["params"])
     assert result.transfer_bill_no == row["success"]["transfer_bill_no"]
     assert row["params"] == expected
@@ -604,14 +618,14 @@ def test_early_external_pool_close(credentials):
     with Client(**config, http_client=pool) as client:
         pool.close()
         with pytest.raises(ConfigurationError, match="HTTPX"):
-            client.pay.transactions(**ROUTES[0]["params"])
+            OrderAPI(client).query(**ROUTES[0]["params"])
 
     async def run():
         pool = httpx.AsyncClient(transport=transport)
-        async with AsyncClient(**config, http_client=pool) as client:
+        async with Client(**config, async_http_client=pool) as client:
             await pool.aclose()
             with pytest.raises(ConfigurationError, match="HTTPX"):
-                await client.pay.transactions(**ROUTES[0]["params"])
+                await AsyncOrderAPI(client).query(**ROUTES[0]["params"])
 
     asyncio.run(run())
     handler.assert_not_called()
@@ -641,19 +655,21 @@ def test_async_retry_and_cancellation(credentials, monkeypatch):
 
     async def run():
         async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as pool:
-            async with AsyncClient(**config, http_client=pool, max_retries=2) as client:
-                order = await client.pay.transactions(**ROUTES[0]["params"])
+            async with Client(
+                **config, async_http_client=pool, max_retries=2
+            ) as client:
+                order = await AsyncOrderAPI(client).query(**ROUTES[0]["params"])
                 assert order.trade_state == "NOTPAY"
                 assert len({r.headers["Authorization"] for r in requests}) == 3
                 with pytest.raises(asyncio.CancelledError):
-                    await client.pay.transactions(**ROUTES[0]["params"])
+                    await AsyncOrderAPI(client).query(**ROUTES[0]["params"])
                 with pytest.raises(RuntimeError, match="caller bug"):
-                    await client.pay.transactions(**ROUTES[0]["params"])
+                    await AsyncOrderAPI(client).query(**ROUTES[0]["params"])
                 with pytest.raises(TransportError) as error:
-                    await client.pay.transactions.native(**ROUTES[3]["params"])
+                    await AsyncOrderAPI(client).native(**ROUTES[3]["params"])
                 assert "sensitive" not in str(error.value)
             assert not pool.is_closed
 
-    monkeypatch.setattr("wechatpay_next.async_client.asyncio.sleep", backoff)
+    monkeypatch.setattr("wechatpay_next.client.asyncio.sleep", backoff)
     asyncio.run(run())
     assert delays == [0.1, 0.2] and len(requests) == 6

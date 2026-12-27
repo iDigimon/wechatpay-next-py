@@ -16,12 +16,17 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.x509.oid import NameOID
 
 from wechatpay_next import (
-    AsyncPartnerClient,
     Client,
     ConfigurationError,
+    PartnerClient,
     ResponseError,
     SignatureError,
+    V3Credentials,
 )
+from wechatpay_next.aio_api.security.platform import (
+    PartnerPlatformAPI as AsyncPartnerPlatformAPI,
+)
+from wechatpay_next.api.security.platform import PlatformAPI
 from wechatpay_next.callback import Notifications
 from wechatpay_next.models.responses import PlatformCertificates
 from wechatpay_next.security import (
@@ -140,8 +145,10 @@ def test_explicit_rotation(config, keys, api_key):
         assert request.url.raw_path == b"/v3/certificates"
         return next(responses)
 
-    with Client(**config, transport=httpx.MockTransport(handler)) as client:
-        response = client.certificates.list()
+    with Client(
+        credentials=V3Credentials(**config), transport=httpx.MockTransport(handler)
+    ) as client:
+        response = PlatformAPI(client).list_certificates()
         with pytest.raises(ConfigurationError):
             decrypt_platform_certificates(response, b"short")
         with pytest.raises(ResponseError):
@@ -158,13 +165,15 @@ def test_explicit_rotation(config, keys, api_key):
         with pytest.raises(ResponseError):
             decrypt_platform_certificates(response, api_key)
         with pytest.raises(SignatureError):
-            client.certificates.list()
+            PlatformAPI(client).list_certificates()
 
     async def rotate():
         options = dict(config, platform_keys=platform_keys)
         transport = httpx.MockTransport(lambda request: _reply(data, keys[2], serial))
-        async with AsyncPartnerClient(**options, transport=transport) as client:
-            result = await client.certificates.list()
+        async with PartnerClient(
+            credentials=V3Credentials(**options), async_transport=transport
+        ) as client:
+            result = await AsyncPartnerPlatformAPI(client).list_certificates()
             assert decrypt_platform_certificates(result, api_key) == platform_keys
 
     asyncio.run(rotate())
@@ -189,8 +198,11 @@ def test_reject_invalid_metadata(config, keys, api_key, change):
     elif change == "digest":
         entry["encrypt_certificate"]["algorithm"] = "unknown"
     transport = httpx.MockTransport(lambda request: _reply(rows, keys[1]))
-    with Client(**config, transport=transport) as client, pytest.raises(ResponseError):
-        client.certificates.list()
+    with (
+        Client(credentials=V3Credentials(**config), transport=transport) as client,
+        pytest.raises(ResponseError),
+    ):
+        PlatformAPI(client).list_certificates()
 
 
 @pytest.mark.parametrize(
@@ -246,8 +258,8 @@ def test_reject_invalid_certificates(config, keys, api_key, change):
         api_key, _certificate(keys[2], serial=0x88), ""
     )
     transport = httpx.MockTransport(lambda request: _reply([first, entry], keys[1]))
-    with Client(**config, transport=transport) as client:
-        response = client.certificates.list()
+    with Client(credentials=V3Credentials(**config), transport=transport) as client:
+        response = PlatformAPI(client).list_certificates()
         with pytest.raises(ResponseError):
             decrypt_platform_certificates(response, api_key)
 

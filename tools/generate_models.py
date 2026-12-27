@@ -20,7 +20,8 @@ def annotation(rule, models):
         return f"list[{annotation(rule[:-2], models)}]"
     if rule in models:
         return rule
-    if rule in {"integer", "int32", "positive", "uint", "positiveInt32"}:
+    kind = rule.partition(":")[0]
+    if kind in {"integer", "int32", "positive", "uint", "positiveInt32"}:
         return "int"
     if rule in {"int64Id", "uint64", "mobilePlateColor"}:
         return "Union[int,str]"
@@ -115,7 +116,7 @@ def model_files(ops, events, shapes, descriptions, response):
             mark(ref, group)
 
     for op in ops:
-        group = op["resource"].split(".")[0]
+        group = snake(op["name"].removeprefix("partner.").split(".")[0])
         if response:
             mark(op["result"], group)
             continue
@@ -234,6 +235,8 @@ def field_doc(base, shape, key, rule, shapes, descriptions, protected, response)
             unit = "个 UTF-8 字节" if kind == "bytes" else "个字符"
             prefix = "每项" if rule.endswith("[]") else ""
             qualifiers.append(f"{prefix}最多 {limit} {unit}")
+        if limit and kind == "positive":
+            qualifiers.append(f"范围 1 至 {limit}")
         maximum = shapes.get(kind, {}).get("$maxJsonBytes")
         if maximum:
             qualifiers.append(f"JSON 编码后最多 {maximum} 字节")

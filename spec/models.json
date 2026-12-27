@@ -1550,7 +1550,7 @@
     },
     "EcommerceSettleInfo": {
       "profit_sharing?": "boolean",
-      "subsidy_amount?": "positive",
+      "subsidy_amount?": "positive:500000",
       "$onlyIfTrue": {
         "flag": "profit_sharing",
         "field": "subsidy_amount"
@@ -1558,49 +1558,49 @@
     },
     "EcommerceCombineSubOrder": {
       "$base": "PartnerCombineSubOrder",
-      "out_trade_no": "tradeNo",
+      "out_trade_no": "combineTradeNo",
       "settle_info?": "EcommerceSettleInfo"
     },
     "EcommerceNativePrepayParams": {
       "$base": "PartnerNativePrepayParams",
-      "out_trade_no": "tradeNo",
+      "out_trade_no": "ecommerceTradeNo",
       "settle_info?": "EcommerceSettleInfo"
     },
     "EcommerceCombineNativePrepayParams": {
       "$base": "PartnerCombineNativePrepayParams",
-      "combine_out_trade_no": "tradeNo",
+      "combine_out_trade_no": "combineTradeNo",
       "sub_orders": "EcommerceCombineSubOrder[]"
     },
     "EcommerceJsapiPrepayParams": {
       "$base": "PartnerJsapiPrepayParams",
-      "out_trade_no": "tradeNo",
+      "out_trade_no": "ecommerceTradeNo",
       "settle_info?": "EcommerceSettleInfo"
     },
     "EcommerceCombineJsapiPrepayParams": {
       "$base": "PartnerCombineJsapiPrepayParams",
-      "combine_out_trade_no": "tradeNo",
+      "combine_out_trade_no": "combineTradeNo",
       "sub_orders": "EcommerceCombineSubOrder[]",
       "time_start?": "dateTime"
     },
     "EcommerceH5PrepayParams": {
       "$base": "PartnerH5PrepayParams",
-      "out_trade_no": "tradeNo",
+      "out_trade_no": "ecommerceTradeNo",
       "settle_info?": "EcommerceSettleInfo"
     },
     "EcommerceCombineH5PrepayParams": {
       "$base": "PartnerCombineH5PrepayParams",
-      "combine_out_trade_no": "tradeNo",
+      "combine_out_trade_no": "combineTradeNo",
       "sub_orders": "EcommerceCombineSubOrder[]",
       "time_start?": "dateTime"
     },
     "EcommerceAppPrepayParams": {
       "$base": "PartnerAppPrepayParams",
-      "out_trade_no": "tradeNo",
+      "out_trade_no": "ecommerceTradeNo",
       "settle_info?": "EcommerceSettleInfo"
     },
     "EcommerceCombineAppPrepayParams": {
       "$base": "PartnerCombineAppPrepayParams",
-      "combine_out_trade_no": "tradeNo",
+      "combine_out_trade_no": "ecommerceTradeNo",
       "sub_orders": "EcommerceCombineSubOrder[]",
       "time_start?": "dateTime"
     },
@@ -1675,7 +1675,7 @@
       "transaction_id": "text:64",
       "description": "text:80",
       "amount": "positive",
-      "out_subsidy_no?": "text"
+      "out_subsidy_no?": "subsidyNo"
     },
     "EcommerceSubsidyReturnParams": {
       "sub_mchid": "mchId",
@@ -4619,7 +4619,7 @@
     },
     "OpeningApplicationCreateParams": {
       "channel_id?": "mchId",
-      "business_code": "text:128",
+      "business_code": "openingCode",
       "contact_info": "OpeningContact",
       "subject_info": "OpeningSubject",
       "identification_info": "OpeningIdentification",
@@ -4683,7 +4683,54 @@
       "company_prove_copy?": "text:255",
       "assist_prove_info?": "OpeningMicro",
       "special_operation_list?": "OpeningIndustry[]",
-      "finance_institution_info?": "OpeningFinance"
+      "finance_institution_info?": "OpeningFinance",
+      "$requiredIf": [
+        {
+          "field": "subject_type",
+          "equals": "SUBJECT_TYPE_ENTERPRISE",
+          "required": "business_licence_info"
+        },
+        {
+          "field": "subject_type",
+          "equals": "SUBJECT_TYPE_INDIVIDUAL",
+          "required": "business_licence_info"
+        },
+        {
+          "field": "subject_type",
+          "equals": "SUBJECT_TYPE_GOVERNMENT",
+          "required": "certificate_info"
+        },
+        {
+          "field": "subject_type",
+          "equals": "SUBJECT_TYPE_GOVERNMENT",
+          "required": "company_prove_copy"
+        },
+        {
+          "field": "subject_type",
+          "equals": "SUBJECT_TYPE_INSTITUTIONS_CLONED",
+          "required": "certificate_info"
+        },
+        {
+          "field": "subject_type",
+          "equals": "SUBJECT_TYPE_INSTITUTIONS_CLONED",
+          "required": "company_prove_copy"
+        },
+        {
+          "field": "subject_type",
+          "equals": "SUBJECT_TYPE_OTHERS",
+          "required": "certificate_info"
+        },
+        {
+          "field": "subject_type",
+          "equals": "SUBJECT_TYPE_MICRO",
+          "required": "assist_prove_info"
+        },
+        {
+          "field": "is_finance_institution",
+          "equals": true,
+          "required": "finance_institution_info"
+        }
+      ]
     },
     "OpeningLicence": {
       "licence_number": "text:32",
@@ -4755,7 +4802,14 @@
       "identification_back_copy?": "text:255",
       "authorize_letter_copy?": "text:255",
       "owner?": "boolean",
-      "identification_address?": "text:512"
+      "identification_address?": "text:512",
+      "$requiredIf": [
+        {
+          "field": "id_holder_type",
+          "equals": "SUPER",
+          "required": "authorize_letter_copy"
+        }
+      ]
     },
     "OpeningAddition": {
       "confirm_mchid_list?": "mchId[]",
@@ -4974,8 +5028,8 @@
       "promotion_detail?": "PaymentPromotion[]"
     },
     "PartnerTransactionPayer": {
-      "sp_openid?": "text",
-      "sub_openid?": "text"
+      "sp_openid?": "text:128",
+      "sub_openid?": "text:128"
     },
     "PartnerTransaction": {
       "$resource": "partnerTransaction",
@@ -6010,7 +6064,7 @@
       "result": ["SUCCESS", "FAIL", "REFUND"],
       "subsidy_id": "text:64",
       "amount?": "positive",
-      "out_subsidy_no?": "text",
+      "out_subsidy_no?": "subsidyNo",
       "success_time": "dateTime"
     },
     "EcommerceSubsidySource": {
@@ -10012,7 +10066,16 @@
     "EcommerceSubjectChangeOwner.card_number": "证件号码。传入明文，由 SDK 在签名前加密。",
     "EcommerceSubjectChangeOwner.card_address": "居住地址。传入明文，由 SDK 在签名前加密。",
     "EcommerceSettleInfo.profit_sharing": "指定分账后才可传补差金额。",
-    "EcommerceSettleInfo.subsidy_amount": "本单最大补差金额，单位分，范围 1 至 500000。合单在每个商品单指定。",
+    "EcommerceSettleInfo.subsidy_amount": "本单最大补差金额，单位分。仅在 profit_sharing 为 true 时可填写。合单在每个商品单指定。",
+    "EcommerceAppPrepayParams.out_trade_no": "商户订单号，1 至 32 位，仅限英文字母、数字和 _-*。",
+    "EcommerceH5PrepayParams.out_trade_no": "商户订单号，1 至 32 位，仅限英文字母、数字和 _-*。",
+    "EcommerceJsapiPrepayParams.out_trade_no": "商户订单号，1 至 32 位，仅限英文字母、数字和 _-*。",
+    "EcommerceNativePrepayParams.out_trade_no": "商户订单号，1 至 32 位，仅限英文字母、数字和 _-*。",
+    "EcommerceCombineAppPrepayParams.combine_out_trade_no": "APP 合单总订单号，1 至 32 位，仅限英文字母、数字和 _-*。",
+    "EcommerceCombineH5PrepayParams.combine_out_trade_no": "合单总订单号，2 至 32 位，仅限英文字母、数字和 _-|*。",
+    "EcommerceCombineJsapiPrepayParams.combine_out_trade_no": "合单总订单号，2 至 32 位，仅限英文字母、数字和 _-|*。",
+    "EcommerceCombineNativePrepayParams.combine_out_trade_no": "合单总订单号，2 至 32 位，仅限英文字母、数字和 _-|*。",
+    "EcommerceCombineSubOrder.out_trade_no": "商品单商户订单号，2 至 32 位，仅限英文字母、数字和 _-|*。",
     "EcommerceCombineSubOrder.sub_mchid": "平台二级商户号。商品单的 mchid 由平台配置注入。",
     "EcommerceCombineAppPrepayParams.time_start": "支付生效时间（RFC 3339），须早于 time_expire。",
     "EcommerceCombineH5PrepayParams.time_start": "支付生效时间（RFC 3339），须早于 time_expire。",
@@ -10058,7 +10121,7 @@
     "EcommerceSharingReceiverAddParams.account": "接收方商户号或平台客户端 AppID 下的 OpenID。",
     "EcommerceSharingReceiver.account": "整个平台共享的接收方商户号或平台应用下的 OpenID。",
     "EcommerceSubsidyCreateParams.amount": "单位分，与下单值一致。已发生退款时可减少，不得超过原值。",
-    "EcommerceSubsidyCreateParams.out_subsidy_no": "商户系统唯一，重入时沿用原单号和原始参数。",
+    "EcommerceSubsidyCreateParams.out_subsidy_no": "商户系统唯一，仅限英文字母、数字和 _-|*@。重入时沿用原单号和原始参数。",
     "EcommerceSubsidyReturnParams.from": "指定出资时限一个账户，金额等于本次回退金额。",
     "EcommerceSubsidyReturnParams.refund_id": "微信退款单号，仅用户账户异常无法退款时可省略。",
     "EcommerceSubsidyReturnParams.out_order_no": "唯一的商户补差回退单号，同一退款单仅能回退一次。",
@@ -10066,7 +10129,7 @@
     "EcommerceSubsidyCancelParams.sub_mchid": "本次交易的二级商户号。",
     "EcommerceSubsidyCreateParams.sub_mchid": "本次交易的二级商户号。",
     "EcommerceSubsidyReturnParams.sub_mchid": "本次交易的二级商户号。",
-    "EcommerceSubsidyReturnParams.amount": "补差回退金额，单位为分。",
+    "EcommerceSubsidyReturnParams.amount": "补差回退金额，单位为分。须核对累计回退金额不超过该单已补差金额。",
     "EcommerceSubsidyCanceled.sub_mchid": "本次交易的二级商户号。",
     "EcommerceSubsidy.sub_mchid": "本次交易的二级商户号。",
     "EcommerceSubsidy.amount": "补差金额，单位为分。",
@@ -12945,8 +13008,8 @@
     "LegacyViolationData.risk_type": "处置风险类型。申诉成功后仍须查询是否解除管控。",
     "LegacyCancellationWithdrawalCreateParams.additional_materials": "其他补充材料，使用通用图片上传返回的 MediaID。",
     "LegacyCancellationAdditional.additional_media": "补充材料图片，最多 10 张。",
-    "OpeningApplicationCreateParams.channel_id": "银行、支付机构必传其下属渠道商户号。渠道商使用自己的签名凭据并省略此项。",
-    "OpeningApplicationCreateParams.business_code": "业务申请编号，限字母、数字、下划线。每个编号对应一个申请单，提交前须持久化。",
+    "OpeningApplicationCreateParams.channel_id": "银行、支付机构必填其下属渠道商户号。渠道商使用自己的签名凭据，可省略此项。",
+    "OpeningApplicationCreateParams.business_code": "业务申请编号，1 至 128 位，限英文字母、数字、下划线。每个编号对应一个申请单，提交前须持久化。",
     "OpeningApplicationCreateParams.contact_info": "联系人信息。经办人须获商户授权。",
     "OpeningApplicationCreateParams.subject_info": "商家实际主体与对应资质。",
     "OpeningApplicationCreateParams.identification_info": "法定代表人或经营者身份信息。政府机关和事业单位可按条件提交经办人说明函。",

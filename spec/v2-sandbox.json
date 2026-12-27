@@ -1,25 +1,29 @@
 {
   "doc": "https://pay.weixin.qq.com/doc/v2/merchant/4011984810.md",
-  "checked": "2026-12-26",
+  "checked": "2026-12-27",
   "origin": "https://api.mch.weixin.qq.com",
   "method": "POST",
   "retry": false,
   "routes": {
     "xdc.apiV2GetSignKey.sign.getSignKey": {
       "path": "/xdc/apiv2getsignkey/sign/getsignkey",
-      "cert": false
+      "cert": false,
+      "api": "sandbox.sign_key.initialize"
     },
     "xdc.apiV2Sandbox.pay.microPay": {
       "path": "/xdc/apiv2sandbox/pay/micropay",
-      "cert": false
+      "cert": false,
+      "api": "sandbox.order.micro_pay"
     },
     "xdc.apiV2Sandbox.pay.orderQuery": {
       "path": "/xdc/apiv2sandbox/pay/orderquery",
-      "cert": false
+      "cert": false,
+      "api": "sandbox.order.query"
     },
     "xdc.apiV2Sandbox.secapi.pay.reverse": {
       "path": "/xdc/apiv2sandbox/secapi/pay/reverse",
-      "cert": true
+      "cert": true,
+      "api": "sandbox.order.reverse"
     }
   },
   "negativeTests": {
@@ -27,5 +31,6 @@
     "MICROPAY_TIMEOUT": "支付超时",
     "MICROPAY_PAYERROR": "支付失败",
     "MICROPAY_PAY_QUERY_TIMEOUT": "支付及查单超时"
-  }
+  },
+  "role": "sandbox"
 }

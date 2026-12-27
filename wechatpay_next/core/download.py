@@ -17,12 +17,10 @@ from threading import RLock
 from typing import (
     Any,
     BinaryIO,
-    Generic,
     Iterator,
     Literal,
     Optional,
     Protocol,
-    TypeVar,
     Union,
     cast,
 )
@@ -44,11 +42,10 @@ from ..exceptions import (
     WeChatPayError,
 )
 from .crypto import Authentication
+from .pools import Pools
 
-_Http = TypeVar("_Http", httpx.Client, httpx.AsyncClient, covariant=True)
 
-
-class _Owner(Protocol[_Http]):
+class _Owner(Protocol):
     """Minimal identity, lifecycle and connection required by a download."""
 
     _auth: Authentication
@@ -59,7 +56,7 @@ class _Owner(Protocol[_Http]):
         ...
 
     @property
-    def _http(self) -> _Http: ...
+    def _pools(self) -> Pools: ...
 
     def _check_open(self) -> None: ...
 
@@ -78,15 +75,33 @@ _PATHS = {
     ),
     "batch_receipt": ("/v3/transferdownload/signfile", "/v3/billdownload/file"),
 }
-_KINDS = {
-    "Bill": "bill",
-    "SubMerchantBill": "bill",
-    "ProfitSharingBill": "bill",
-    "LegacyBatchReceipt": "batch_receipt",
-    "LegacyDetailReceipt": "batch_receipt",
-    "TransferReceipt": "receipt",
-    "InvoiceFiles": "invoice",
-    "FavorFlow": "favor_flow",
+# Authorize only the operations that issue a supported file. Multiple products
+# share both HTTP routes and response classes, including Bill and SubMerchantBill.
+_DOWNLOAD_SOURCES = {
+    "v3.bills.trade": "bill",
+    "v3.bills.fundFlow": "bill",
+    "v3.bills.profitSharing": "bill",
+    "v3.partner.bills.trade": "bill",
+    "v3.partner.bills.fundFlow": "bill",
+    "v3.partner.bills.subMerchantFundFlow": "bill",
+    "v3.partner.bills.profitSharing": "bill",
+    "v3.partner.ecommerce.bills.trade": "ecommerce_bill",
+    "v3.partner.ecommerce.bills.fundFlow": "ecommerce_bill",
+    "v3.partner.ecommerce.bills.subMerchantFundFlow": "ecommerce_bill",
+    "v3.partner.ecommerce.bills.profitSharing": "ecommerce_bill",
+    "v3.partner.ecommerce.bills.withdrawalExceptions": "ecommerce_bill",
+    "v3.partner.ecommerce.bills.overseas": "ecommerce_bill",
+    "v3.transfers.receipts.getByOutBillNo": "receipt",
+    "v3.transfers.receipts.getByTransferBillNo": "receipt",
+    "v3.transferBatches.receipts.apply": "batch_receipt",
+    "v3.transferBatches.receipts.get": "batch_receipt",
+    "v3.transferBatches.receipts.applyDetail": "batch_receipt",
+    "v3.transferBatches.receipts.getDetail": "batch_receipt",
+    "v3.marketing.favor.flows.use": "favor_flow",
+    "v3.marketing.favor.flows.refund": "favor_flow",
+    "v3.partner.marketing.favor.flows.use": "favor_flow",
+    "v3.partner.marketing.favor.flows.refund": "favor_flow",
+    "v3.partner.invoice.files.get": "invoice",
 }
 _CHUNK = 128 * 1024
 _MEMORY_LIMIT = 64 * 1024**2
@@ -418,22 +433,23 @@ class _Job:
                 raise ResponseError("download integrity check failed")
 
 
-class _Manager(Generic[_Http]):
+class _Manager:
     """Keep each authenticated response associated with its originating client."""
 
-    def __init__(self, client: _Owner[_Http]):
-        self._client: _Owner[_Http] = client
-        self._grants: dict[int, _Grant] = {}
-        self._lock = RLock()
+    def __init__(self, client: _Owner, *, share: Optional["_Manager"] = None):
+        """Share grants and their lock only between managers of the same client."""
+        if share is not None and share._client is not client:
+            raise ConfigurationError("cannot share downloads between clients")
+        self._client = client
+        self._grants: dict[int, _Grant] = {} if share is None else share._grants
+        self._lock = RLock() if share is None else share._lock
 
     def _register(
         self, op: dict, result: Any, params: dict, timestamp: Optional[str]
     ) -> None:
-        kind = _KINDS.get(op["result"])
+        kind = _DOWNLOAD_SOURCES.get(op["id"])
         if kind is None:
             return
-        if kind == "bill" and op["id"].startswith("v3.partner.ecommerce.bills."):
-            kind = "ecommerce_bill"
         data = result.model_dump(by_alias=True, exclude_none=True)
         cipher = ""
         files: tuple[_Part, ...] = ()
@@ -559,8 +575,8 @@ class _Manager(Generic[_Http]):
             ) from None
 
 
-class DownloadManager(_Manager[httpx.Client]):
-    """Download files authorized by verified responses on a synchronous client."""
+class DownloadManager(_Manager):
+    """Synchronously download files authorized by this client's verified responses."""
 
     def _run(
         self,
@@ -573,7 +589,7 @@ class DownloadManager(_Manager[httpx.Client]):
             for part in files:
                 with ExitStack() as stack:
                     raw = _spool(stack)
-                    response = self._client._http.send(
+                    response = self._client._pools.sync().send(
                         job.request(part),
                         stream=True,
                         auth=None,
@@ -762,8 +778,8 @@ async def _in_thread(function: Any, *args: Any) -> None:
         raise
 
 
-class AsyncDownloadManager(_Manager[httpx.AsyncClient]):
-    """Download files authorized by verified responses on an asynchronous client."""
+class AsyncDownloadManager(_Manager):
+    """Asynchronously download files authorized by this client's verified responses."""
 
     async def _run(
         self,
@@ -776,7 +792,7 @@ class AsyncDownloadManager(_Manager[httpx.AsyncClient]):
             for part in files:
                 with ExitStack() as stack:
                     raw = _spool(stack)
-                    response = await self._client._http.send(
+                    response = await self._client._pools.asynchronous().send(
                         job.request(part),
                         stream=True,
                         auth=None,

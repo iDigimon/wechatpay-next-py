@@ -1,6 +1,6 @@
 """由 tools/generate_v2.py 生成，修改契约后重新生成."""
 
-from typing import Any, Literal, Union
+from typing import Any, ClassVar, Literal, Union
 
 from typing_extensions import NotRequired, TypedDict
 
@@ -10,8 +10,6 @@ from ._protocol import Result
 class UnifiedOrderRequest(TypedDict):
     """统一下单的请求字段，金额单位为分."""
 
-    sub_mch_id: NotRequired[str]
-    sub_appid: NotRequired[str]
     body: str
     version: NotRequired[Literal["1.0"]]
     out_trade_no: str
@@ -19,7 +17,7 @@ class UnifiedOrderRequest(TypedDict):
     spbill_create_ip: str
     fee_type: NotRequired[Literal["CNY"]]
     device_info: NotRequired[str]
-    detail: NotRequired[Union[str, dict[str, Any]]]
+    detail: NotRequired[Union[str, dict[str, Any], list[dict[str, Any]]]]
     attach: NotRequired[str]
     time_start: NotRequired[str]
     time_expire: NotRequired[str]
@@ -31,7 +29,6 @@ class UnifiedOrderRequest(TypedDict):
     notify_url: str
     product_id: NotRequired[str]
     openid: NotRequired[str]
-    sub_openid: NotRequired[str]
     limit_pay: NotRequired[Literal["no_credit"]]
 
 
@@ -48,8 +45,6 @@ class UnifiedOrderResponse(Result):
 class OrderQueryRequest(TypedDict):
     """查询订单的请求字段."""
 
-    sub_mch_id: NotRequired[str]
-    sub_appid: NotRequired[str]
     out_trade_no: NotRequired[str]
     transaction_id: NotRequired[str]
     version: NotRequired[Literal["1.0"]]
@@ -58,8 +53,6 @@ class OrderQueryRequest(TypedDict):
 class OrderQueryByOutTradeNoRequest(TypedDict):
     """查询订单的请求字段."""
 
-    sub_mch_id: NotRequired[str]
-    sub_appid: NotRequired[str]
     version: NotRequired[Literal["1.0"]]
     out_trade_no: str
 
@@ -67,8 +60,6 @@ class OrderQueryByOutTradeNoRequest(TypedDict):
 class OrderQueryByTransactionIdRequest(TypedDict):
     """查询订单的请求字段."""
 
-    sub_mch_id: NotRequired[str]
-    sub_appid: NotRequired[str]
     version: NotRequired[Literal["1.0"]]
     transaction_id: str
 
@@ -86,8 +77,6 @@ class OrderQueryResponse(Result):
 class CloseOrderRequest(TypedDict):
     """关闭订单的请求字段."""
 
-    sub_mch_id: NotRequired[str]
-    sub_appid: NotRequired[str]
     out_trade_no: str
 
 
@@ -102,8 +91,6 @@ class CloseOrderResponse(Result):
 class MicroPayRequest(TypedDict):
     """付款码支付的请求字段，金额单位为分."""
 
-    sub_mch_id: NotRequired[str]
-    sub_appid: NotRequired[str]
     body: str
     version: NotRequired[Literal["1.0"]]
     out_trade_no: str
@@ -111,7 +98,7 @@ class MicroPayRequest(TypedDict):
     spbill_create_ip: str
     fee_type: NotRequired[Literal["CNY"]]
     device_info: NotRequired[str]
-    detail: NotRequired[Union[str, dict[str, Any]]]
+    detail: NotRequired[Union[str, dict[str, Any], list[dict[str, Any]]]]
     attach: NotRequired[str]
     time_start: NotRequired[str]
     time_expire: NotRequired[str]
@@ -139,8 +126,6 @@ class MicroPayResponse(Result):
 class ReverseRequest(TypedDict):
     """撤销付款码订单的请求字段."""
 
-    sub_mch_id: NotRequired[str]
-    sub_appid: NotRequired[str]
     out_trade_no: NotRequired[str]
     transaction_id: NotRequired[str]
 
@@ -148,16 +133,12 @@ class ReverseRequest(TypedDict):
 class ReverseByOutTradeNoRequest(TypedDict):
     """撤销付款码订单的请求字段."""
 
-    sub_mch_id: NotRequired[str]
-    sub_appid: NotRequired[str]
     out_trade_no: str
 
 
 class ReverseByTransactionIdRequest(TypedDict):
     """撤销付款码订单的请求字段."""
 
-    sub_mch_id: NotRequired[str]
-    sub_appid: NotRequired[str]
     transaction_id: str
 
 
@@ -172,8 +153,6 @@ class ReverseResponse(Result):
 class RefundRequest(TypedDict):
     """申请退款的请求字段，金额单位为分."""
 
-    sub_mch_id: NotRequired[str]
-    sub_appid: NotRequired[str]
     out_trade_no: NotRequired[str]
     transaction_id: NotRequired[str]
     out_refund_no: str
@@ -190,8 +169,6 @@ class RefundRequest(TypedDict):
 class RefundByOutTradeNoRequest(TypedDict):
     """申请退款的请求字段，金额单位为分."""
 
-    sub_mch_id: NotRequired[str]
-    sub_appid: NotRequired[str]
     out_refund_no: str
     total_fee: int
     refund_fee: int
@@ -207,8 +184,6 @@ class RefundByOutTradeNoRequest(TypedDict):
 class RefundByTransactionIdRequest(TypedDict):
     """申请退款的请求字段，金额单位为分."""
 
-    sub_mch_id: NotRequired[str]
-    sub_appid: NotRequired[str]
     out_refund_no: str
     total_fee: int
     refund_fee: int
@@ -238,8 +213,6 @@ class RefundResponse(Result):
 class RefundQueryRequest(TypedDict):
     """查询退款的请求字段."""
 
-    sub_mch_id: NotRequired[str]
-    sub_appid: NotRequired[str]
     out_trade_no: NotRequired[str]
     transaction_id: NotRequired[str]
     out_refund_no: NotRequired[str]
@@ -250,8 +223,6 @@ class RefundQueryRequest(TypedDict):
 class RefundQueryByOutTradeNoRequest(TypedDict):
     """查询退款的请求字段."""
 
-    sub_mch_id: NotRequired[str]
-    sub_appid: NotRequired[str]
     offset: NotRequired[int]
     out_trade_no: str
 
@@ -259,8 +230,6 @@ class RefundQueryByOutTradeNoRequest(TypedDict):
 class RefundQueryByTransactionIdRequest(TypedDict):
     """查询退款的请求字段."""
 
-    sub_mch_id: NotRequired[str]
-    sub_appid: NotRequired[str]
     offset: NotRequired[int]
     transaction_id: str
 
@@ -268,8 +237,6 @@ class RefundQueryByTransactionIdRequest(TypedDict):
 class RefundQueryByOutRefundNoRequest(TypedDict):
     """查询退款的请求字段."""
 
-    sub_mch_id: NotRequired[str]
-    sub_appid: NotRequired[str]
     offset: NotRequired[int]
     out_refund_no: str
 
@@ -277,8 +244,6 @@ class RefundQueryByOutRefundNoRequest(TypedDict):
 class RefundQueryByRefundIdRequest(TypedDict):
     """查询退款的请求字段."""
 
-    sub_mch_id: NotRequired[str]
-    sub_appid: NotRequired[str]
     offset: NotRequired[int]
     refund_id: str
 
@@ -286,8 +251,6 @@ class RefundQueryByRefundIdRequest(TypedDict):
 class RefundQueryByTransactionIdAndRefundIdRequest(TypedDict):
     """查询退款的请求字段."""
 
-    sub_mch_id: NotRequired[str]
-    sub_appid: NotRequired[str]
     offset: NotRequired[int]
     transaction_id: str
     refund_id: str
@@ -310,7 +273,6 @@ class DownloadBillRequest(TypedDict):
 
     bill_date: str
     tar_type: NotRequired[Literal["GZIP"]]
-    sub_mch_id: NotRequired[str]
     bill_type: NotRequired[Literal["ALL", "SUCCESS", "REFUND", "RECHARGE_REFUND"]]
 
 
@@ -325,8 +287,6 @@ class DownloadFundFlowRequest(TypedDict):
 class AuthCodeToOpenIdRequest(TypedDict):
     """付款码换取 OpenID的请求字段."""
 
-    sub_mch_id: NotRequired[str]
-    sub_appid: NotRequired[str]
     auth_code: str
 
 
@@ -345,8 +305,6 @@ class ReportRequest(TypedDict):
     interface_url: str
     user_ip: str
     device_info: NotRequired[str]
-    sub_mch_id: NotRequired[str]
-    sub_appid: NotRequired[str]
     execute_time_: NotRequired[int]
     return_msg: NotRequired[str]
     return_code: NotRequired[Literal["SUCCESS", "FAIL"]]
@@ -638,8 +596,6 @@ class CustomDeclareRedeclareResponse(Result):
 class GetWxPayFaceAuthInfoRequest(TypedDict):
     """获取刷脸终端调用凭证的请求字段."""
 
-    sub_mch_id: NotRequired[str]
-    sub_appid: NotRequired[str]
     store_id: str
     store_name: str
     device_id: str
@@ -683,6 +639,7 @@ class ProfitSharingRequest(TypedDict):
 class ProfitSharingResponse(Result):
     """请求单次分账的响应，保留 XML 字段原文."""
 
+    _sharing_format: ClassVar[str] = "merchant"
     return_code: str
     transaction_id: str
     out_order_no: str
@@ -704,6 +661,7 @@ class MultiProfitSharingRequest(TypedDict):
 class MultiProfitSharingResponse(Result):
     """请求多次分账的响应，保留 XML 字段原文."""
 
+    _sharing_format: ClassVar[str] = "merchant"
     return_code: str
     transaction_id: str
     out_order_no: str
@@ -724,6 +682,7 @@ class ProfitSharingQueryRequest(TypedDict):
 class ProfitSharingQueryResponse(Result):
     """查询分账结果的响应，保留 XML 字段原文."""
 
+    _sharing_format: ClassVar[str] = "query"
     return_code: str
     transaction_id: str
     out_order_no: str
@@ -986,6 +945,147 @@ class PapPayApplyResponse(Result):
     result_code: str
 
 
+class PapayOrderQueryRequest(TypedDict):
+    """查询代扣订单的请求字段."""
+
+    out_trade_no: NotRequired[str]
+    transaction_id: NotRequired[str]
+
+
+class PapayOrderQueryByOutTradeNoRequest(TypedDict):
+    """查询代扣订单的请求字段."""
+
+    out_trade_no: str
+
+
+class PapayOrderQueryByTransactionIdRequest(TypedDict):
+    """查询代扣订单的请求字段."""
+
+    transaction_id: str
+
+
+class PapayOrderQueryResponse(Result):
+    """查询代扣订单的响应，保留 XML 字段原文."""
+
+    return_code: str
+    out_trade_no: str
+    trade_state: str
+    sign: str
+    result_code: str
+
+
+class PapayRefundRequest(TypedDict):
+    """申请代扣退款的请求字段，金额单位为分."""
+
+    out_trade_no: NotRequired[str]
+    transaction_id: NotRequired[str]
+    out_refund_no: str
+    total_fee: int
+    refund_fee: int
+    refund_fee_type: NotRequired[Literal["CNY"]]
+    refund_desc: NotRequired[str]
+    refund_account: NotRequired[
+        Literal["REFUND_SOURCE_UNSETTLED_FUNDS", "REFUND_SOURCE_RECHARGE_FUNDS"]
+    ]
+    notify_url: NotRequired[str]
+
+
+class PapayRefundByOutTradeNoRequest(TypedDict):
+    """申请代扣退款的请求字段，金额单位为分."""
+
+    out_refund_no: str
+    total_fee: int
+    refund_fee: int
+    refund_fee_type: NotRequired[Literal["CNY"]]
+    refund_desc: NotRequired[str]
+    refund_account: NotRequired[
+        Literal["REFUND_SOURCE_UNSETTLED_FUNDS", "REFUND_SOURCE_RECHARGE_FUNDS"]
+    ]
+    notify_url: NotRequired[str]
+    out_trade_no: str
+
+
+class PapayRefundByTransactionIdRequest(TypedDict):
+    """申请代扣退款的请求字段，金额单位为分."""
+
+    out_refund_no: str
+    total_fee: int
+    refund_fee: int
+    refund_fee_type: NotRequired[Literal["CNY"]]
+    refund_desc: NotRequired[str]
+    refund_account: NotRequired[
+        Literal["REFUND_SOURCE_UNSETTLED_FUNDS", "REFUND_SOURCE_RECHARGE_FUNDS"]
+    ]
+    notify_url: NotRequired[str]
+    transaction_id: str
+
+
+class PapayRefundResponse(Result):
+    """申请代扣退款的响应，保留 XML 字段原文."""
+
+    return_code: str
+    transaction_id: str
+    out_trade_no: str
+    out_refund_no: str
+    refund_id: str
+    refund_fee: str
+    total_fee: str
+    cash_fee: str
+    sign: str
+    result_code: str
+
+
+class PapayRefundQueryRequest(TypedDict):
+    """查询代扣退款的请求字段."""
+
+    out_trade_no: NotRequired[str]
+    transaction_id: NotRequired[str]
+    out_refund_no: NotRequired[str]
+    refund_id: NotRequired[str]
+    offset: NotRequired[int]
+
+
+class PapayRefundQueryByOutTradeNoRequest(TypedDict):
+    """查询代扣退款的请求字段."""
+
+    offset: NotRequired[int]
+    out_trade_no: str
+
+
+class PapayRefundQueryByTransactionIdRequest(TypedDict):
+    """查询代扣退款的请求字段."""
+
+    offset: NotRequired[int]
+    transaction_id: str
+
+
+class PapayRefundQueryByOutRefundNoRequest(TypedDict):
+    """查询代扣退款的请求字段."""
+
+    offset: NotRequired[int]
+    out_refund_no: str
+
+
+class PapayRefundQueryByRefundIdRequest(TypedDict):
+    """查询代扣退款的请求字段."""
+
+    offset: NotRequired[int]
+    refund_id: str
+
+
+class PapayRefundQueryResponse(Result):
+    """查询代扣退款的响应，保留 XML 字段原文."""
+
+    return_code: str
+    transaction_id: str
+    out_trade_no: str
+    refund_count: str
+    total_fee: str
+    cash_fee: str
+    sign: str
+    result_code: str
+
+
 class DeleteContractRequest(TypedDict):
     """申请解约的请求字段."""
 
@@ -1201,6 +1301,1078 @@ class QueryBankResponse(Result):
     result_code: str
 
 
+class PartnerUnifiedOrderRequest(TypedDict):
+    """统一下单的请求字段，金额单位为分."""
+
+    body: str
+    version: NotRequired[Literal["1.0"]]
+    out_trade_no: str
+    total_fee: int
+    spbill_create_ip: str
+    fee_type: NotRequired[Literal["CNY"]]
+    device_info: NotRequired[str]
+    detail: NotRequired[Union[str, dict[str, Any], list[dict[str, Any]]]]
+    attach: NotRequired[str]
+    time_start: NotRequired[str]
+    time_expire: NotRequired[str]
+    goods_tag: NotRequired[str]
+    receipt: NotRequired[Literal["Y", "N"]]
+    profit_sharing: NotRequired[Literal["Y", "N"]]
+    scene_info: NotRequired[Union[str, dict[str, Any]]]
+    trade_type: Literal["JSAPI", "NATIVE", "APP", "MWEB"]
+    notify_url: str
+    product_id: NotRequired[str]
+    openid: NotRequired[str]
+    limit_pay: NotRequired[Literal["no_credit"]]
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+    sub_openid: NotRequired[str]
+
+
+class PartnerUnifiedOrderResponse(Result):
+    """统一下单的响应，保留 XML 字段原文."""
+
+    return_code: str
+    trade_type: str
+    prepay_id: str
+    sign: str
+    sub_mch_id: str
+    result_code: str
+
+
+class PartnerOrderQueryRequest(TypedDict):
+    """查询订单的请求字段."""
+
+    out_trade_no: NotRequired[str]
+    transaction_id: NotRequired[str]
+    version: NotRequired[Literal["1.0"]]
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+
+
+class PartnerOrderQueryByOutTradeNoRequest(TypedDict):
+    """查询订单的请求字段."""
+
+    version: NotRequired[Literal["1.0"]]
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+    out_trade_no: str
+
+
+class PartnerOrderQueryByTransactionIdRequest(TypedDict):
+    """查询订单的请求字段."""
+
+    version: NotRequired[Literal["1.0"]]
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+    transaction_id: str
+
+
+class PartnerOrderQueryResponse(Result):
+    """查询订单的响应，保留 XML 字段原文."""
+
+    return_code: str
+    out_trade_no: str
+    trade_state: str
+    sign: str
+    sub_mch_id: str
+    result_code: str
+
+
+class PartnerCloseOrderRequest(TypedDict):
+    """关闭订单的请求字段."""
+
+    out_trade_no: str
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+
+
+class PartnerCloseOrderResponse(Result):
+    """关闭订单的响应，保留 XML 字段原文."""
+
+    return_code: str
+    sign: str
+    sub_mch_id: str
+    result_code: str
+
+
+class PartnerMicroPayRequest(TypedDict):
+    """付款码支付的请求字段，金额单位为分."""
+
+    body: str
+    version: NotRequired[Literal["1.0"]]
+    out_trade_no: str
+    total_fee: int
+    spbill_create_ip: str
+    fee_type: NotRequired[Literal["CNY"]]
+    device_info: NotRequired[str]
+    detail: NotRequired[Union[str, dict[str, Any], list[dict[str, Any]]]]
+    attach: NotRequired[str]
+    time_start: NotRequired[str]
+    time_expire: NotRequired[str]
+    goods_tag: NotRequired[str]
+    receipt: NotRequired[Literal["Y", "N"]]
+    profit_sharing: NotRequired[Literal["Y", "N"]]
+    scene_info: NotRequired[Union[str, dict[str, Any]]]
+    auth_code: str
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+
+
+class PartnerMicroPayResponse(Result):
+    """付款码支付的响应，保留 XML 字段原文."""
+
+    return_code: str
+    out_trade_no: str
+    transaction_id: str
+    total_fee: str
+    openid: str
+    cash_fee: str
+    trade_type: str
+    sign: str
+    sub_mch_id: str
+    result_code: str
+
+
+class PartnerReverseRequest(TypedDict):
+    """撤销付款码订单的请求字段."""
+
+    out_trade_no: NotRequired[str]
+    transaction_id: NotRequired[str]
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+
+
+class PartnerReverseByOutTradeNoRequest(TypedDict):
+    """撤销付款码订单的请求字段."""
+
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+    out_trade_no: str
+
+
+class PartnerReverseByTransactionIdRequest(TypedDict):
+    """撤销付款码订单的请求字段."""
+
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+    transaction_id: str
+
+
+class PartnerReverseResponse(Result):
+    """撤销付款码订单的响应，保留 XML 字段原文."""
+
+    return_code: str
+    sign: str
+    sub_mch_id: str
+    result_code: str
+
+
+class PartnerRefundRequest(TypedDict):
+    """申请退款的请求字段，金额单位为分."""
+
+    out_trade_no: NotRequired[str]
+    transaction_id: NotRequired[str]
+    out_refund_no: str
+    total_fee: int
+    refund_fee: int
+    refund_fee_type: NotRequired[Literal["CNY"]]
+    refund_desc: NotRequired[str]
+    refund_account: NotRequired[
+        Literal["REFUND_SOURCE_UNSETTLED_FUNDS", "REFUND_SOURCE_RECHARGE_FUNDS"]
+    ]
+    notify_url: NotRequired[str]
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+
+
+class PartnerRefundByOutTradeNoRequest(TypedDict):
+    """申请退款的请求字段，金额单位为分."""
+
+    out_refund_no: str
+    total_fee: int
+    refund_fee: int
+    refund_fee_type: NotRequired[Literal["CNY"]]
+    refund_desc: NotRequired[str]
+    refund_account: NotRequired[
+        Literal["REFUND_SOURCE_UNSETTLED_FUNDS", "REFUND_SOURCE_RECHARGE_FUNDS"]
+    ]
+    notify_url: NotRequired[str]
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+    out_trade_no: str
+
+
+class PartnerRefundByTransactionIdRequest(TypedDict):
+    """申请退款的请求字段，金额单位为分."""
+
+    out_refund_no: str
+    total_fee: int
+    refund_fee: int
+    refund_fee_type: NotRequired[Literal["CNY"]]
+    refund_desc: NotRequired[str]
+    refund_account: NotRequired[
+        Literal["REFUND_SOURCE_UNSETTLED_FUNDS", "REFUND_SOURCE_RECHARGE_FUNDS"]
+    ]
+    notify_url: NotRequired[str]
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+    transaction_id: str
+
+
+class PartnerRefundResponse(Result):
+    """申请退款的响应，保留 XML 字段原文."""
+
+    return_code: str
+    transaction_id: str
+    out_trade_no: str
+    out_refund_no: str
+    refund_id: str
+    refund_fee: str
+    total_fee: str
+    sign: str
+    sub_mch_id: str
+    result_code: str
+
+
+class PartnerRefundQueryRequest(TypedDict):
+    """查询退款的请求字段."""
+
+    out_trade_no: NotRequired[str]
+    transaction_id: NotRequired[str]
+    out_refund_no: NotRequired[str]
+    refund_id: NotRequired[str]
+    offset: NotRequired[int]
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+
+
+class PartnerRefundQueryByOutTradeNoRequest(TypedDict):
+    """查询退款的请求字段."""
+
+    offset: NotRequired[int]
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+    out_trade_no: str
+
+
+class PartnerRefundQueryByTransactionIdRequest(TypedDict):
+    """查询退款的请求字段."""
+
+    offset: NotRequired[int]
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+    transaction_id: str
+
+
+class PartnerRefundQueryByOutRefundNoRequest(TypedDict):
+    """查询退款的请求字段."""
+
+    offset: NotRequired[int]
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+    out_refund_no: str
+
+
+class PartnerRefundQueryByRefundIdRequest(TypedDict):
+    """查询退款的请求字段."""
+
+    offset: NotRequired[int]
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+    refund_id: str
+
+
+class PartnerRefundQueryByTransactionIdAndRefundIdRequest(TypedDict):
+    """查询退款的请求字段."""
+
+    offset: NotRequired[int]
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+    transaction_id: str
+    refund_id: str
+
+
+class PartnerRefundQueryResponse(Result):
+    """查询退款的响应，保留 XML 字段原文."""
+
+    return_code: str
+    transaction_id: str
+    out_trade_no: str
+    refund_count: str
+    total_fee: str
+    sign: str
+    sub_mch_id: str
+    result_code: str
+
+
+class PartnerDownloadBillRequest(TypedDict):
+    """下载交易账单的请求字段."""
+
+    bill_date: str
+    tar_type: NotRequired[Literal["GZIP"]]
+    bill_type: NotRequired[Literal["ALL", "SUCCESS", "REFUND", "RECHARGE_REFUND"]]
+    sub_mch_id: NotRequired[str]
+    sub_appid: NotRequired[str]
+
+
+class PartnerDownloadFundFlowRequest(TypedDict):
+    """下载资金账单的请求字段."""
+
+    bill_date: str
+    tar_type: NotRequired[Literal["GZIP"]]
+    account_type: Literal["Basic", "Operation", "Fees"]
+
+
+class PartnerAuthCodeToOpenIdRequest(TypedDict):
+    """付款码换取 OpenID的请求字段."""
+
+    auth_code: str
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+
+
+class PartnerAuthCodeToOpenIdResponse(Result):
+    """付款码换取 OpenID的响应，保留 XML 字段原文."""
+
+    return_code: str
+    openid: str
+    sign: str
+    sub_mch_id: str
+    result_code: str
+
+
+class PartnerReportRequest(TypedDict):
+    """交易保障上报的请求字段."""
+
+    interface_url: str
+    device_info: NotRequired[str]
+    execute_time_: NotRequired[int]
+    return_msg: NotRequired[str]
+    return_code: NotRequired[Literal["SUCCESS", "FAIL"]]
+    result_code: NotRequired[Literal["SUCCESS", "FAIL"]]
+    err_code: NotRequired[str]
+    err_code_des: NotRequired[str]
+    out_trade_no: NotRequired[str]
+    time: NotRequired[str]
+    trades: NotRequired[list[dict[str, Any]]]
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+    user_ip: NotRequired[str]
+
+
+class PartnerReportResponse(Result):
+    """交易保障上报的响应，保留 XML 字段原文."""
+
+    return_code: str
+    result_code: str
+
+
+class PartnerSendRedPackRequest(TypedDict):
+    """发放普通红包的请求字段，金额单位为分."""
+
+    mch_billno: str
+    re_openid: str
+    total_amount: int
+    wishing: str
+    act_name: str
+    remark: str
+    scene_id: NotRequired[
+        Literal[
+            "PRODUCT_1",
+            "PRODUCT_2",
+            "PRODUCT_3",
+            "PRODUCT_4",
+            "PRODUCT_5",
+            "PRODUCT_6",
+            "PRODUCT_7",
+            "PRODUCT_8",
+        ]
+    ]
+    total_num: Literal[1]
+    send_name: str
+    client_ip: str
+    risk_info: NotRequired[str]
+    sub_mch_id: str
+    msgappid: str
+
+
+class PartnerSendRedPackResponse(Result):
+    """发放普通红包的响应，保留 XML 字段原文."""
+
+    return_code: str
+    mch_id: str
+    wxappid: str
+    mch_billno: str
+    re_openid: str
+    total_amount: str
+    send_listid: str
+    result_code: str
+
+
+class PartnerGetHbInfoRequest(TypedDict):
+    """查询红包记录的请求字段."""
+
+    mch_billno: str
+    bill_type: NotRequired[Literal["MCHT"]]
+
+
+class PartnerGetHbInfoResponse(Result):
+    """查询红包记录的响应，保留 XML 字段原文."""
+
+    return_code: str
+    mch_id: str
+    mch_billno: str
+    detail_id: str
+    status: str
+    total_amount: str
+    result_code: str
+
+
+class PartnerGetWxPayFaceAuthInfoRequest(TypedDict):
+    """获取刷脸终端调用凭证的请求字段."""
+
+    store_id: str
+    store_name: str
+    device_id: str
+    rawdata: str
+    attach: NotRequired[Union[str, dict[str, Any]]]
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+
+
+class PartnerGetWxPayFaceAuthInfoResponse(Result):
+    """获取刷脸终端调用凭证的响应，保留 XML 字段原文."""
+
+    return_code: str
+    authinfo: str
+    appid: str
+    nonce_str: str
+    sign: str
+    sub_mch_id: str
+
+
+class PartnerShortUrlRequest(TypedDict):
+    """转换 Native 短链接的请求字段."""
+
+    long_url: str
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+
+
+class PartnerShortUrlResponse(Result):
+    """转换 Native 短链接的响应，保留 XML 字段原文."""
+
+    return_code: str
+    short_url: str
+    sign: str
+    sub_mch_id: str
+    result_code: str
+
+
+class PartnerProfitSharingRequest(TypedDict):
+    """请求单次分账的请求字段，金额单位为分."""
+
+    transaction_id: str
+    out_order_no: str
+    receivers: list[dict[str, Any]]
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+    brand_mch_id: NotRequired[str]
+
+
+class PartnerProfitSharingResponse(Result):
+    """请求单次分账的响应，保留 XML 字段原文."""
+
+    _sharing_format: ClassVar[str] = "partner"
+    return_code: str
+    transaction_id: str
+    out_order_no: str
+    order_id: str
+    status: str
+    receivers: str
+    sign: str
+    sub_mch_id: str
+    result_code: str
+
+
+class PartnerMultiProfitSharingRequest(TypedDict):
+    """请求多次分账的请求字段，金额单位为分."""
+
+    transaction_id: str
+    out_order_no: str
+    receivers: list[dict[str, Any]]
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+    brand_mch_id: NotRequired[str]
+
+
+class PartnerMultiProfitSharingResponse(Result):
+    """请求多次分账的响应，保留 XML 字段原文."""
+
+    _sharing_format: ClassVar[str] = "partner"
+    return_code: str
+    transaction_id: str
+    out_order_no: str
+    order_id: str
+    status: str
+    receivers: str
+    sign: str
+    sub_mch_id: str
+    result_code: str
+
+
+class PartnerProfitSharingQueryRequest(TypedDict):
+    """查询分账结果的请求字段."""
+
+    transaction_id: str
+    out_order_no: str
+    sub_mch_id: str
+
+
+class PartnerProfitSharingQueryResponse(Result):
+    """查询分账结果的响应，保留 XML 字段原文."""
+
+    _sharing_format: ClassVar[str] = "query"
+    return_code: str
+    transaction_id: str
+    out_order_no: str
+    order_id: str
+    status: str
+    receivers: str
+    sign: str
+    sub_mch_id: str
+    result_code: str
+
+
+class PartnerProfitSharingAddReceiverRequest(TypedDict):
+    """添加分账接收方的请求字段."""
+
+    receiver: dict[str, Any]
+    sub_mch_id: NotRequired[str]
+    sub_appid: NotRequired[str]
+    brand_mch_id: NotRequired[str]
+
+
+class PartnerProfitSharingAddReceiverBySubMchIdRequest(TypedDict):
+    """添加分账接收方的请求字段."""
+
+    receiver: dict[str, Any]
+    sub_appid: NotRequired[str]
+    sub_mch_id: str
+
+
+class PartnerProfitSharingAddReceiverByBrandMchIdRequest(TypedDict):
+    """添加分账接收方的请求字段."""
+
+    receiver: dict[str, Any]
+    brand_mch_id: str
+
+
+class PartnerProfitSharingAddReceiverResponse(Result):
+    """添加分账接收方的响应，保留 XML 字段原文."""
+
+    return_code: str
+    receiver: str
+    sign: str
+    result_code: str
+
+
+class PartnerProfitSharingRemoveReceiverRequest(TypedDict):
+    """删除分账接收方的请求字段."""
+
+    receiver: dict[str, Any]
+    sub_mch_id: NotRequired[str]
+    sub_appid: NotRequired[str]
+    brand_mch_id: NotRequired[str]
+
+
+class PartnerProfitSharingRemoveReceiverBySubMchIdRequest(TypedDict):
+    """删除分账接收方的请求字段."""
+
+    receiver: dict[str, Any]
+    sub_appid: NotRequired[str]
+    sub_mch_id: str
+
+
+class PartnerProfitSharingRemoveReceiverByBrandMchIdRequest(TypedDict):
+    """删除分账接收方的请求字段."""
+
+    receiver: dict[str, Any]
+    brand_mch_id: str
+
+
+class PartnerProfitSharingRemoveReceiverResponse(Result):
+    """删除分账接收方的响应，保留 XML 字段原文."""
+
+    return_code: str
+    receiver: str
+    sign: str
+    result_code: str
+
+
+class PartnerProfitSharingFinishRequest(TypedDict):
+    """完结分账的请求字段."""
+
+    transaction_id: str
+    out_order_no: str
+    description: str
+    sub_mch_id: str
+    brand_mch_id: NotRequired[str]
+
+
+class PartnerProfitSharingFinishResponse(Result):
+    """完结分账的响应，保留 XML 字段原文."""
+
+    return_code: str
+    transaction_id: str
+    out_order_no: str
+    order_id: str
+    sign: str
+    sub_mch_id: str
+    result_code: str
+
+
+class PartnerProfitSharingOrderAmountQueryRequest(TypedDict):
+    """查询订单待分账金额的请求字段."""
+
+    transaction_id: str
+
+
+class PartnerProfitSharingOrderAmountQueryResponse(Result):
+    """查询订单待分账金额的响应，保留 XML 字段原文."""
+
+    return_code: str
+    transaction_id: str
+    unsplit_amount: str
+    sign: str
+
+
+class PartnerProfitSharingReturnRequest(TypedDict):
+    """分账回退的请求字段，金额单位为分."""
+
+    order_id: NotRequired[str]
+    out_order_no: NotRequired[str]
+    out_return_no: str
+    return_account_type: Literal["MERCHANT_ID"]
+    return_account: str
+    return_amount: int
+    description: str
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+
+
+class PartnerProfitSharingReturnByOrderIdRequest(TypedDict):
+    """分账回退的请求字段，金额单位为分."""
+
+    out_return_no: str
+    return_account_type: Literal["MERCHANT_ID"]
+    return_account: str
+    return_amount: int
+    description: str
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+    order_id: str
+
+
+class PartnerProfitSharingReturnByOutOrderNoRequest(TypedDict):
+    """分账回退的请求字段，金额单位为分."""
+
+    out_return_no: str
+    return_account_type: Literal["MERCHANT_ID"]
+    return_account: str
+    return_amount: int
+    description: str
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+    out_order_no: str
+
+
+class PartnerProfitSharingReturnResponse(Result):
+    """分账回退的响应，保留 XML 字段原文."""
+
+    return_code: str
+    order_id: str
+    out_order_no: str
+    out_return_no: str
+    return_no: str
+    return_account_type: str
+    return_account: str
+    return_amount: str
+    description: str
+    result: str
+    sign: str
+    sub_mch_id: str
+
+
+class PartnerProfitSharingReturnQueryRequest(TypedDict):
+    """查询分账回退结果的请求字段."""
+
+    order_id: NotRequired[str]
+    out_order_no: NotRequired[str]
+    out_return_no: str
+    sub_mch_id: str
+
+
+class PartnerProfitSharingReturnQueryByOrderIdRequest(TypedDict):
+    """查询分账回退结果的请求字段."""
+
+    out_return_no: str
+    sub_mch_id: str
+    order_id: str
+
+
+class PartnerProfitSharingReturnQueryByOutOrderNoRequest(TypedDict):
+    """查询分账回退结果的请求字段."""
+
+    out_return_no: str
+    sub_mch_id: str
+    out_order_no: str
+
+
+class PartnerProfitSharingReturnQueryResponse(Result):
+    """查询分账回退结果的响应，保留 XML 字段原文."""
+
+    return_code: str
+    order_id: str
+    out_order_no: str
+    out_return_no: str
+    return_no: str
+    return_account_type: str
+    return_account: str
+    return_amount: str
+    description: str
+    result: str
+    sign: str
+    sub_mch_id: str
+
+
+class PartnerPreEntrustWebRequest(TypedDict):
+    """APP 纯签约预签约的请求字段."""
+
+    plan_id: str
+    contract_code: str
+    request_serial: Union[int, str]
+    contract_display_account: str
+    notify_url: str
+    return_app: NotRequired[Literal["Y"]]
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+
+
+class PartnerPreEntrustWebResponse(Result):
+    """APP 纯签约预签约的响应，保留 XML 字段原文."""
+
+    return_code: str
+    pre_entrustweb_id: str
+    sign: str
+    sub_mch_id: str
+    result_code: str
+
+
+class PartnerH5EntrustWebRequest(TypedDict):
+    """H5 纯签约的请求字段."""
+
+    plan_id: str
+    contract_code: str
+    request_serial: Union[int, str]
+    contract_display_account: str
+    notify_url: str
+    clientip: str
+    return_appid: NotRequired[str]
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+
+
+class PartnerH5EntrustWebResponse(Result):
+    """H5 纯签约的响应，保留 XML 字段原文."""
+
+    return_code: str
+    redirect_url: str
+    result_code: str
+
+
+class PartnerPapPayApplyRequest(TypedDict):
+    """申请扣款的请求字段，金额单位为分."""
+
+    body: str
+    out_trade_no: str
+    total_fee: int
+    notify_url: str
+    detail: NotRequired[str]
+    attach: NotRequired[str]
+    goods_tag: NotRequired[str]
+    contract_id: str
+    trade_type: NotRequired[Literal["PAP"]]
+    fee_type: NotRequired[Literal["CNY"]]
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+    spbill_create_ip: str
+    receipt: NotRequired[Literal["Y"]]
+
+
+class PartnerPapPayApplyResponse(Result):
+    """申请扣款的响应，保留 XML 字段原文."""
+
+    return_code: str
+    sign: str
+    sub_mch_id: str
+    result_code: str
+
+
+class PartnerPapayOrderQueryRequest(TypedDict):
+    """查询代扣订单的请求字段."""
+
+    out_trade_no: NotRequired[str]
+    transaction_id: NotRequired[str]
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+
+
+class PartnerPapayOrderQueryByOutTradeNoRequest(TypedDict):
+    """查询代扣订单的请求字段."""
+
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+    out_trade_no: str
+
+
+class PartnerPapayOrderQueryByTransactionIdRequest(TypedDict):
+    """查询代扣订单的请求字段."""
+
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+    transaction_id: str
+
+
+class PartnerPapayOrderQueryResponse(Result):
+    """查询代扣订单的响应，保留 XML 字段原文."""
+
+    return_code: str
+    out_trade_no: str
+    trade_state: str
+    sign: str
+    sub_mch_id: str
+    result_code: str
+
+
+class PartnerPapayRefundRequest(TypedDict):
+    """申请代扣退款的请求字段，金额单位为分."""
+
+    out_trade_no: NotRequired[str]
+    transaction_id: NotRequired[str]
+    out_refund_no: str
+    total_fee: int
+    refund_fee: int
+    refund_fee_type: NotRequired[Literal["CNY"]]
+    refund_desc: NotRequired[str]
+    refund_account: NotRequired[
+        Literal["REFUND_SOURCE_UNSETTLED_FUNDS", "REFUND_SOURCE_RECHARGE_FUNDS"]
+    ]
+    notify_url: NotRequired[str]
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+
+
+class PartnerPapayRefundByOutTradeNoRequest(TypedDict):
+    """申请代扣退款的请求字段，金额单位为分."""
+
+    out_refund_no: str
+    total_fee: int
+    refund_fee: int
+    refund_fee_type: NotRequired[Literal["CNY"]]
+    refund_desc: NotRequired[str]
+    refund_account: NotRequired[
+        Literal["REFUND_SOURCE_UNSETTLED_FUNDS", "REFUND_SOURCE_RECHARGE_FUNDS"]
+    ]
+    notify_url: NotRequired[str]
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+    out_trade_no: str
+
+
+class PartnerPapayRefundByTransactionIdRequest(TypedDict):
+    """申请代扣退款的请求字段，金额单位为分."""
+
+    out_refund_no: str
+    total_fee: int
+    refund_fee: int
+    refund_fee_type: NotRequired[Literal["CNY"]]
+    refund_desc: NotRequired[str]
+    refund_account: NotRequired[
+        Literal["REFUND_SOURCE_UNSETTLED_FUNDS", "REFUND_SOURCE_RECHARGE_FUNDS"]
+    ]
+    notify_url: NotRequired[str]
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+    transaction_id: str
+
+
+class PartnerPapayRefundResponse(Result):
+    """申请代扣退款的响应，保留 XML 字段原文."""
+
+    return_code: str
+    transaction_id: str
+    out_trade_no: str
+    out_refund_no: str
+    refund_id: str
+    refund_fee: str
+    total_fee: str
+    cash_fee: str
+    sign: str
+    sub_mch_id: str
+    result_code: str
+
+
+class PartnerPapayRefundQueryRequest(TypedDict):
+    """查询代扣退款的请求字段."""
+
+    out_trade_no: NotRequired[str]
+    transaction_id: NotRequired[str]
+    out_refund_no: NotRequired[str]
+    refund_id: NotRequired[str]
+    offset: NotRequired[int]
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+
+
+class PartnerPapayRefundQueryByOutTradeNoRequest(TypedDict):
+    """查询代扣退款的请求字段."""
+
+    offset: NotRequired[int]
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+    out_trade_no: str
+
+
+class PartnerPapayRefundQueryByTransactionIdRequest(TypedDict):
+    """查询代扣退款的请求字段."""
+
+    offset: NotRequired[int]
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+    transaction_id: str
+
+
+class PartnerPapayRefundQueryByOutRefundNoRequest(TypedDict):
+    """查询代扣退款的请求字段."""
+
+    offset: NotRequired[int]
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+    out_refund_no: str
+
+
+class PartnerPapayRefundQueryByRefundIdRequest(TypedDict):
+    """查询代扣退款的请求字段."""
+
+    offset: NotRequired[int]
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+    refund_id: str
+
+
+class PartnerPapayRefundQueryResponse(Result):
+    """查询代扣退款的响应，保留 XML 字段原文."""
+
+    return_code: str
+    transaction_id: str
+    out_trade_no: str
+    refund_count: str
+    total_fee: str
+    cash_fee: str
+    sign: str
+    sub_mch_id: str
+    result_code: str
+
+
+class PartnerDeleteContractRequest(TypedDict):
+    """申请解约的请求字段."""
+
+    contract_id: NotRequired[str]
+    plan_id: NotRequired[str]
+    contract_code: NotRequired[str]
+    contract_termination_remark: str
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+
+
+class PartnerDeleteContractByContractIdRequest(TypedDict):
+    """申请解约的请求字段."""
+
+    contract_termination_remark: str
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+    contract_id: str
+
+
+class PartnerDeleteContractByPlanIdAndContractCodeRequest(TypedDict):
+    """申请解约的请求字段."""
+
+    contract_termination_remark: str
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+    plan_id: str
+    contract_code: str
+
+
+class PartnerDeleteContractResponse(Result):
+    """申请解约的响应，保留 XML 字段原文."""
+
+    return_code: str
+    contract_id: str
+    plan_id: str
+    contract_code: str
+    sign: str
+    sub_mch_id: str
+    result_code: str
+
+
+class PartnerQueryContractRequest(TypedDict):
+    """查询签约关系的请求字段."""
+
+    contract_id: NotRequired[str]
+    plan_id: NotRequired[str]
+    contract_code: NotRequired[str]
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+
+
+class PartnerQueryContractByContractIdRequest(TypedDict):
+    """查询签约关系的请求字段."""
+
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+    contract_id: str
+
+
+class PartnerQueryContractByPlanIdAndContractCodeRequest(TypedDict):
+    """查询签约关系的请求字段."""
+
+    sub_mch_id: str
+    sub_appid: NotRequired[str]
+    plan_id: str
+    contract_code: str
+
+
+class PartnerQueryContractResponse(Result):
+    """查询签约关系的响应，保留 XML 字段原文."""
+
+    return_code: str
+    contract_id: str
+    plan_id: str
+    contract_code: str
+    request_serial: str
+    contract_display_account: str
+    contract_state: str
+    contract_signed_time: str
+    contract_expired_time: str
+    openid: str
+    sign: str
+    sub_mch_id: str
+    result_code: str
+
+
 class SandboxMicroPayRequest(TypedDict):
     """仿真付款码支付的请求字段，金额单位为分."""
 
@@ -1211,7 +2383,7 @@ class SandboxMicroPayRequest(TypedDict):
     spbill_create_ip: str
     fee_type: NotRequired[Literal["CNY"]]
     device_info: NotRequired[str]
-    detail: NotRequired[Union[str, dict[str, Any]]]
+    detail: NotRequired[Union[str, dict[str, Any], list[dict[str, Any]]]]
     attach: NotRequired[str]
     time_start: NotRequired[str]
     time_expire: NotRequired[str]

@@ -40,7 +40,8 @@ def medical_payment_launch(
 ) -> dict[str, str]:
     """Build requestMedicalInsurancePay parameters for a mixed order.
 
-    Pass a matching Frontend.payment result for CASH_ONLY or CASH_AND_INSURANCE.
+    Prefer client.frontend.medical_payment for this client's verified orders.
+    Pass existing signed fields for CASH_ONLY or CASH_AND_INSURANCE.
     INSURANCE_ONLY requires no ordinary payment. Supply appid only for jsapi.
     Invalid fields raise RequestError. This checks the signature format only.
     """

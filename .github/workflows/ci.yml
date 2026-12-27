@@ -4,9 +4,10 @@ on:
   workflow_dispatch:
   workflow_call:
   push:
+    branches: [main]
     tags: ['**']
   pull_request:
-    types: [closed]
+    types: [opened, synchronize, reopened]
 
 permissions:
   contents: read

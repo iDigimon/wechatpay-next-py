@@ -1,83 +1,63 @@
-"""Synchronous WeChat Pay V3 clients."""
+"""V3 clients with a single identity for both API modes."""
 
-import math
+import asyncio
 import time
-from typing import Mapping, Optional
+from typing import Any, Optional
 
 import httpx
-from typing_extensions import Self
 
-from .api import MerchantResources, PartnerResources
-from .core.download import DownloadManager
+from .core.download import AsyncDownloadManager, DownloadManager
+from .core.pools import Pools
 from .core.protocol import body_limit, decode, prepare, snapshot
 from .core.session import PartnerType, Session
-from .exceptions import APIError, ConfigurationError, ResponseError, TransportError
+from .credentials import V3Credentials
+from .exceptions import APIError, ResponseError, TransportError
 
 
-class _SyncSession(Session[httpx.Client]):
-    """Manage a synchronous HTTPX connection pool."""
+class _V3Client(Session):
+    """Share credentials, authorization and retry policy across both modes."""
 
     def __init__(
         self,
         *,
-        mch_id: str,
-        merchant_serial_no: str,
-        merchant_private_key: bytes,
-        platform_keys: Mapping[str, bytes],
-        app_id: Optional[str] = None,
-        active_platform_id: Optional[str] = None,
+        credentials: V3Credentials,
         partner_type: Optional[PartnerType] = None,
         timeout: float = 10,
         max_retries: int = 0,
         http_client: Optional[httpx.Client] = None,
+        async_http_client: Optional[httpx.AsyncClient] = None,
         transport: Optional[httpx.BaseTransport] = None,
-    ):
-        """Bind one signing merchant and its trusted platform keys.
+        async_transport: Optional[httpx.AsyncBaseTransport] = None,
+    ) -> None:
+        """绑定一个合作伙伴的 V3 身份和连接池.
 
         Args:
-            mch_id: Merchant or partner signing ID.
-            merchant_serial_no: Merchant API certificate serial number.
-            merchant_private_key: RSA private key in PEM format.
-            platform_keys: Mapping of platform public key IDs or certificate serials to PEM bytes.
-            app_id: Application ID for operations requiring it.
-            active_platform_id: Outgoing encryption key ID when rotating keys.
-            partner_type: Partner category, only for partner clients.
-            timeout: HTTPX timeout in seconds for SDK-owned sessions.
-            max_retries: Extra attempts for explicitly retryable reads.
-            http_client: Trusted external client, owned by the caller.
-            transport: Transport for a new SDK-owned client.
+            credentials: 合作伙伴自己的 V3 凭据。
+            partner_type: 合作伙伴类别，默认普通服务商。
+            timeout: SDK 自建连接池的超时秒数。
+            max_retries: 明确允许重试的只读查询最多额外执行次数。
+            http_client: 调用方负责关闭的同步 HTTPX 连接池。
+            async_http_client: 调用方负责关闭的异步 HTTPX 连接池。
+            transport: 同步传输对象，与 http_client 互斥。
+            async_transport: 异步传输对象，与 async_http_client 互斥。
+
+        Raises:
+            ConfigurationError: 凭据、伙伴类别或连接配置无效。
         """
-        if (
-            type(timeout) not in (float, int)
-            or timeout <= 0
-            or not math.isfinite(timeout)
-        ):
-            raise ConfigurationError("invalid timeout")
-        if http_client is not None and not isinstance(http_client, httpx.Client):
-            raise ConfigurationError("incorrect HTTPX client type")
-        if http_client is not None and transport is not None:
-            raise ConfigurationError("cannot combine http_client with transport")
-        self._configure(
-            mch_id,
-            app_id,
-            merchant_serial_no,
-            merchant_private_key,
-            platform_keys,
-            active_platform_id,
-            partner_type,
-            max_retries,
+        self._configure(credentials, partner_type, max_retries)
+        self._pools = Pools(
+            timeout=timeout,
+            http_client=http_client,
+            async_http_client=async_http_client,
+            transport=transport,
+            async_transport=async_transport,
         )
-        self._owned = http_client is None
-        self._http = (
-            http_client
-            if http_client is not None
-            else httpx.Client(transport=transport, timeout=timeout, trust_env=False)
-        )
-        self.download = DownloadManager(self)
+        self._download = DownloadManager(self)
+        self._adownload = AsyncDownloadManager(self, share=self._download)
 
     def _send(self, op, params, request):
         try:
-            response = self._http.send(
+            response = self._pools.sync().send(
                 request, stream=True, follow_redirects=False, auth=None
             )
             try:
@@ -93,7 +73,7 @@ class _SyncSession(Session[httpx.Client]):
             raise TransportError("V3 transport failure") from None
         return decode(self, op, params, response, bytes(raw))
 
-    def _execute(self, operation, fields):
+    def _execute(self, operation: str, fields) -> Any:
         op, params = snapshot(self, operation, fields)
         attempt = 0
         while True:
@@ -106,29 +86,80 @@ class _SyncSession(Session[httpx.Client]):
             time.sleep(min(2.0, 0.1 * 2 ** min(attempt, 5)))
             attempt += 1
 
-    def close(self) -> None:
-        """Close only SDK-owned connections and invalidate this client."""
-        if self._owned and not self._closed:
-            self._http.close()
-        self._closed = True
+    async def _asend(self, op, params, request):
+        try:
+            response = await self._pools.asynchronous().send(
+                request, stream=True, follow_redirects=False, auth=None
+            )
+            try:
+                limit = body_limit(op, response)
+                raw = bytearray()
+                async for chunk in response.aiter_bytes():
+                    if len(raw) + len(chunk) > limit:
+                        raise ResponseError("response too large")
+                    raw.extend(chunk)
+            finally:
+                await response.aclose()
+        except (httpx.HTTPError, OSError):
+            raise TransportError("V3 transport failure") from None
+        return decode(self, op, params, response, bytes(raw))
 
-    def __enter__(self) -> Self:
-        """Enter a client context."""
-        self._check_open()
-        return self
+    async def _aexecute(self, operation: str, fields) -> Any:
+        op, params = snapshot(self, operation, fields)
+        attempt = 0
+        while True:
+            request = prepare(self, op, params)
+            try:
+                return await self._asend(op, params, request)
+            except (TransportError, APIError) as error:
+                if not self._can_retry(op, attempt, error):
+                    raise
+            await asyncio.sleep(min(2.0, 0.1 * 2 ** min(attempt, 5)))
+            attempt += 1
 
-    def __exit__(self, exc_type, exc, tb) -> None:
-        """Release resources on context exit."""
-        self.close()
 
-
-class Client(_SyncSession, MerchantResources):
+class Client(_V3Client):
     """Direct merchant V3 client."""
 
-    role = "merchant"
+    _role = "merchant"
+
+    def __init__(
+        self,
+        *,
+        credentials: V3Credentials,
+        timeout: float = 10,
+        max_retries: int = 0,
+        http_client: Optional[httpx.Client] = None,
+        async_http_client: Optional[httpx.AsyncClient] = None,
+        transport: Optional[httpx.BaseTransport] = None,
+        async_transport: Optional[httpx.AsyncBaseTransport] = None,
+    ) -> None:
+        """绑定一个普通商户的 V3 身份和连接池.
+
+        Args:
+            credentials: 普通商户的 V3 凭据。
+            timeout: SDK 自建连接池的超时秒数。
+            max_retries: 明确允许重试的只读查询最多额外执行次数。
+            http_client: 调用方负责关闭的同步 HTTPX 连接池。
+            async_http_client: 调用方负责关闭的异步 HTTPX 连接池。
+            transport: 同步传输对象，与 http_client 互斥。
+            async_transport: 异步传输对象，与 async_http_client 互斥。
+
+        Raises:
+            ConfigurationError: 凭据或连接配置无效。
+        """
+        super().__init__(
+            credentials=credentials,
+            timeout=timeout,
+            max_retries=max_retries,
+            http_client=http_client,
+            async_http_client=async_http_client,
+            transport=transport,
+            async_transport=async_transport,
+        )
 
 
-class PartnerClient(_SyncSession, PartnerResources):
+class PartnerClient(_V3Client):
     """V3 partner client with product-specific identity checks."""
 
-    role = "partner"
+    _role = "partner"

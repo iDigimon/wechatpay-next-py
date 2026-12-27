@@ -16,6 +16,10 @@ _PATTERNS = {
     "mchId64": r"[0-9]{1,64}",
     "orderNo": r"[A-Za-z0-9_|*-]{6,32}",
     "tradeNo": r"[A-Za-z0-9_|*-]{1,32}",
+    "ecommerceTradeNo": r"[A-Za-z0-9_*-]{1,32}",
+    "combineTradeNo": r"[A-Za-z0-9_|*-]{2,32}",
+    "subsidyNo": r"[A-Za-z0-9_|*@-]+",
+    "openingCode": r"[A-Za-z0-9_]{1,128}",
     "orderNo64": r"[A-Za-z0-9_*@-]{1,64}",
     "refundNo": r"[A-Za-z0-9_|*@-]{1,64}",
     "sharingNo": r"[A-Za-z0-9_|*@-]{1,64}",
@@ -45,6 +49,8 @@ def json_bytes(value) -> bytes:
 def _scalar(kind, limit, value, output=False):
     if kind in _INTS:
         low, high = _INTS[kind]
+        if limit is not None:
+            high = min(high, limit)
         return type(value) is int and low <= value <= high
     if kind in ("uint64", "int64Id"):
         if type(value) not in (str, int) or not re.fullmatch(

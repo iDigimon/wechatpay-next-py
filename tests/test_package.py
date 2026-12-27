@@ -1,5 +1,6 @@
 """Offline generation and distribution checks with synthetic files."""
 
+import asyncio
 import io
 import sys
 import tarfile
@@ -16,6 +17,42 @@ def verifier(monkeypatch):
     import verify_package
 
     return verify_package
+
+
+def test_entity_dispatch(verifier, monkeypatch):
+    from wechatpay_next.x402.aio_api.order import OrderAPI
+    from wechatpay_next.x402.api.order import OrderAPI as SyncOrderAPI
+
+    seen = []
+    original = OrderAPI.__init__
+
+    def track(self, client):
+        seen.append(client)
+        original(self, client)
+
+    monkeypatch.setattr(OrderAPI, "__init__", track)
+    monkeypatch.setattr(SyncOrderAPI, "__init__", track)
+    asyncio.run(verifier.check_bindings())
+    assert len(seen) == 2 and seen[0] is seen[1]
+
+    async def wrong_transport(self, **fields):
+        return self._client._execute("x402.preorder", fields)
+
+    async def wrong_operation(self, **fields):
+        return await self._client._aexecute("wrong.operation", fields)
+
+    for method in (wrong_transport, wrong_operation):
+        monkeypatch.setattr(OrderAPI, "preorder", method)
+        with pytest.raises(AssertionError, match="x402.preorder"):
+            asyncio.run(verifier.check_bindings())
+
+
+def test_obsolete_client_export_is_rejected(verifier, monkeypatch):
+    from wechatpay_next import v2
+
+    monkeypatch.setattr(v2, "AsyncPartnerClient", v2.PartnerClient, raising=False)
+    with pytest.raises(AssertionError, match="PartnerClient"):
+        asyncio.run(verifier.check_bindings())
 
 
 @pytest.mark.parametrize(
@@ -49,6 +86,7 @@ def test_tag_matches_target_commit(monkeypatch, tag, matches):
 
 def test_generated_sources_checked_before_packaging(tmp_path, verifier, monkeypatch):
     import generate
+    import generate_v2
 
     package = tmp_path / verifier.PACKAGE
     generated = {
@@ -56,14 +94,19 @@ def test_generated_sources_checked_before_packaging(tmp_path, verifier, monkeypa
         "api/__init__.py": "",
         "aio_api/resource.py": "",
         "_generated/rules.py": "",
+        "x402/api/order.py": "",
+        "x402/aio_api/order.py": "",
     }
+    v2_generated = {"api/pay/order.py": "", "aio_api/sandbox/order.py": ""}
+    expected = {*generated, *(f"v2/{name}" for name in v2_generated)}
     handwritten = {
         "models/__init__.py",
         "_generated/__init__.py",
         "client.py",
+        "core/pools.py",
         "py.typed",
     }
-    for name in (*generated, *handwritten):
+    for name in expected | handwritten:
         file = package / name
         file.parent.mkdir(parents=True, exist_ok=True)
         file.touch()
@@ -71,9 +114,10 @@ def test_generated_sources_checked_before_packaging(tmp_path, verifier, monkeypa
     monkeypatch.setattr(generate, "ROOT", tmp_path)
     monkeypatch.setattr(generate, "PKG", package)
     monkeypatch.setattr(generate, "generate", lambda: (generated, ""))
+    monkeypatch.setattr(generate_v2, "generate", lambda: v2_generated)
     checked = verifier.source_contents(package)
     assert set(checked) == {
-        f"{verifier.PACKAGE}/{name}" for name in (*generated, *handwritten)
+        f"{verifier.PACKAGE}/{name}" for name in expected | handwritten
     }
     extras = [
         package / name
@@ -83,6 +127,8 @@ def test_generated_sources_checked_before_packaging(tmp_path, verifier, monkeypa
             "aio_api/extra.pyi",
             "_generated/old/data.py",
             "models/old/typing.pyi",
+            "x402/api/old.py",
+            "x402/aio_api/old/order.pyi",
         )
     ]
     for path in extras:
@@ -102,9 +148,32 @@ def test_generated_sources_checked_before_packaging(tmp_path, verifier, monkeypa
         assert path.name in str(error.value)
         path.unlink()
 
-    (package / "models/requests.py").unlink()
-    with pytest.raises(ValueError, match=r"models/requests\.py"):
-        verifier.source_contents(package)
+    for old in ("v2/api/obsolete.py", "v2/aio_api/sandbox/obsolete.pyi"):
+        path = package / old
+        path.touch()
+        with pytest.raises(ValueError, match="obsolete"):
+            verifier.source_contents(package)
+        path.unlink()
+
+    for old in ("async_client.py", "v2/async_client.pyi", "x402/async_client.py"):
+        path = package / old
+        path.touch()
+        assert path in generate.unexpected_sources(package, generated)
+        with pytest.raises(ValueError, match="async_client"):
+            verifier.source_contents(package)
+        path.unlink()
+
+    for missing in (
+        "models/requests.py",
+        "core/pools.py",
+        "v2/api/pay/order.py",
+        "x402/aio_api/order.py",
+    ):
+        path = package / missing
+        path.unlink()
+        with pytest.raises(ValueError, match=missing):
+            verifier.source_contents(package)
+        path.touch()
 
 
 def _archive(tmp_path, verifier, kind, contents, mutate):
@@ -115,6 +184,37 @@ def _archive(tmp_path, verifier, kind, contents, mutate):
     prefix = f"{project['name'].replace('-', '_')}-{version}"
     requirements = list(project["dependencies"])
     files = dict(contents)
+    if kind == "sdist":
+        files.update(
+            {
+                "pyproject.toml": config,
+                "API.md": b"",
+                "README.md": b"",
+                "LICENSE": b"",
+                "uv.lock": b"",
+                "spec/models.json": b"{}",
+                "spec/protection.json": b"{}",
+                "spec/response-bindings.json": b"{}",
+                "spec/v3-entities.json": b"{}",
+                "spec/v2.jsonl": b"",
+                "spec/v2-partner.jsonl": b"",
+                "spec/v2-sandbox.json": b"{}",
+                "spec/x402.json": b"{}",
+                "tools/generate.py": b"",
+                "tools/generate_models.py": b"",
+                "tools/generate_v2.py": b"",
+                "tools/generate_x402.py": b"",
+                "tools/protection.py": b"",
+                "tools/response_bindings.py": b"",
+                "tests/fixtures/contracts.jsonl": b"",
+                "tests/fixtures/v3-entities.json": b"{}",
+                "tests/fixtures/v2-cases.jsonl": b"",
+                "tests/fixtures/v2-partner-cases.jsonl": b"",
+                "tests/fixtures/v2-partner-catalog.json": b"{}",
+                "tests/fixtures/v2-sandbox.json": b"{}",
+                "tests/fixtures/x402.json": b"{}",
+            }
+        )
     mutate(files, requirements)
     metadata = "\n".join(
         [
@@ -135,31 +235,27 @@ def _archive(tmp_path, verifier, kind, contents, mutate):
         verifier.check_wheel(path, version, contents)
     else:
         path = tmp_path / f"{prefix}.tar.gz"
-        files.update(
-            {
-                "PKG-INFO": metadata,
-                "pyproject.toml": config,
-                "API.md": b"",
-                "README.md": b"",
-                "LICENSE": b"",
-                "uv.lock": b"",
-                "spec/models.json": b"{}",
-                "tools/generate.py": b"",
-                "tools/generate_models.py": b"",
-                "tools/generate_v2.py": b"",
-                "tools/protection.py": b"",
-                "tools/response_bindings.py": b"",
-                "spec/protection.json": b"{}",
-                "spec/response-bindings.json": b"{}",
-                "tests/fixtures/contracts.jsonl": b"",
-            }
-        )
+        files["PKG-INFO"] = metadata
         with tarfile.open(path, "w:gz") as archive:
             for name, body in files.items():
                 info = tarfile.TarInfo(f"{prefix}/{name}")
                 info.size = len(body)
                 archive.addfile(info, io.BytesIO(body))
         verifier.check_sdist(path, version, contents)
+
+
+@pytest.mark.parametrize(
+    "missing",
+    [
+        "spec/v3-entities.json",
+        "spec/v2-partner.jsonl",
+        "tools/generate_x402.py",
+        "tests/fixtures/v2-partner-cases.jsonl",
+    ],
+)
+def test_required_sdist_inputs(tmp_path, verifier, missing):
+    with pytest.raises(ValueError, match=missing):
+        _archive(tmp_path, verifier, "sdist", {}, lambda files, _: files.pop(missing))
 
 
 @pytest.mark.parametrize("kind", ["wheel", "sdist"])

@@ -2,23 +2,24 @@
 
 import argparse
 import json
+import keyword
 import re
 import subprocess
 import sys
 import tempfile
 from collections.abc import Collection
-from dataclasses import dataclass
-from dataclasses import field as data_field
 from pathlib import Path
 
 if __package__:
-    from .generate_models import model_files, notification_types, request_types, snake
+    from .generate_models import model_files, notification_types, request_types
     from .generate_v2 import index_rows
+    from .generate_x402 import resource_sources as x402_sources
     from .protection import bind_protection
     from .response_bindings import bind_responses
 else:
-    from generate_models import model_files, notification_types, request_types, snake
+    from generate_models import model_files, notification_types, request_types
     from generate_v2 import index_rows
+    from generate_x402 import resource_sources as x402_sources
     from protection import bind_protection
     from response_bindings import bind_responses
 
@@ -33,6 +34,36 @@ def lines(file):
     return [
         json.loads(line) for line in (SPEC / (file + ".jsonl")).read_text().splitlines()
     ]
+
+
+def _unique(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate entity declaration " + key)
+        result[key] = value
+    return result
+
+
+def entity_bindings(entities):
+    """Resolve logical names independently of HTTP paths and wire IDs."""
+    bindings = {}
+    for module, names in entities.items():
+        parts = module.split(".")
+        if (
+            len(parts) < 2
+            or not names
+            or any(".".join(parts[:i]) in entities for i in range(1, len(parts)))
+        ):
+            raise ValueError("Invalid entity module or package collision " + module)
+        for name, action in names.items():
+            if name in bindings or any(
+                not re.fullmatch("[a-z][a-z0-9_]*", word) or keyword.iskeyword(word)
+                for word in [*parts, action]
+            ):
+                raise ValueError("Invalid entity mapping " + name)
+            bindings[name] = (module, action)
+    return bindings
 
 
 def operations():
@@ -72,15 +103,31 @@ def operations():
             if extra["name"] == original["name"] or {"name", "id"} & variant.keys():
                 raise ValueError("Invalid scenario overlay for " + original["id"])
             result.append({**extra, **variant})
+    bindings = entity_bindings(
+        json.loads((SPEC / "v3-entities.json").read_text(), object_pairs_hook=_unique)
+    )
     seen = set()
+    used = set()
     for op in result:
         if (op["method"], op["path"]) in retired:
             raise ValueError("Retired operation " + op["id"])
-        # Stable operation IDs identify wire contracts. Only names define the SDK tree.
-        if op["name"].startswith("partner.") != (op["role"] == "partner"):
+        # Names select an entity. Stable IDs identify the wire contract.
+        partner = op["role"] == "partner"
+        if (
+            op["name"].startswith("partner.") != partner
+            or ("partnerTypes" in op) != partner
+            or (partner and not op["partnerTypes"])
+        ):
             raise ValueError("Role and resource name disagree for " + op["id"])
-        parts = op["name"].removeprefix("partner.").split(".")
-        op["resource"] = ".".join(map(snake, parts))
+        name = op["name"].removeprefix("partner.")
+        if name not in bindings or op["role"] not in {"merchant", "partner"}:
+            raise ValueError("Unknown entity or role for " + op["id"])
+        used.add(name)
+        module, action = bindings[name]
+        role = "Partner" if partner else ""
+        entity = module.split(".")[-1].title().replace("_", "")
+        op["resource"] = f"{module}.{role}{entity}API.{action}"
+        parts = name.split(".")
         if (
             op["id"] in seen
             or not op["path"].startswith("/v3/")
@@ -88,6 +135,8 @@ def operations():
         ):
             raise ValueError("Invalid or duplicate operation " + op["id"])
         seen.add(op["id"])
+    if missing := bindings.keys() - used:
+        raise ValueError(f"Unused entity mappings: {sorted(missing)}")
     return result
 
 
@@ -107,34 +156,26 @@ def flattened(shapes):
     return output
 
 
-@dataclass
-class ResourceNode:
-    """A URL prefix may expose both its own operation and child resources."""
-
-    children: dict = data_field(default_factory=dict)
-    routes: list = data_field(default_factory=list)
-
-
 # Dynamic files have no fixed API URL. Bind them to the appropriate resources
 # while keeping the originating client's verified download grants authoritative.
 DOWNLOADS = {
-    "merchant.bill": ("bill", "Bill", "ProfitSharingBill"),
-    "partner.bill": ("bill", "Bill", "SubMerchantBill", "ProfitSharingBill"),
-    "partner.ecommerce.bill": (
+    "pay.bill.BillAPI": ("bill", "Bill", "ProfitSharingBill"),
+    "pay.bill.PartnerBillAPI": ("bill", "Bill", "SubMerchantBill", "ProfitSharingBill"),
+    "pay.ecommerce.bill.PartnerBillAPI": (
         "ecommerce_bill",
         "Bill",
         "SubMerchantBill",
         "ProfitSharingBill",
     ),
-    "merchant.marketing.favor.stocks": ("favor_flow", "FavorFlow"),
-    "partner.marketing.favor.stocks": ("favor_flow", "FavorFlow"),
-    "merchant.fund_app.mch_transfer.elec_sign": ("receipt", "TransferReceipt"),
-    "merchant.transfer.bill_receipt": (
+    "marketing.favor.stock.StockAPI": ("favor_flow", "FavorFlow"),
+    "marketing.favor.stock.PartnerStockAPI": ("favor_flow", "FavorFlow"),
+    "transfer.receipt.ReceiptAPI": ("receipt", "TransferReceipt"),
+    "transfer.batch.receipt.ReceiptAPI": (
         "batch_receipt",
         "LegacyBatchReceipt",
         "LegacyDetailReceipt",
     ),
-    "partner.new_tax_control_fapiao.fapiao_applications.fapiao_files": (
+    "invoice.file.PartnerFileAPI": (
         "invoice",
         "InvoiceFiles",
     ),
@@ -144,24 +185,25 @@ DOWNLOADS = {
 def download_methods(scope, prefix, wait):
     """Expose the existing verified download manager under the product resource."""
     kind, *models = DOWNLOADS[scope]
+    manager = "_adownload" if prefix else "_download"
     if kind == "invoice":
         return [
             f"    {prefix}def download(self, result: res.InvoiceFiles, *, fapiao_id: str, openid: str, invoice_no: str,",
             '        invoice_code: Optional[str] = None, file_format: Optional[Literal["PDF","XML","OFD"]] = None,',
             "        **limits: Unpack[DownloadLimits]) -> bytes:",
-            '        """用本客户端已验签的发票信息和指定的发票标识下载文件，校验失败时抛出 WeChatPayError."""',
-            f"        return {wait}self._client.download.invoice(result, fapiao_id=fapiao_id, openid=openid, invoice_no=invoice_no,",
+            '        """凭本客户端的 result、发票标识和格式按 limits 下载发票字节，校验失败抛出 WeChatPayError."""',
+            f"        return {wait}self._client.{manager}.invoice(result, fapiao_id=fapiao_id, openid=openid, invoice_no=invoice_no,",
             "            invoice_code=invoice_code, file_format=file_format, **limits)",
         ]
     types = ", ".join("res." + name for name in models)
     typ = f"Union[{types}]" if len(models) > 1 else types
     return [
         f"    {prefix}def download(self, result: {typ}, **limits: Unpack[DownloadLimits]) -> bytes:",
-        '        """下载本客户端取得的原始结果对应的文件，校验失败时抛出 WeChatPayError."""',
-        f"        return {wait}self._client.download.{kind}(result, **limits)",
+        '        """按 limits 限制下载本客户端原始 result 对应的文件字节，校验失败抛出 WeChatPayError."""',
+        f"        return {wait}self._client.{manager}.{kind}(result, **limits)",
         f"    {prefix}def download_to_file(self, result: {typ}, path: Union[str, PathLike[str]], **limits: Unpack[DownloadLimits]) -> int:",
-        '        """校验后写入新文件并返回字节数，凭据无效或文件已存在时抛出 WeChatPayError."""',
-        f"        return {wait}self._client.download._to_file({kind!r}, result, path, **limits)",
+        '        """按 limits 校验 result 对应的文件并写入新路径 path，返回字节数，失败抛出 WeChatPayError."""',
+        f"        return {wait}self._client.{manager}._to_file({kind!r}, result, path, **limits)",
     ]
 
 
@@ -172,12 +214,13 @@ def response_type(op):
 
 def resource_method(key, routes, shapes, prefix, wait):
     """Preserve route-specific types when one method accepts several identifiers."""
+    execute = "_aexecute" if prefix else "_execute"
     first = routes[0]
     param = first["params"]
     results = list(dict.fromkeys(map(response_type, routes)))
     typ = results[0] if len(results) == 1 else f"Union[{', '.join(results)}]"
     members = []
-    if len(routes) > 1:
+    if len(routes) > 1 or first.get("selector"):
         keys = {op.get("selector") for op in routes}
         if (
             len(keys) != len(routes)
@@ -218,103 +261,66 @@ def resource_method(key, routes, shapes, prefix, wait):
     for op in routes[:-1]:
         members += [
             f"        if {op['selector']!r} in fields:",
-            f"            return {wait}self._client._execute({op['id']!r}, fields)",
+            f"            return {wait}self._client.{execute}({op['id']!r}, fields)",
         ]
     members.append(
-        f"        return {wait}self._client._execute({routes[-1]['id']!r}, fields)"
+        f"        return {wait}self._client.{execute}({routes[-1]['id']!r}, fields)"
     )
     return members
 
 
 def resource_sources(ops, shapes, async_mode):
-    """Build role-specific clients and lazy, typed resource properties."""
+    """Generate explicit role-bound entities in product packages."""
     folder = "aio_api" if async_mode else "api"
     prefix, wait = ("async ", "await ") if async_mode else ("", "")
-    header = [
-        '"""Generated resources. Edit spec and tools/generate.py to regenerate."""',
-        "from __future__ import annotations",
-        "from functools import cached_property",
-    ]
-    executor = "AsyncExecutor" if async_mode else "Executor"
-    root = header + [
-        "from typing import TYPE_CHECKING",
-        f"from ..core.resource import {executor}",
-    ]
+    groups = {}
+    for op in ops:
+        module, cls, key = op["resource"].rsplit(".", 2)
+        group = groups.setdefault(module, {}).setdefault(cls, {})
+        group.setdefault(key, []).append(op)
     modules = {}
     downloads = set()
-    for role in ("merchant", "partner"):
-        tree = ResourceNode()
-        for op in ops:
-            if op["role"] != role:
-                continue
-            node = tree
-            for key in op["resource"].split("."):
-                node = node.children.setdefault(key, ResourceNode())
-            node.routes.append(op)
-        properties = []
-        for group, branch in tree.children.items():
-            module = role + "_" + group
-            body = [
-                *header,
-                "from os import PathLike",
-                "from typing import Literal, Optional, Union, overload",
-                "from typing_extensions import Unpack",
-                "from ..core.download import DownloadLimits",
-                f"from ..core.resource import Resource, {executor}",
-                "from ..models import requests as req, responses as res",
-            ]
-
-            def render(node, path):
-                """Emit nested classes before their parents."""
-                cls = "".join(k.title().replace("_", "") for k in path) + "API"
-                scope = ".".join(path)
-                members = [
-                    f"class {cls}(Resource[{executor}]):",
-                    f'    """{scope} 资源."""',
-                ]
-                if node.routes:
-                    members += resource_method(
-                        "__call__", node.routes, shapes, prefix, wait
-                    )
-                for key, child in node.children.items():
-                    if child.children:
-                        sub = render(child, path + [key])
-                        members += [
-                            "    @cached_property",
-                            f"    def {key}(self) -> {sub}:",
-                            f'        """访问 {key} 资源."""',
-                            f"        return self.__dict__.setdefault({key!r}, {sub}(self._client))",
-                        ]
-                    else:
-                        members += resource_method(
-                            key, child.routes, shapes, prefix, wait
-                        )
-                if scope in DOWNLOADS:
-                    if node.children.keys() & {"download", "download_to_file"}:
-                        raise ValueError(f"Download path collision for {scope}")
-                    downloads.add(scope)
-                    members += download_methods(scope, prefix, wait)
-                body.extend(members)
-                return cls
-
-            cls = render(branch, [role, group])
-            modules[f"{folder}/{module}.py"] = "\n".join(body)
-            root += ["if TYPE_CHECKING:", f"    from .{module} import {cls}"]
-            properties += [
-                "    @cached_property",
-                f"    def {group}(self) -> {cls}:",
-                f'        """访问 {group} 资源."""',
-                f"        from .{module} import {cls}",
-                f"        return self.__dict__.setdefault({group!r}, {cls}(self))",
-            ]
-        root += [
-            f"class {role.title()}Resources({executor}):",
-            f'    """{role} 业务目录."""',
-            *properties,
+    header = '"""Generated resources. Edit spec and tools/generate.py to regenerate."""'
+    for module, classes in sorted(groups.items()):
+        path = Path(folder, *module.split(".")).with_suffix(".py")
+        for parent in path.parents:
+            if parent != Path("."):
+                modules[(parent / "__init__.py").as_posix()] = header
+        body = [
+            header,
+            "from __future__ import annotations",
+            "from os import PathLike",
+            "from typing import Literal, Optional, Union, overload",
+            "from typing_extensions import Unpack",
+            "from wechatpay_next.client import Client, PartnerClient",
+            "from wechatpay_next.core.download import DownloadLimits",
+            "from wechatpay_next.core.resource import Resource",
+            "from wechatpay_next.models import requests as req, responses as res",
+            f"__all__ = {sorted(classes)!r}",
         ]
+        for cls, actions in sorted(classes.items()):
+            scope = f"{module}.{cls}"
+            roles = {op["role"] for routes in actions.values() for op in routes}
+            if len(roles) != 1:
+                raise ValueError("Mixed roles for " + scope)
+            partner = roles == {"partner"}
+            client = "PartnerClient" if partner else "Client"
+            label = "合作伙伴" if partner else "普通商户"
+            body += [
+                f"class {cls}(Resource[{client}]):",
+                f'    """{label}的 {module} 业务接口."""',
+                f"    _client_type = {client}",
+            ]
+            for key, routes in sorted(actions.items()):
+                body += resource_method(key, routes, shapes, prefix, wait)
+            if scope in DOWNLOADS:
+                if actions.keys() & {"download", "download_to_file"}:
+                    raise ValueError(f"Download path collision for {scope}")
+                downloads.add(scope)
+                body += download_methods(scope, prefix, wait)
+        modules[path.as_posix()] = "\n".join(body)
     if downloads != DOWNLOADS.keys():
         raise ValueError(f"Missing download resources: {DOWNLOADS.keys() - downloads}")
-    modules[f"{folder}/__init__.py"] = "\n".join(root)
     return modules
 
 
@@ -323,13 +329,13 @@ def index(ops, events, x402):
     rows = [
         "# 微信支付 Python API 索引",
         "",
-        "本索引由本仓协议快照生成。同步和异步客户端使用相同的资源路径，异步方法需要 `await`。实际权限以账户开通情况为准。",
+        "本索引由本仓协议快照生成。下表以 `模块.类.方法` 列出出站操作。每个角色的同一个客户端均可绑定两端实体。各协议的同步实体从 `api` 导入，异步实体从 `aio_api` 导入，异步请求需要 `await`。纯同步使用 `with`，异步或混用时用 `async with` 管理连接。实际权限以账户开通情况为准。",
         "",
         "## API v3",
         "",
-        "普通商户使用 Client，合作伙伴使用 PartnerClient。直连查单用 `client.pay.transactions(out_trade_no=number)`，服务商查单用 `partner.pay.partner.transactions(sub_mchid=mch, transaction_id=number)`。相同方法按传入的单号选择路径。表中的伙伴类型是契约允许的身份。",
+        "从 `wechatpay_next.api.pay.order` 导入 `OrderAPI` 和 `PartnerOrderAPI`。用 `V3Credentials` 创建对应角色的客户端，直连用 `OrderAPI(client).query(out_trade_no=number)`，服务商用 `PartnerOrderAPI(partner).query(sub_mchid=mch, transaction_id=number)`。表中的伙伴类型是契约允许的身份。",
         "",
-        "| 身份 | 方法 | HTTP | 请求 → 结果 | 业务与来源 |",
+        "| 身份 | 方法与操作 ID | HTTP | 请求 → 结果 | 业务与来源 |",
         "| --- | --- | --- | --- | --- |",
     ]
     for op in ops:
@@ -339,33 +345,31 @@ def index(ops, events, x402):
             op.get("requestTypes", [op.get("requestType", op["params"])])
         )
         rows.append(
-            f"| {roles} | `{op['resource']}` | `{op['method']} {op['path']}` | `{params}` → {op['status']} `{result}` | [{op['title']}]({op['url']}) |"
+            f"| {roles} | `{op['resource']}`<br>`{op['id']}` | `{op['method']} {op['path']}` | `{params}` → {op['status']} `{result}` | [{op['title']}]({op['url']}) |"
         )
     rows += [
         "",
         "## 下载、签名与辅助方法",
         "",
-        "下载时传入同一客户端取得的原始响应对象。除发票外，下列资源均支持 `download(result)` 和 `download_to_file(result, path)`。也可继续使用 `client.download` 下的独立方法。",
+        "下载时传入同一客户端取得的原始响应对象。除发票外，下列资源均支持 `download(result)` 和 `download_to_file(result, path)`。",
         "",
         "| 身份 | 下载入口 | 请求所需的响应模型 |",
         "| --- | --- | --- |",
     ]
     for scope, (kind, *models) in DOWNLOADS.items():
-        role, path = scope.split(".", 1)
+        role = "partner" if scope.split(".")[-1].startswith("Partner") else "merchant"
         methods = (
             ["download"] if kind == "invoice" else ["download", "download_to_file"]
         )
-        names = "、".join(f"`{path}.{method}`" for method in methods)
+        names = "、".join(f"`{scope}.{method}`" for method in methods)
         rows.append(f"| {role} | {names} | {', '.join(models)} |")
     rows += [
         "",
         "| 入口 | 用途 |",
         "| --- | --- |",
-        "| `client.preload` | 按完整操作路径预热 V3 资源、请求类型和响应校验器，无网络请求 |",
-        "| `client.download.bill`、`ecommerce_bill` | 普通账单和平台收付通账单 |",
-        "| `client.download.receipt`、`batch_receipt`、`favor_flow` | 转账回单、批次回单、代金券明细 |",
-        "| `client.download.invoice`、`to_file` | 发票下载，或将非发票文件校验后写入新路径 |",
+        "| `client.preload(orders.query, orders.jsapi)` | 传入本客户端绑定的 V3 方法，预热请求类型和响应校验器，无网络请求 |",
         "| `client.frontend.payment`、`choose_wx_pay`、`transfer` | 支付与商家转账调起 |",
+        "| `client.frontend.medical_payment` | 使用本客户端已验签的医保下单结果生成调起参数 |",
         "| `frontend.medical_payment_launch`、`pay_score_confirm_launch` | 医保和支付分 |",
         "| `frontend.mobile_plus_sign_launch`、`parking_service_launch`、`parking_repayment_launch`、`is_parking_repayment_due` | 高速、停车与补缴 |",
         "| `frontend.brand_member_attach`、`brand_member_launch`、`product_coupon_receive_launch`、`product_coupon_use_launch` | 品牌、会员与商品券 |",
@@ -386,20 +390,29 @@ def index(ops, events, x402):
         "",
         "## API v2",
         "",
-        "| 客户端 | 方法 | HTTP | 双向 TLS | 业务与来源 |",
+        "使用 `v2.Credentials` 和对应角色的 V2 客户端。实体位于 `wechatpay_next.v2.api` 和 `wechatpay_next.v2.aio_api`，仿真先用 `SignKeyAPI(sandbox).initialize()` 获取密钥。",
+        "",
+        "| 客户端 | 方法与原操作名 | HTTP | 双向 TLS | 业务与来源 |",
         "| --- | --- | --- | --- | --- |",
     ]
+    clients = {
+        "merchant": "Client",
+        "partner": "PartnerClient",
+        "sandbox": "SandboxClient",
+    }
     for row in index_rows():
         rows.append(
-            f"| {'SandboxClient' if row['sandbox'] else 'Client'} | `{row['resource']}` | `{row['method']} {row['path']}` | {'是' if row['cert'] else '否'} | [{row['title']}]({row['doc']}) |"
+            f"| {clients[row['role']]} | `{row['resource']}`<br>`{row['name']}` | `{row['method']} {row['path']}` | {'是' if row['cert'] else '否'} | [{row['title']}]({row['doc']}) |"
         )
     rows += [
         "",
-        "V2 通知用 `client.notifications.parse`，场景为 `payment`、`contract_payment`、`refund`、`papay_contract`、`papay_payment`。调起方法位于 `client.frontend` 和 `client.frontend.papay`。明细辅助方法包括 `v2.find_refund`、`v2.parse_promotions`、`v2.parse_sharing_receivers`、`v2.validate_bill`。需要保留 HTTPX 请求日志时，可显式安装 `v2.H5EntrustLogFilter` 隐去 H5 签约查询串。",
+        "V2 通知用 `client.notifications.parse`，普通商户支持 `payment`、`contract_payment`、`refund`、`papay_contract`、`papay_payment`。服务商支持除 `contract_payment` 以外的四种场景，并需传入预期 `sub_mch_id`。调起方法位于 `client.frontend` 和 `client.frontend.papay`。明细辅助方法包括 `v2.find_refund`、`v2.parse_promotions`、`v2.parse_sharing_receivers`、`v2.validate_bill`。需要保留 HTTPX 请求日志时，可显式安装 `v2.H5EntrustLogFilter` 隐去 H5 签约查询串。",
         "",
         "## x402",
         "",
-        f"`client.preorder` · `{x402['method']} {x402['path']}` · [开发者预下单]({x402['url']})",
+        "使用 `x402.Credentials` 和开发者客户端。订单实体从 `wechatpay_next.x402.api.order` 或 `wechatpay_next.x402.aio_api.order` 导入。`OrderAPI(client).payment_required(result)` 在本地交付一次，两端都无需等待。",
+        "",
+        f"`OrderAPI(client).preorder` · `{x402['id']}` · `{x402['method']} {x402['path']}` · [开发者预下单]({x402['url']})",
         "",
         "## 已下线",
         "",
@@ -429,7 +442,7 @@ def generate():
         if op["params"] not in req or op["result"] not in results:
             raise ValueError(op["id"])
     signatures = request_types(ops, req)
-    files = {}
+    files = x402_sources(x402)
     for name, content in (
         ("operations", {op["id"]: op for op in ops}),
         ("events", events),
@@ -451,15 +464,27 @@ def generate():
 def unexpected_sources(package: Path, expected: Collection[str]) -> list[Path]:
     """Report stale and unknown sources recursively, keeping hand-written files."""
     handwritten = {"models/__init__.py", "_generated/__init__.py"}
-    return sorted(
+    unexpected = [
         path
-        for name in ("api", "aio_api", "models", "_generated")
+        for name in (
+            "api",
+            "aio_api",
+            "models",
+            "_generated",
+            "x402/api",
+            "x402/aio_api",
+        )
         for path in (package / name).rglob("*")
         if path.is_file()
         and path.suffix in {".py", ".pyi"}
         and (key := path.relative_to(package).as_posix()) not in expected
         and key not in handwritten
-    )
+    ]
+    for protocol in (package, package / "v2", package / "x402"):
+        for old in ("async_client.py", "async_client.pyi"):
+            if (protocol / old).is_file():
+                unexpected.append(protocol / old)
+    return sorted(unexpected)
 
 
 def main():

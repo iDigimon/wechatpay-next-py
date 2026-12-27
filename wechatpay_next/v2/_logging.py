@@ -3,7 +3,9 @@
 import logging
 import re
 
-_H5_QUERY = re.compile(r"(https://api2?\.mch\.weixin\.qq\.com/papay/h5entrustweb)\?\S+")
+_H5_QUERY = re.compile(
+    r"(https://api2?\.mch\.weixin\.qq\.com/papay/(?:partner/)?h5entrustweb)\?\S+"
+)
 
 
 class H5EntrustLogFilter(logging.Filter):

@@ -2,6 +2,7 @@
 
 ROUTE = {
     "id": "x402.preorder",
+    "name": "order.preorder",
     "role": "developer",
     "developerPlatform": "SKILLHUB",
     "method": "POST",

@@ -3,14 +3,16 @@
 import re
 import secrets
 import time
-from typing import Any, Literal, Optional, Union
+from typing import Any, Literal, Optional, Union, overload
 from urllib.parse import quote
 
-from ._protocol import Credentials, Fields, Grants, Result, sign, verify
+from ._protocol import Fields, Grants, Result, sign, verify
 from ._request import check, query, validate
 from ._rules import ENTRUST
+from .credentials import Credentials
 from .models import (
     ContractOrderResponse,
+    PartnerPreEntrustWebResponse,
     PreEntrustWebResponse,
     SendMiniProgramHbResponse,
 )
@@ -22,28 +24,64 @@ def _encode(value):
     return quote(value, safe="~()*!.'-")
 
 
-def _checked(c: Credentials, result: Result, algorithm: str) -> Fields:
+def _checked(
+    c: Credentials,
+    result: Result,
+    algorithm: str,
+    sub_mch_id: Optional[str] = None,
+    sub_appid: Optional[str] = None,
+) -> Fields:
     check(isinstance(result, Result))
     d = result.model_dump()
     check(all(isinstance(v, str) for v in d.values()))
-    verify(d, c.key, algorithm)
+    verify(d, c.api_v2_key, algorithm)
     check(
         d.get("appid") == c.app_id
         and d.get("mch_id") == c.mch_id
         and d.get("return_code") == d.get("result_code") == "SUCCESS"
         and 0 < len(d.get("nonce_str", "").strip()) <= 32
-        and "sub_appid" not in d
-        and "sub_mch_id" not in d
+        and d.get("sub_appid") == sub_appid
+        and d.get("sub_mch_id") == sub_mch_id
     )
     return d
 
 
-class Papay:
-    """委托代扣纯签约调起."""
-
+class _AppLaunch:
     def __init__(self, config: Credentials):
-        """绑定商户配置."""
         self._config = config
+
+    def _ticket(self, result, sub_mch_id=None, sub_appid=None):
+        d = _checked(
+            self._config, result, self._config.sign_type or "MD5", sub_mch_id, sub_appid
+        )
+        check(0 < len(d.get("pre_entrustweb_id", "").strip()) <= 128)
+        return d
+
+    @staticmethod
+    def _app(d):
+        check(
+            0 < len(d.get("miniprogram_username", "").strip()) <= 32
+            and 0 < len(d.get("miniprogram_path", "").strip()) <= 256
+        )
+        return {
+            "userName": d["miniprogram_username"],
+            "path": d["miniprogram_path"],
+            "miniprogramType": 0,
+        }
+
+    @staticmethod
+    def _legacy_app(d, platform):
+        check(platform in ("ios", "android"))
+        return {
+            "businessType": 12,
+            "queryInfoDic" if platform == "ios" else "queryInfo": {
+                "pre_entrustweb_id": d["pre_entrustweb_id"]
+            },
+        }
+
+
+class Papay(_AppLaunch):
+    """委托代扣纯签约调起."""
 
     def _entrust(self, fields, jsapi):
         c = self._config
@@ -55,7 +93,7 @@ class Papay:
         data.update(appid=c.app_id, mch_id=c.mch_id, timestamp=str(int(time.time())))
         if jsapi:
             data["version"] = "1.0"
-        data["sign"] = sign(data, c.key)
+        data["sign"] = sign(data, c.api_v2_key)
         return data
 
     def jsapi(
@@ -115,45 +153,78 @@ class Papay:
             },
         }
 
-    def _ticket(self, result):
-        d = _checked(self._config, result, self._config.sign_type or "MD5")
-        check(0 < len(d.get("pre_entrustweb_id", "").strip()) <= 128)
-        return d
-
     def app(self, result: PreEntrustWebResponse) -> dict[str, Any]:
         """复核预签约响应并生成 WXLaunchMiniProgram 调起参数."""
-        d = self._ticket(result)
-        check(
-            0 < len(d.get("miniprogram_username", "").strip()) <= 32
-            and 0 < len(d.get("miniprogram_path", "").strip()) <= 256
-        )
-        return {
-            "userName": d["miniprogram_username"],
-            "path": d["miniprogram_path"],
-            "miniprogramType": 0,
-        }
+        return self._app(self._ticket(result))
 
     def legacy_app(
         self, result: PreEntrustWebResponse, platform: Literal["ios", "android"]
     ) -> dict[str, Any]:
         """生成存量 OpenBusinessWebview 调起参数，按平台返回票据字段."""
-        check(platform in ("ios", "android"))
-        return {
-            "businessType": 12,
-            "queryInfoDic" if platform == "ios" else "queryInfo": {
-                "pre_entrustweb_id": self._ticket(result)["pre_entrustweb_id"]
-            },
-        }
+        return self._legacy_app(self._ticket(result), platform)
 
 
-class Frontend:
-    """V2 普通支付、支付分、商家券、签约和红包调起."""
+class PartnerPapay(_AppLaunch):
+    """服务商 APP 预签约结果复核和调起."""
 
-    def __init__(self, config: Credentials, grants: Grants):
-        """绑定商户身份及当前客户端的红包凭据."""
+    def _partner_ticket(self, result, sub_mch_id, sub_appid):
+        validate({"sub_mch_id": "merchant"}, {"sub_mch_id": sub_mch_id})
+        if sub_appid is not None:
+            validate({"sub_appid": "app"}, {"sub_appid": sub_appid})
+        return self._ticket(result, sub_mch_id, sub_appid)
+
+    def app(
+        self,
+        result: PartnerPreEntrustWebResponse,
+        *,
+        sub_mch_id: str,
+        sub_appid: Optional[str] = None,
+    ) -> dict[str, Any]:
+        """校验签名和子商户身份后生成 WXLaunchMiniProgram 参数.
+
+        Args:
+            result: 服务商 APP 预签约的原始响应。
+            sub_mch_id: 预签约时指定的子商户。
+            sub_appid: 预签约时指定的子应用。
+
+        Returns:
+            签约小程序的用户名、路径和版本参数。
+
+        Raises:
+            WeChatPayError: 签名、子商户身份或调起字段异常。
+        """
+        return self._app(self._partner_ticket(result, sub_mch_id, sub_appid))
+
+    def legacy_app(
+        self,
+        result: PartnerPreEntrustWebResponse,
+        platform: Literal["ios", "android"],
+        *,
+        sub_mch_id: str,
+        sub_appid: Optional[str] = None,
+    ) -> dict[str, Any]:
+        """为仍有 OpenBusinessWebview 权限的服务商模板生成调起参数.
+
+        Args:
+            result: 服务商 APP 预签约的原始响应。
+            platform: iOS 或 Android。
+            sub_mch_id: 预签约时指定的子商户。
+            sub_appid: 预签约时指定的子应用。
+
+        Returns:
+            与平台匹配的签约票据。
+
+        Raises:
+            WeChatPayError: 签名、子商户身份或调起字段异常。
+        """
+        return self._legacy_app(
+            self._partner_ticket(result, sub_mch_id, sub_appid), platform
+        )
+
+
+class _Payment:
+    def __init__(self, config: Credentials):
         self._config = config
-        self._grants = grants
-        self.papay = Papay(config)
 
     def _payment(self, channel, prepay, app_id, mch_id, algorithm):
         check(channel in ("app", "jsapi", "miniapp"))
@@ -169,7 +240,7 @@ class Frontend:
                 "noncestr": nonce,
                 "timestamp": timestamp,
             }
-            return {**d, "sign": sign(d, self._config.key, algorithm)}
+            return {**d, "sign": sign(d, self._config.api_v2_key, algorithm)}
         d = {
             "appId": app_id,
             "timeStamp": timestamp,
@@ -177,10 +248,38 @@ class Frontend:
             "package": "prepay_id=" + prepay,
             "signType": algorithm,
         }
-        d["paySign"] = sign(d, self._config.key, algorithm)
+        d["paySign"] = sign(d, self._config.api_v2_key, algorithm)
         if channel == "miniapp":
             del d["appId"]
         return d
+
+
+class PartnerFrontend(_Payment):
+    """服务商按下单时的应用身份调起普通支付."""
+
+    def __init__(self, config: Credentials):
+        """绑定服务商凭据并隔离普通商户专用的调起方法."""
+        super().__init__(config)
+        self.papay = PartnerPapay(config)
+
+    @overload
+    def payment(
+        self,
+        *,
+        channel: Literal["app"],
+        prepay_id: str,
+        sub_mch_id: str,
+        sub_appid: Optional[str] = None,
+    ) -> Fields: ...
+
+    @overload
+    def payment(
+        self,
+        *,
+        channel: Literal["jsapi", "miniapp"],
+        prepay_id: str,
+        sub_appid: Optional[str] = None,
+    ) -> Fields: ...
 
     def payment(
         self,
@@ -190,13 +289,25 @@ class Frontend:
         sub_appid: Optional[str] = None,
         sub_mch_id: Optional[str] = None,
     ) -> Fields:
-        """使用统一下单的预支付标识调起支付，服务商 APP 调起可传子商户号."""
+        """签发服务商调起支付参数.
+
+        Args:
+            channel: 选择 APP、公众号或小程序。
+            prepay_id: 统一下单返回的预支付标识。
+            sub_appid: 使用下单时的子应用调起时传入。
+            sub_mch_id: 仅在 APP 调起时必填，作为 partnerid 签名。
+
+        Returns:
+            包含签名的支付参数。
+
+        Raises:
+            RequestError: 子商户号与渠道不匹配或字段不合法。
+        """
         c = self._config
+        check((channel == "app") == (sub_mch_id is not None))
         if sub_appid is not None:
             validate({"app": "app"}, {"app": sub_appid})
-            check(channel != "app" or sub_mch_id is not None)
         if sub_mch_id is not None:
-            check(channel == "app")
             validate({"mch": "merchant"}, {"mch": sub_mch_id})
         return self._payment(
             channel,
@@ -204,6 +315,34 @@ class Frontend:
             sub_appid or c.app_id,
             sub_mch_id or c.mch_id,
             c.sign_type or "MD5",
+        )
+
+
+class Frontend(_Payment):
+    """V2 普通支付、支付分、商家券、签约和红包调起."""
+
+    def __init__(self, config: Credentials, grants: Grants):
+        """绑定商户身份及当前客户端的红包凭据."""
+        super().__init__(config)
+        self._grants = grants
+        self.papay = Papay(config)
+
+    def payment(self, *, channel: PaymentChannel, prepay_id: str) -> Fields:
+        """签发普通商户调起支付参数.
+
+        Args:
+            channel: 选择 APP、公众号或小程序。
+            prepay_id: 统一下单返回的预支付标识。
+
+        Returns:
+            包含签名的支付参数。
+
+        Raises:
+            RequestError: 渠道或预支付标识不合法。
+        """
+        c = self._config
+        return self._payment(
+            channel, prepay_id, c.app_id, c.mch_id, c.sign_type or "MD5"
         )
 
     def contract_payment(
@@ -233,7 +372,7 @@ class Frontend:
         return {
             **d,
             "signType": "MD5",
-            "paySign": sign({"appId": c.app_id, **d}, c.key).lower(),
+            "paySign": sign({"appId": c.app_id, **d}, c.api_v2_key).lower(),
         }
 
     def score_detail(
@@ -257,7 +396,7 @@ class Frontend:
             "nonce_str": secrets.token_hex(16),
             "sign_type": "HMAC-SHA256",
         }
-        d["sign"] = sign(d, c.key, "HMAC-SHA256")
+        d["sign"] = sign(d, c.api_v2_key, "HMAC-SHA256")
         if channel == "miniapp_legacy":
             return {
                 "appId": "wxd8f3793ea3b935b8",
@@ -306,7 +445,7 @@ class Frontend:
         return {
             "send_coupon_merchant": c.mch_id,
             "send_coupon_params": data,
-            "sign": sign(fields, c.key, "HMAC-SHA256"),
+            "sign": sign(fields, c.api_v2_key, "HMAC-SHA256"),
         }
 
     def coupon_url(
@@ -332,7 +471,7 @@ class Frontend:
         if coupon_code is not None:
             data.update(validate({"coupon_code": 128}, {"coupon_code": coupon_code}))
         data["send_coupon_merchant"] = c.mch_id
-        data["sign"] = sign(data, c.key, "HMAC-SHA256")
+        data["sign"] = sign(data, c.api_v2_key, "HMAC-SHA256")
         if customize_send_time is not None:
             data.update(
                 validate(

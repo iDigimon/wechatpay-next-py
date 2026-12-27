@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import re
 
+from ..core._medical import COVERAGE, amounts_match
+from ..core._pay_score import pay_score_amounts
 from ..core._response import check_finished_batch
 from ..exceptions import ResponseError
 from ..models import parse_response
@@ -58,6 +60,16 @@ def _payment(row: dict, *, combined: bool = False, traffic: bool = False) -> Non
             _require("transaction_id" not in row and "success_time" not in row)
     if "user_repaid" in row:
         _require(row["trade_state"] == "SUCCESS" and row.get("bank_type") == "BPA")
+
+
+def _pay_score(data: dict) -> None:
+    # A confirmation precedes collection. A completed zero-fen order omits it.
+    if data["state"] == "DOING":
+        _require("collection" not in data)
+        return
+    if "collection" not in data:
+        _require(data.get("total_amount") == 0)
+    pay_score_amounts(data, data.get("collection"))
 
 
 def _batch(data: dict) -> None:
@@ -124,13 +136,12 @@ def _medical(data: dict) -> None:
             data["med_ins_pay_status"]
             == ("MED_INS_PAY_SUCCESS" if insured else "NO_MED_INS_PAY")
         )
-    coverage = {"med_ins_gov_fee", "med_ins_self_fee", "med_ins_other_fee"}
     if not has_cash:
         _require(not {"wechat_pay_cash_fee", "prepay_id"} & data.keys())
     if not insured:
         _require(
             not (
-                coverage
+                set(COVERAGE)
                 | {
                     "med_ins_cash_fee",
                     "pay_order_id",
@@ -141,26 +152,7 @@ def _medical(data: dict) -> None:
             )
             & data.keys()
         )
-    total = int(data["total_fee"])
-    add = int(data.get("cash_add_detail", {}).get("cash_add_fee", 0))
-    reduce = int(data.get("cash_reduce_detail", {}).get("cash_reduce_fee", 0))
-    wechat = int(data.get("wechat_pay_cash_fee", 0))
-    cash = int(data.get("med_ins_cash_fee", 0))
-    fees = [int(data.get(k, 0)) for k in coverage]
-    _require(total > 0 and min(add, reduce, wechat, cash, *fees) >= 0)
-    _require("wechat_pay_cash_fee" not in data or wechat > 0)
-    paid = sum(fees)
-    after = paid + wechat + reduce
-    _require(after <= total and paid + cash + add <= total)
-    if not insured:
-        _require(not wechat or after == total)
-        return
-    if "med_ins_cash_fee" in data and (not has_cash or wechat):
-        _require(cash + add == wechat + reduce)
-    if coverage <= data.keys():
-        if "med_ins_cash_fee" in data:
-            _require(paid + cash + add == total and paid + cash > 0)
-        _require((has_cash and not wechat) or after == total)
+    _require(amounts_match(data, notification=True))
 
 
 def check_amounts(scenario: str, data: dict) -> None:
@@ -199,6 +191,8 @@ def check_amounts(scenario: str, data: dict) -> None:
         _withdrawal(data)
     elif kind == "medical_payment":
         _medical(data)
+    elif kind == "pay_score_order":
+        _pay_score(data)
     elif kind.endswith("profitsharing"):
         _require(data["receiver"]["amount"] > 0)
     elif kind == "business_circle_payment":
